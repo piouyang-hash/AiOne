@@ -7,7 +7,6 @@ import org.myfx.controls.aione.AiService.dto.redis.AiChatQueueTask;
 import org.myfx.controls.aione.AiService.service.facade.ChatTaskService;
 import org.myfx.controls.aione.AiService.service.facade.FluxChatService;
 import org.myfx.controls.aione.AiService.utils.AiChatQueueRedisUtil;
-import org.myfx.controls.aione.ServiceCommon.context.UserContext;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.redisson.api.RLockReactive;
 import org.redisson.api.RedissonReactiveClient;
@@ -21,8 +20,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * AI聊天任务服务实现类
@@ -98,9 +97,8 @@ public class ChatTaskServiceImpl implements ChatTaskService {
         String taskId = aiChatDTO.getTaskId();
         String message = aiChatDTO.getMessage();
         Integer roleId = aiChatDTO.getRoleId();
-        // 暂时为了测试TG，所以正常逻辑被我注释了，万一TG调试完毕，可以修改回来
-        // Integer userId = aiChatDTO.getUserId();
-        Integer userId = UserContext.getUserId();
+        // 不从上下文拿userId，统一从DTO获取
+        Integer userId = aiChatDTO.getUserId();
         Long userSendTimestamp = aiChatDTO.getUserSendTimestamp();
         String userSessionKey = String.format("%d:%s", userId, sessionUuid); // 会话唯一标识
         Long userMessageId = aiChatDTO.getUserMessageId();
@@ -381,7 +379,7 @@ public class ChatTaskServiceImpl implements ChatTaskService {
                 });
 
         // 4. 主任务逻辑
-        Mono<Void> mainTask = fluxChatService.newStreamChatWithStorageAndPush(aiChatDTO)
+        Mono<Void> mainTask = fluxChatService.newStreamChatWithStorageAndPushAndTelegram(aiChatDTO)
                 .takeWhile(chunk -> {
                     if (!cancelRequested.get()) {
                         return true;

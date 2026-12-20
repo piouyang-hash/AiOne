@@ -5,13 +5,10 @@ import org.myfx.controls.aione.AiService.common.ai_chat_db.AiPersonalityEnum;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiPersonalityStrengthEnum;
 import org.myfx.controls.aione.AiService.dto.AddAiPersonalityConfigDTO;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiPersonalityConfig;
-import org.myfx.controls.aione.AiService.event.AiChatSessionCreatedEvent;
 import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiPersonalityConfigMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiPersonalityConfigService;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Collections;
 import java.util.List;
@@ -54,25 +51,6 @@ public class AiPersonalityConfigServiceImpl implements AiPersonalityConfigServic
 
         // 7. 返回生成的主键ID
         return snowflakeId;
-    }
-
-    // ====================== 事务监听器（监听事件，初始化AI性格） ======================
-    /**
-     * 监听会话创建事件（并入主事务，事务提交前执行）
-     * TransactionalEventListener 保证和createUserChatSession的事务绑定
-     */
-    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
-    public void handleChatSessionCreatedEvent(AiChatSessionCreatedEvent event) {
-        // 1. 获取事件中的参数
-        Integer userId = event.getUserId();
-
-        // 2. 构建新增性格配置DTO（默认性格=中性，code=1）
-        AddAiPersonalityConfigDTO dto = new AddAiPersonalityConfigDTO();
-        dto.setUserId(userId); // 绑定当前用户ID
-        dto.setAiPersonalityCode(AiPersonalityEnum.NEUTRAL); // 默认性格：中性（code=1）
-
-        // 3. 调用新增性格配置方法，初始化AI性格
-        addAiPersonalityConfig(dto);
     }
 
     @Override

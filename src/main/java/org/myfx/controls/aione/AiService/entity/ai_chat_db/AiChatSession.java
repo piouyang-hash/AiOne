@@ -25,14 +25,14 @@ import java.time.LocalDateTime;
 public class AiChatSession {
 
     /**
-     * 会话UUID（前端预生成的标准UUIDv4，核心关联键）
+     * 会话UUID（前端预生成的标准UUID v4，核心关联键）
      */
     @NotBlank(message = "会话UUID不能为空")  // 必填校验：前端必须传UUID
-    @UUID(message = "会话UUID格式错误，请传入标准UUIDv4格式（如：3b9e4f9a-8346-4b0f-9d1e-8f7c6a5b4d3e）") // 可选：UUID格式校验
-    @Parameter(description = "对话会话UUID（前端预生成的标准UUIDv4）",
+    @UUID(message = "会话UUID格式错误，请传入标准UUI Dv4格式（如：3b9e4f9a-8346-4b0f-9d1e-8f7c6a5b4d3e）") // 可选：UUID格式校验
+    @Parameter(description = "对话会话UUID（前端预生成的标准UUID v4）",
             required = true,
             example = "3b9e4f9a-8346-4b0f-9d1e-8f7c6a5b4d3e")
-    @Schema(description = "会话UUID（标准UUIDv4格式）",
+    @Schema(description = "会话UUID（标准UUID v4格式）",
             example = "3b9e4f9a-8346-4b0f-9d1e-8f7c6a5b4d3e",
             requiredMode = Schema.RequiredMode.REQUIRED)
     private String sessionUuid; // 替换原sessionId，类型改为String（对应前端UUID）

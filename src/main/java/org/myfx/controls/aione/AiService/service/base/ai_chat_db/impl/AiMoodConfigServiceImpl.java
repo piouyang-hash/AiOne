@@ -5,13 +5,10 @@ import org.myfx.controls.aione.AiService.common.ai_chat_db.AiMoodEnum;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiMoodStrengthEnum;
 import org.myfx.controls.aione.AiService.dto.AddAiMoodConfigDTO;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiMoodConfig;
-import org.myfx.controls.aione.AiService.event.AiChatSessionCreatedEvent;
 import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiMoodConfigMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiMoodConfigService;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Collections;
 import java.util.List;
@@ -54,25 +51,6 @@ public class AiMoodConfigServiceImpl implements AiMoodConfigService {
 
         // 7. 返回生成的主键ID
         return snowflakeId;
-    }
-
-    // ====================== 事务监听器（监听事件，初始化AI心情） ======================
-    /**
-     * 监听会话创建事件（并入主事务，事务提交后执行）
-     * TransactionalEventListener 保证和createUserChatSession的事务绑定
-     */
-    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
-    public void handleChatSessionCreatedEvent(AiChatSessionCreatedEvent event) {
-        // 1. 获取事件中的参数
-        Integer userId = event.getUserId();
-
-        // 2. 构建新增心情配置DTO（默认心情=平静，code=10）
-        AddAiMoodConfigDTO dto = new AddAiMoodConfigDTO();
-        dto.setUserId(userId); // 绑定当前会话的用户ID
-        dto.setAiMoodCode(AiMoodEnum.NO_MOOD); // 默认心情：无心情（code=1）
-
-        // 3. 调用新增心情配置方法，初始化AI心情
-        addAiMoodConfig(dto);
     }
 
     @Override

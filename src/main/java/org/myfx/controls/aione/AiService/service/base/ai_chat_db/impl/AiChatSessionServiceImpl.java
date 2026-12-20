@@ -6,14 +6,12 @@ import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSessionStatusEn
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSystemSessionEnum;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.RecycleStatusEnum;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatSession;
-import org.myfx.controls.aione.AiService.event.AiChatSessionPhysicalDeleteEvent;
 import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiChatSessionMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
 import org.myfx.controls.aione.AiService.utils.UUIDUtils;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.LogicalDeleteEnum;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
-import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -30,7 +28,6 @@ import java.util.List;
 public class AiChatSessionServiceImpl implements AiChatSessionService {
 
     private final AiChatSessionMapper aiChatSessionMapper;
-    private final ApplicationContext applicationContext;
 
     @Override
     public AiChatSession getChatSessionBySessionId(Long sessionId) {
@@ -731,7 +728,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         }
 
         // 4. 获取查询结果中唯一的sessionId（无需传入，直接用查到的）
-        AiChatSession targetSession = allSessions.get(0);
+        AiChatSession targetSession = allSessions.getFirst();
         Long sessionId = targetSession.getSessionId();
 
         boolean isSystemSession = AiChatSystemSessionEnum.SYSTEM.equals(targetSession.getIsSystemSession());
@@ -745,14 +742,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         // 5. 调用mapper执行物理删除（时间校验交给SQL，代码层不处理）
         int affectRows = aiChatSessionMapper.physicalDeleteByUserIdAndCreateTimeLess5Min(userId, sessionId);
 
-        // 6. 仅当删除成功（影响行数=1）时，才发布事件
-        if (affectRows == 1) {
-            // 发布物理删除会话事件（使用查询到的sessionId）
-            applicationContext.publishEvent(new AiChatSessionPhysicalDeleteEvent(this,
-                    userId, sessionId));
-        }
-
-        // 7. 仅当删除成功返回true，否则false
+        // 6. 仅当删除成功返回true，否则false
         return affectRows == 1;
     }
 

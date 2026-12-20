@@ -51,14 +51,6 @@ public class DeepSeekTokenizer {
         // 在某些版本的 Tokenizer 库中，直接传入 String 会触发默认编码转换
         // 尝试改用以下方式：
         Encoding encoding = tokenizer.encode(text);
-        return (int) encoding.getIds().length;
-    }
-
-    /**
-     * 只统计正文 token 数（不含 BOS/EOS）
-     */
-    public int countTokensWithoutSpecial(String text) {
-        long[] ids = tokenizer.encode(text, false, false).getIds();
-        return ids.length;
+        return encoding.getIds().length;
     }
 }

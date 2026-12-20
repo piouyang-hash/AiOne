@@ -50,7 +50,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void registerUser(LoginDTO loginDTO) {
+    public Integer registerUser(LoginDTO loginDTO) {
         // 1. 参数校验
         if (loginDTO == null) {
             throw new IllegalArgumentException("注册失败：登录DTO不能为空");
@@ -80,6 +80,8 @@ public class UserServiceImpl implements UserService {
         userEventPublisher.publishUserRegisteredEvent(userId, loginDTO.getAppType());
 
         log.info("用户注册成功，已发布本地事件，用户ID：{}，应用类型：{}", userId, loginDTO.getAppType());
+
+        return userId;
     }
 
     @Override

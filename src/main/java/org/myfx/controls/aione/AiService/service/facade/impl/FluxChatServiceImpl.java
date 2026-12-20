@@ -4,8 +4,7 @@ import io.netty.channel.Channel;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.myfx.controls.aione.AiService.Demo.telegramDemo.MyTelegramBot;
-import org.myfx.controls.aione.AiService.Demo.telegramDemo.TelegramPushService;
+import org.myfx.controls.aione.TgService.TelegramPushService;
 import org.myfx.controls.aione.AiService.aiClient.AMTest.AiModelClient;
 import org.myfx.controls.aione.AiService.aiClient.advisor.*;
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatInformationDTO;
@@ -27,7 +26,6 @@ import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -240,7 +238,9 @@ public class FluxChatServiceImpl implements FluxChatService {
                     // 2. 异步推送Telegram（非阻塞、不影响主流程）
                     return Mono.fromRunnable(() -> {
                                 try {
-                                    // 只推送正常消息，错误消息不推送
+                                    // TODO 当前仅推送正常文本消息，未处理isError=true错误分片
+                                    // 待优化：识别余额不足、AI服务异常、限流、超时等错误chunk，组装友好提示文案推送给TG用户
+                                    // 目前异常分片只会存入Redis，不会下发给TG，用户收不到任何失败提示，体验缺失
                                     if (chunk.getContent() != null && !chunk.isError()) {
                                         telegramPushService.pushAiMessageToTelegram(chunk);
                                     }
@@ -290,6 +290,7 @@ public class FluxChatServiceImpl implements FluxChatService {
                         ,tokenCountingAdvisor
                         ,conversationStoreAdvisor
                         ,new MySmartSplitterAdvisor(20)
+                        ,new MarkdownCleanAdvisor()
                         ,new SimpleLoggerAdvisor(1000)
                 ),
                 "AI主动消息-总结型滑动窗口" // 标记专属日志标签，区分场景
@@ -379,8 +380,8 @@ public class FluxChatServiceImpl implements FluxChatService {
             AtomicBoolean isFirstChunk = new AtomicBoolean(true);
 
             return
-                    //mainLlmClient.getClient()
-                     streamTestChatClient.getChatClient()
+                    mainLlmClient.getClient()
+                    //streamTestChatClient.getChatClient()
                     .prompt()
                     .user(chatInformationDTO.getUserMessage())
                     .advisors(advisorSpec -> {

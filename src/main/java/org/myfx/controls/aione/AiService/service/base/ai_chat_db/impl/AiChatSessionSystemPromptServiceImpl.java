@@ -2,13 +2,10 @@ package org.myfx.controls.aione.AiService.service.base.ai_chat_db.impl;
 
 import jakarta.annotation.Resource;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatSessionSystemPrompt;
-import org.myfx.controls.aione.AiService.event.AiChatSessionCreatedEvent;
 import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiChatSessionSystemPromptMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionSystemPromptService;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.util.Assert;
 
 import java.util.Collections;
@@ -112,26 +109,6 @@ public class AiChatSessionSystemPromptServiceImpl implements AiChatSessionSystem
     public AiChatSessionSystemPrompt initDefaultSystemPrompt(Integer userId, Long sessionId) {
         // 复用核心方法，传入通用默认提示词
         return initDefaultSystemPrompt(userId, sessionId, DEFAULT_PROMPT);
-    }
-
-    // ========== 新增：事务监听器（与AI情绪监听器对齐） ==========
-    /**
-     * 监听会话创建事件，初始化系统提示词（并入主事务，提交前执行）
-     * 与AI情绪监听器保持一致：TransactionPhase.BEFORE_COMMIT，绑定主事务
-     */
-    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
-    public void handleSessionSystemPromptInitEvent(AiChatSessionCreatedEvent event) {
-        // 1. 从事件中获取参数（与AI情绪监听器对齐）
-        Integer userId = event.getUserId();
-        Long sessionId = event.getSessionId();
-
-        // 2. 参数校验（增强健壮性）
-        if (userId == null || sessionId == null) {
-            throw new IllegalArgumentException("初始化系统提示词失败：用户ID和会话ID不能为空");
-        }
-
-        // 3. 调用核心初始化方法（使用默认通用提示词）
-        initDefaultSystemPrompt(userId, sessionId);
     }
 
     // ========== 新增：获得默认系统提示词（序列号0） ==========

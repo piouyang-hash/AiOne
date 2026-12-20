@@ -10,16 +10,7 @@ import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
-
-/**
- * 结构化数据Advisor（StructuredDataAdvisor）
- * 核心能力：处理AI对话相关的结构化数据（如提取、解析、校验、存储结构化信息）
- * order（越小执行最早）：5
- */
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-import org.springframework.util.Assert;
 import reactor.core.publisher.Flux;
 
 import java.util.Map;

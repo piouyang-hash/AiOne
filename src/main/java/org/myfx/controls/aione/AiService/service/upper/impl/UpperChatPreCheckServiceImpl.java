@@ -30,7 +30,7 @@ public class UpperChatPreCheckServiceImpl implements UpperChatPreCheckService {
         }
         // 1.2 校验会话UUID非空（null/空字符串抛RuntimeException，严格匹配你的要求）
         if (sessionUuid == null || sessionUuid.isBlank()) {
-            throw new RuntimeException("会话UUID不能为空（必须为标准UUIDv4格式）");
+            throw new RuntimeException("会话UUID不能为空（必须为标准UUID v4格式）");
         }
 
         // 🔥 新增：roleId为空则默认赋值为1（无校验，允许空）

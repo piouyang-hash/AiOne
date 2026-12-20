@@ -20,7 +20,7 @@ public interface UserService {
      * @throws RuntimeException 当验证码错误或已过期时抛出运行时异常
      * @throws UserAlreadyExistsException 当邮箱已被注册时抛出（不再校验用户名）
      */
-    void registerUser(LoginDTO loginDTO);
+    Integer registerUser(LoginDTO loginDTO);
 
     /**
      * 检查用户注册是否成功

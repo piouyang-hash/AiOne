@@ -1,4 +1,4 @@
-package org.myfx.controls.aione.AiService.Demo.telegramDemo;
+package org.myfx.controls.aione.TgService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -7,7 +7,6 @@ import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatStreamMetaDTO;
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Telegram AI 消息推送服务（单类实现，无接口，极简可用）

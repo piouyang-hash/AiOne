@@ -22,7 +22,7 @@ import java.util.Objects;
 /**
  * 对话存储Advisor（简化版：仅打印用户消息和AI回复）
  * 核心：before存用户问题到context → after取并打印
- * order（越小执行最早）：40
+ * order（越小执行最早）：50
  */
 @Component
 @RequiredArgsConstructor
