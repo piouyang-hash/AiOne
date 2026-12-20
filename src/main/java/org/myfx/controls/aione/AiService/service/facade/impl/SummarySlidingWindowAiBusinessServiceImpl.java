@@ -4,12 +4,10 @@ import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.aiClient.advisor.*;
-import org.myfx.controls.aione.AiService.aiClient.advisor.score.ChatScoreAdvisor;
 import org.myfx.controls.aione.AiService.aiClient.llmModels.MainLlmClient;
 import org.myfx.controls.aione.AiService.engineering.summary_sliding_window.SummarySlidingWindowAopEnhanceService;
 import org.myfx.controls.aione.AiService.entity.AIChatRequest;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatMessage;
-import org.myfx.controls.aione.AiService.service.base.status.user_behavior_db.upper.UserBehaviorImpactScoreService;
 import org.myfx.controls.aione.AiService.service.facade.AiService;
 import org.myfx.controls.aione.AiService.service.upper.ChatMessageStoreService;
 import org.myfx.controls.aione.AiService.service.upper.UpperChatPreCheckService;
@@ -36,7 +34,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
     private final UpperPromptBuildingService upperPromptBuildingService;
     private final UpperChatPreCheckService upperChatPreCheckService;
     private final ChatMessageStoreService chatMessageStoreService;
-    private final UserBehaviorImpactScoreService userBehaviorImpactScoreService;
     private final SummarySlidingWindowAopEnhanceService summarySlidingWindowAopEnhanceService;
 
     private final PromptTemplateReader promptTemplateReader;
@@ -50,8 +47,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
     private final SummarySlidingWindowAdvisor summarySlidingWindowAdvisor;
 
     private final SingleActiveSessionAdvisor singleActiveSessionAdvisor;
-
-    private final ChatScoreAdvisor chatScoreAdvisor;
 
     private final StructuredDataAdvisor structureDataAdvisor;
 
@@ -147,11 +142,7 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
                 //aiMainChatBusinessService.handleContextBasedChat(request);
         log.info("AI返回回复：{}", aiResponse);
 
-        // 7. 调用用户行为影响服务，处理聊天反馈（传入userId）
-        log.info("执行后置逻辑：调用用户行为影响服务");
-        userBehaviorImpactScoreService.handleChatBehavior(userId);
-
-        // 8. 执行聊天后置处理逻辑（收回异步，直接同步调用，无线程等待）
+        // 7. 执行聊天后置处理逻辑（收回异步，直接同步调用，无线程等待）
         // 调用上层后置处理服务，执行消息入库、更新会话最后消息等逻辑（传入userId）
         log.info("执行后置逻辑：调用聊天后置处理服务（消息入库、更新会话）");
         //upperChatPostProcessService.chatPostProcess(userId, validSessionId, msg, aiResponse, ChatRoleEnum.USER);
@@ -185,8 +176,7 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
                             singleActiveSessionAdvisor,
                             summarySlidingWindowAdvisor,
                             conversationStoreAdvisor,
-                            chatScoreAdvisor,
-                            structureDataAdvisor,
+                                                        structureDataAdvisor,
                             personaFillAdvisor,
                             promptTemplateRenderAdvisor
                     );
@@ -220,8 +210,7 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
                             singleActiveSessionAdvisor,
                             summarySlidingWindowAdvisor,
                             conversationStoreAdvisor,
-                            chatScoreAdvisor,
-                            structureDataAdvisor,
+                                                        structureDataAdvisor,
                             personaFillAdvisor,
                             currentExecutingEventAdvisor,
                             promptTemplateRenderAdvisor
@@ -268,8 +257,7 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
                                 getLatestChatSessionAdvisor,
                                 getConversationContextAdvisor,
                                 conversationStoreAdvisor,
-                                chatScoreAdvisor,
-                                structureDataAdvisor,
+                                                                structureDataAdvisor,
                                 promptTemplateRenderAdvisor
                         );
                         // 传入参数

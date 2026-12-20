@@ -7,8 +7,6 @@ import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiConfigService
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.UserAiRoleBindService;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.token.AiUserPointBalanceService;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.token.upper.AiTokenTransactionService;
-import org.myfx.controls.aione.AiService.service.base.status.ai_behavior_db.AiEmotionRealStateService;
-import org.myfx.controls.aione.AiService.service.base.status.user_behavior_db.UserFeatureScoreService;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserCanceledEvent;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserCancellationCompletedEvent;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserRegisteredEvent;
@@ -38,8 +36,6 @@ public class UserEventListener {
     // 注入用户事件发布器（Component）
     private final UserEventPublisher userEventPublisher;
 
-    private final UserFeatureScoreService userFeatureScoreService;
-    private final AiEmotionRealStateService aiEmotionRealStateService;
     private final UserAiRoleBindService userAiRoleBindService;
     private final AiConfigService aiConfigService;
     private final AiTokenTransactionService aiTokenTransactionService;
@@ -81,9 +77,7 @@ public class UserEventListener {
         // ================ 仅需一行调用：Service内部已做幂等校验 ================
         userProfileService.addUserProfile(userId, appType);
 
-        // ================ 原有6个子业务初始化 ================
-        userFeatureScoreService.initUserFeatureScore(userId);
-        aiEmotionRealStateService.initAiEmotion(userId);
+        // ================ 原有子业务初始化 ================
         userAiRoleBindService.initUserRoleBind(userId);
         aiConfigService.initConfig(userId);
         aiTokenTransactionService.initUserTokenBalance(userId);

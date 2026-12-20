@@ -11,7 +11,6 @@ import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatInformationDTO
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatStreamContentMetaVO;
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatStreamErrorMetaVO;
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatStreamMetaDTO;
-import org.myfx.controls.aione.AiService.aiClient.advisor.score.ChatScoreAdvisor;
 import org.myfx.controls.aione.AiService.aiClient.business.TokenCountingAdvisor;
 import org.myfx.controls.aione.AiService.aiClient.llmModels.MainLlmClient;
 import org.myfx.controls.aione.AiService.common.exception.TokenInsufficientException;
@@ -71,8 +70,6 @@ public class FluxChatServiceImpl implements FluxChatService {
     private final SummarySlidingWindowAdvisor summarySlidingWindowAdvisor;
 
     private final SingleActiveSessionAdvisor singleActiveSessionAdvisor;
-
-    private final ChatScoreAdvisor chatScoreAdvisor;
 
     private final StructuredDataAdvisor structureDataAdvisor;
 
@@ -267,7 +264,6 @@ public class FluxChatServiceImpl implements FluxChatService {
                         ,tokenCountingAdvisor
                         ,conversationStoreAdvisor
                         ,new MySmartSplitterAdvisor(20)
-                        ,chatScoreAdvisor
                 ),
                 "总结型滑动窗口"
         );

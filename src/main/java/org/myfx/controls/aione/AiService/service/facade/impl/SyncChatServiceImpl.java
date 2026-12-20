@@ -4,7 +4,6 @@ import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.aiClient.advisor.*;
-import org.myfx.controls.aione.AiService.aiClient.advisor.score.ChatScoreAdvisor;
 import org.myfx.controls.aione.AiService.aiClient.llmModels.MainLlmClient;
 import org.myfx.controls.aione.AiService.service.facade.SyncChatService;
 import org.myfx.controls.aione.AiService.utils.PromptTemplateReader;
@@ -31,8 +30,6 @@ public class SyncChatServiceImpl implements SyncChatService {
     private final SummarySlidingWindowAdvisor summarySlidingWindowAdvisor;
 
     private final SingleActiveSessionAdvisor singleActiveSessionAdvisor;
-
-    private final ChatScoreAdvisor chatScoreAdvisor;
 
     private final StructuredDataAdvisor structureDataAdvisor;
 
@@ -68,8 +65,7 @@ public class SyncChatServiceImpl implements SyncChatService {
                         singleActiveSessionAdvisor,
                         summarySlidingWindowAdvisor,
                         conversationStoreAdvisor,
-                        chatScoreAdvisor,
-                        structureDataAdvisor,
+                                                structureDataAdvisor,
                         personaFillAdvisor,
                         promptTemplateRenderAdvisor
                 ),
@@ -88,8 +84,7 @@ public class SyncChatServiceImpl implements SyncChatService {
                 Arrays.asList(
                         singleActiveSessionAdvisor,
                         conversationStoreAdvisor,
-                        chatScoreAdvisor,
-                        promptTemplateRenderAdvisor
+                                                promptTemplateRenderAdvisor
                 ),
                 "滑动窗口" // 日志标识
         );
@@ -107,8 +102,7 @@ public class SyncChatServiceImpl implements SyncChatService {
                         singleActiveSessionAdvisor,
                         summarySlidingWindowAdvisor,
                         conversationStoreAdvisor,
-                        chatScoreAdvisor,
-                        promptTemplateRenderAdvisor
+                                                promptTemplateRenderAdvisor
                 ),
                 "总结型滑动窗口" // 日志标识
         );
@@ -126,8 +120,7 @@ public class SyncChatServiceImpl implements SyncChatService {
                         singleActiveSessionAdvisor,
                         appendOnlyAdvisor, // 核心替换：总结型滑动窗口 → 近追加Advisor
                         conversationStoreAdvisor,
-                        chatScoreAdvisor,
-                        promptTemplateRenderAdvisor
+                                                promptTemplateRenderAdvisor
                 ),
                 "近追加" // 日志标识（与原日志一致）
         );
@@ -145,8 +138,7 @@ public class SyncChatServiceImpl implements SyncChatService {
                         singleActiveSessionAdvisor,
                         summarySlidingWindowAdvisor,
                         conversationStoreAdvisor,
-                        chatScoreAdvisor,
-                        currentExecutingEventAdvisor,
+                                                currentExecutingEventAdvisor,
                         promptTemplateRenderAdvisor
                 ),
                 "事件驱动型核心接口" // 日志标识（与原日志一致）

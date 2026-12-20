@@ -1,9 +1,7 @@
 package org.myfx.controls.aione.ServiceCommon.config;
 
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
-import org.myfx.controls.aione.AiService.dto.redis.AiActivityScoreRedisDTO;
 import org.myfx.controls.aione.AiService.dto.redis.AiChatQueueTask;
-import org.myfx.controls.aione.AiService.dto.redis.UserActivityScoreRedisDTO;
 import org.myfx.controls.aione.ConnectService.entity.UserStatus;
 import org.myfx.controls.aione.SimulationGame.entity.SimulateEventRecordRedis;
 import org.springframework.beans.factory.annotation.Value;
@@ -93,16 +91,6 @@ public class RedisConfig {
     @Bean("eventRecordRedisTemplate")
     public RedisTemplate<String, SimulateEventRecordRedis> eventRecordRedisTemplate(RedisConnectionFactory factory) {
         return createTemplate(factory, SimulateEventRecordRedis.class); // 极简！
-    }
-
-    @Bean("userActivityScoreRedisDTOTemplate")
-    public RedisTemplate<String, UserActivityScoreRedisDTO> userActivityScoreRedisDTOTemplate(RedisConnectionFactory factory) {
-        return createTemplate(factory, UserActivityScoreRedisDTO.class);
-    }
-
-    @Bean("aiActivityScoreRedisDTOTemplate")
-    public RedisTemplate<String, AiActivityScoreRedisDTO> aiActivityScoreRedisDTOTemplate(RedisConnectionFactory factory) {
-        return createTemplate(factory, AiActivityScoreRedisDTO.class);
     }
 
     @Bean("aiChatQueueTaskRedisTemplate")
