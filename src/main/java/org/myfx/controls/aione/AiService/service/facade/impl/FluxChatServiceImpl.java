@@ -61,9 +61,6 @@ public class FluxChatServiceImpl implements FluxChatService {
 
     private final MainLlmClient mainLlmClient;
 
-    @Resource(name = "streamTestChatClient")
-    private AiModelClient streamTestChatClient;
-
     private final ObjectMapper objectMapper;
 
 
@@ -497,9 +494,10 @@ public class FluxChatServiceImpl implements FluxChatService {
         // 标记主动信息
         dto.setIsActiveMessage(aiChatDTO.getIsActiveMessage());
 
-        // 输入输出类型
-        dto.setInputTypeId(streamTestChatClient.getInputTypeId());
-        dto.setOutputTypeId(streamTestChatClient.getOutputTypeId());
+        // 输入输出类型：取主回复模型档案里配的 typeId（原 streamTestChatClient 的 1/2）
+        AiModelClient mainModel = mainLlmClient.getAiModelClient();
+        dto.setInputTypeId(mainModel.getInputTypeId());
+        dto.setOutputTypeId(mainModel.getOutputTypeId());
 
         return dto;
     }

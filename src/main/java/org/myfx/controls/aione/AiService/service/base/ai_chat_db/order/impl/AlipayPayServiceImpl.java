@@ -5,7 +5,7 @@ import com.alipay.api.AlipayClient;
 import com.alipay.api.request.AlipayTradePagePayRequest;
 import com.alipay.api.request.AlipayTradeWapPayRequest;
 import lombok.RequiredArgsConstructor;
-import org.myfx.controls.aione.AiService.config.AlipayConfig;
+import org.myfx.controls.aione.AiService.pay.AlipayConfig;
 import org.myfx.controls.aione.AiService.dto.order.AlipayPayDTO;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.order.AlipayPayService;
 import org.springframework.stereotype.Service;

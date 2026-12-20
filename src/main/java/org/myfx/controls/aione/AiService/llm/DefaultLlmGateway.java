@@ -19,6 +19,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 
+import java.time.Duration;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -97,7 +98,7 @@ public class DefaultLlmGateway implements LlmGateway {
                     .build();
             case LOCAL -> aiClientHelper.buildChatClient(requireOllama(), modelName);
             case API_KEY -> aiClientHelper.buildChatClient(requireOpenAi(), modelName);
-            case MOCK -> aiClientHelper.buildChatClient(new MockChatModel(modelName), modelName);
+            case MOCK -> aiClientHelper.buildChatClient(new MockChatModel(), modelName);
         };
         return new AiModelClient(chatClient, id, spec.getInputTypeId(), spec.getOutputTypeId());
     }
@@ -119,25 +120,23 @@ public class DefaultLlmGateway implements LlmGateway {
     }
 
     /**
-     * 本地假模型：不走网络，用于验证路由链路。
+     * 本地假模型（替代旧的 streamTestChatClient 测试 bean）：不走网络。
+     * call 返回固定文本；stream 每 100ms 吐一个字，用于测试流式 / 切句 / WebSocket 推送链路。
      */
     private static class MockChatModel implements ChatModel {
 
-        private final String modelName;
-
-        MockChatModel(String modelName) {
-            this.modelName = modelName;
-        }
+        private static final String TEST_TEXT = "Flux是Reactor框架的核心组件，用于表示0到N个元素的异步流式序列，支持非阻塞式处理。它能逐元素发射数据、处理错误并完成流，还内置背压机制避免数据积压。在Spring WebFlux中，Flux常用来实现流式响应，比如SSE推送、批量数据异步返回，是响应式编程中处理多元素场景的首选。";
 
         @Override
         public ChatResponse call(Prompt prompt) {
-            String text = "[mock:" + modelName + "] " + (prompt == null ? "" : prompt.getContents());
-            return new ChatResponse(List.of(new Generation(new AssistantMessage(text))));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(TEST_TEXT))));
         }
 
         @Override
         public Flux<ChatResponse> stream(Prompt prompt) {
-            return Flux.just(call(prompt));
+            return Flux.fromStream(TEST_TEXT.chars().mapToObj(c -> String.valueOf((char) c)))
+                    .delayElements(Duration.ofMillis(100))
+                    .map(chunk -> new ChatResponse(List.of(new Generation(new AssistantMessage(chunk)))));
         }
     }
 }

@@ -10,7 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.myfx.controls.aione.AiService.config.AlipayConfig;
+import org.myfx.controls.aione.AiService.pay.AlipayConfig;
 import org.myfx.controls.aione.AiService.dto.order.AlipayPayDTO;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.order.AiRechargeGoods;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.order.AiRechargeOrder;

@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.myfx.controls.aione.AiService.aiClient.AMTest.AiModelClient;
 import org.myfx.controls.aione.AiService.aiClient.advisor.ConversationStoreAdvisor;
 import org.myfx.controls.aione.AiService.aiClient.advisor.MySmartSplitterAdvisor;
 import org.myfx.controls.aione.AiService.aiClient.advisor.test.AdvisorOne;
@@ -15,9 +14,10 @@ import org.myfx.controls.aione.AiService.aiClient.business.StreamOutputInspector
 import org.myfx.controls.aione.AiService.aiClient.business.TokenCountingAdvisor;
 import org.myfx.controls.aione.AiService.dto.AiChatDTO;
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
+import org.myfx.controls.aione.AiService.llm.LlmGateway;
+import org.myfx.controls.aione.AiService.llm.Purpose;
 import org.myfx.controls.aione.AiService.service.facade.FluxChatService;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,16 +39,14 @@ public class AITestController {
     private final FakeResponseDirectAdvisor fakeResponseDirectAdvisor;
     private final StreamOutputInspectorAdvisor streamOutputInspectorAdvisor;
     private final TokenCountingAdvisor tokenCountingAdvisor;
-
-    @Qualifier("streamTestChatClient")
-    private final AiModelClient streamTestChatClient;
+    private final LlmGateway llmGateway;
 
     private static final String TEST_SYSTEM = "你是一个测试助手，简洁回答。";
 
     @Operation(summary = "分段功能测试")
     @GetMapping("/split/{msg}")
     public Flux<String> testSplit(@PathVariable String msg) {
-        return streamTestChatClient.getChatClient()
+        return llmGateway.resolve(Purpose.TEST).getChatClient()
                 .prompt().system(TEST_SYSTEM).user(msg)
                 .advisors(spec -> {
                     spec.advisors(new MySmartSplitterAdvisor(20),
@@ -62,7 +60,7 @@ public class AITestController {
     @Operation(summary = "Advisor 执行顺序测试")
     @GetMapping("/order/{msg}")
     public Flux<String> testOrder(@PathVariable String msg) {
-        return streamTestChatClient.getChatClient()
+        return llmGateway.resolve(Purpose.TEST).getChatClient()
                 .prompt().system(TEST_SYSTEM).user(msg)
                 .advisors(spec -> {
                     spec.advisors(advisorOne, advisorTwo, advisorThree,
@@ -78,7 +76,7 @@ public class AITestController {
     @Operation(summary = "同步 Advisor 顺序测试")
     @GetMapping("/order/sync/{msg}")
     public String testOrderSync(@PathVariable String msg) {
-        return streamTestChatClient.getChatClient()
+        return llmGateway.resolve(Purpose.TEST).getChatClient()
                 .prompt().system(TEST_SYSTEM).user(msg)
                 .advisors(spec -> {
                     spec.advisors(advisorOne, advisorTwo, advisorThree);
