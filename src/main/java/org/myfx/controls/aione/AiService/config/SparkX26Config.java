@@ -1,6 +1,5 @@
 package org.myfx.controls.aione.AiService.config;
 
-import org.myfx.controls.aione.AiService.aiClient.AMTest.AiModelClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,15 +40,5 @@ public class SparkX26Config {
     @Bean("sparkX26ModelName")
     public String sparkX26ModelName() {
         return model;
-    }
-
-    /**
-     * 注册成 AiModelClient，让 LlmRouter 能按名字 getBean。
-     * 注意：ChatClient 字段暂为 null，因为当前走 RestClient；
-     * 后续要集成进 Spring AI Advisor 链时再补这个 ChatClient。
-     */
-    @Bean("sparkX26Client")
-    public AiModelClient sparkX26AiModelClient() {
-        return new AiModelClient(null, model, 11L, 12L);
     }
 }
