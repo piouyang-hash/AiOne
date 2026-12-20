@@ -18,6 +18,7 @@ import org.myfx.controls.aione.ServiceCommon.annotation.AiAppCors;
 import org.myfx.controls.aione.ServiceCommon.annotation.CheckJwt;
 import org.myfx.controls.aione.ServiceCommon.annotation.RateLimit;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -95,10 +96,16 @@ public class AiController {
     public Mono<AppResponse<String>> startAsyncStreamChat(@Valid @RequestBody AiChatDTO aiChatDTO) {
         String sessionUuid = aiChatDTO.getSessionUuid();
         String taskId = UUID.randomUUID().toString();
+        Long userMessageId = aiChatDTO.getUserMessageId() != null
+                ? aiChatDTO.getUserMessageId() : SnowflakeGenerator.generateId();
         aiChatDTO.setTaskId(taskId);
+        aiChatDTO.setUserMessageId(userMessageId);
+        if (aiChatDTO.getUserSendTimestamp() == null) {
+            aiChatDTO.setUserSendTimestamp(System.currentTimeMillis());
+        }
         aiChatDTO.setUserId(UserContext.getUserId());
         aiChatDTO.setIsActiveMessage(Boolean.FALSE);
         chatTaskService.addAiChatTaskToQueue(aiChatDTO);
-        return Mono.just(AppResponse.success(sessionUuid + ":" + taskId, "任务启动成功"));
+        return Mono.just(AppResponse.success(sessionUuid + ":" + taskId + ":" + userMessageId, "任务启动成功"));
     }
 }
