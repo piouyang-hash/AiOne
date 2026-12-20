@@ -22,6 +22,9 @@ public class LlmModelSpec {
     /** CRAWLER：等待回复的最长时间（Python 端手动模式默认 900s，这里要大于等于它） */
     private Duration timeout;
 
+    /** MOCK：回复文本文件路径（每次调用实时读取，改文件不用重启） */
+    private String replyFile;
+
     /** 计费 token 类型 ID（可空，保留与旧 AiModelClient 兼容的字段） */
     private Long inputTypeId;
     private Long outputTypeId;

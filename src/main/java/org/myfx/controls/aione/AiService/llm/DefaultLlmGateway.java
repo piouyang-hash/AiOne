@@ -92,7 +92,7 @@ public class DefaultLlmGateway implements LlmGateway {
                     .build();
             case LOCAL -> aiClientHelper.buildChatClient(requireOllama(), modelName);
             case API_KEY -> aiClientHelper.buildChatClient(requireOpenAi(), modelName);
-            case MOCK -> aiClientHelper.buildChatClient(new MockChatModel(), modelName);
+            case MOCK -> aiClientHelper.buildChatClient(new MockChatModel(spec.getReplyFile()), modelName);
         };
         return new AiModelClient(chatClient, id, spec.getInputTypeId(), spec.getOutputTypeId());
     }
