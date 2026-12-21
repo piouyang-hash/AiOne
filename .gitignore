@@ -31,3 +31,8 @@ build/
 src/main/resources/application.properties
 ### VS Code ###
 .vscode/
+
+# 实验运行日志
+run-test*.log
+run-test*.out
+run-test*.err

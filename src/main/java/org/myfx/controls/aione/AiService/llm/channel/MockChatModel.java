@@ -7,6 +7,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,21 +36,56 @@ public class MockChatModel implements ChatModel {
     /** 回复文本文件路径（来自配置 llm.models.mock.reply-file） */
     private final String replyFile;
 
+    /** 测试副本专用：用于触发空回复/流异常/末尾延迟分支，不改变正常文本行为 */
+    private static final String TEST_EMPTY_MARKER = "__EMPTY__";
+    private static final String TEST_ERROR_MARKER = "__ERROR__";
+    /** 前缀标记：吐出全部内容后延迟 300ms 再完成，用于测试“取消时下一帧正好是 END” */
+    private static final String TEST_TAIL_DELAY_PREFIX = "__TAIL_DELAY__";
+    private static final Duration TEST_TAIL_DELAY = Duration.ofMillis(300);
+
     public MockChatModel(String replyFile) {
         this.replyFile = replyFile;
     }
 
     @Override
     public ChatResponse call(Prompt prompt) {
-        return new ChatResponse(List.of(new Generation(new AssistantMessage(loadReply()))));
+        String text = normalizeText(loadReply());
+        if (TEST_EMPTY_MARKER.equals(text)) {
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(""))));
+        }
+        if (TEST_ERROR_MARKER.equals(text)) {
+            throw new RuntimeException("MockChatModel test error");
+        }
+        return new ChatResponse(List.of(new Generation(new AssistantMessage(text))));
     }
 
     @Override
     public Flux<ChatResponse> stream(Prompt prompt) {
-        String text = loadReply();
-        return Flux.fromStream(text.codePoints().mapToObj(cp -> new String(Character.toChars(cp))))
-                .delayElements(STREAM_DELAY)
-                .map(chunk -> new ChatResponse(List.of(new Generation(new AssistantMessage(chunk)))));
+        return Flux.defer(() -> {
+            String raw = loadReply();
+            boolean tailDelay = raw.startsWith(TEST_TAIL_DELAY_PREFIX);
+            String text = normalizeText(raw);
+            if (TEST_EMPTY_MARKER.equals(text)) {
+                return Flux.empty();
+            }
+            if (TEST_ERROR_MARKER.equals(text)) {
+                return Flux.error(new RuntimeException("MockChatModel test error"));
+            }
+            Flux<ChatResponse> content = Flux.fromStream(text.codePoints().mapToObj(cp -> new String(Character.toChars(cp))))
+                    .delayElements(STREAM_DELAY)
+                    .map(chunk -> new ChatResponse(List.of(new Generation(new AssistantMessage(chunk)))));
+            if (tailDelay) {
+                return content.concatWith(Mono.delay(TEST_TAIL_DELAY).thenMany(Flux.<ChatResponse>empty()));
+            }
+            return content;
+        });
+    }
+
+    private String normalizeText(String text) {
+        if (text.startsWith(TEST_TAIL_DELAY_PREFIX)) {
+            return text.substring(TEST_TAIL_DELAY_PREFIX.length()).stripLeading();
+        }
+        return text;
     }
 
     /**
