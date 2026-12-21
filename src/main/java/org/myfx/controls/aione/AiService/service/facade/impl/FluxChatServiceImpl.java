@@ -434,8 +434,10 @@ public class FluxChatServiceImpl implements FluxChatService {
                     })
                     .onErrorResume(Exception.class, e -> {
                         log.error("流式调用失败[{}] - 未知异常", logTag, e);
-                        return buildErrorResponse(respSessionUuid, taskId, e.getClass().getSimpleName(), "AI服务异常，请稍后重试")
-                                .thenMany(Flux.error(new RuntimeException("AI流式调用失败", e)));
+                        // 错误已经封装为标准错误帧 + END 帧，这里必须按正常完成结束流；
+                        // 不能再用 thenMany(Flux.error) / concatWith(Flux.error)：
+                        // thenMany 会丢弃错误帧和 END；concatWith 虽保留帧，但下游 concatMap/Redis 场景下尾随 error 会让 END 帧丢失推送
+                        return buildErrorResponse(respSessionUuid, taskId, e.getClass().getSimpleName(), "AI服务异常，请稍后重试");
                     })
                     .doOnError(e -> log.error("流式转换失败[{}]", logTag, e));
 
@@ -469,7 +471,7 @@ public class FluxChatServiceImpl implements FluxChatService {
         errorChunk.setContent(errorVO);
         errorChunk.setIsFirst(false);
         errorChunk.setIsEnd(false);
-        errorChunk.setError(true);
+        errorChunk.setIsError(true);
 
         // 3. 错误块 + 结束块
         return Flux.just(errorChunk)

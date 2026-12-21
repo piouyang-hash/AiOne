@@ -39,6 +39,8 @@ public class MockChatModel implements ChatModel {
     /** 测试副本专用：用于触发空回复/流异常/末尾延迟分支，不改变正常文本行为 */
     private static final String TEST_EMPTY_MARKER = "__EMPTY__";
     private static final String TEST_ERROR_MARKER = "__ERROR__";
+    /** 前缀标记：先输出一段内容，再在流中途抛异常，用于测试“已输出部分内容后失败” */
+    private static final String TEST_ERROR_AFTER_PREFIX = "__ERROR_AFTER__";
     /** 前缀标记：吐出全部内容后延迟 300ms 再完成，用于测试“取消时下一帧正好是 END” */
     private static final String TEST_TAIL_DELAY_PREFIX = "__TAIL_DELAY__";
     private static final Duration TEST_TAIL_DELAY = Duration.ofMillis(300);
@@ -74,6 +76,13 @@ public class MockChatModel implements ChatModel {
             Flux<ChatResponse> content = Flux.fromStream(text.codePoints().mapToObj(cp -> new String(Character.toChars(cp))))
                     .delayElements(STREAM_DELAY)
                     .map(chunk -> new ChatResponse(List.of(new Generation(new AssistantMessage(chunk)))));
+            if (raw.startsWith(TEST_ERROR_AFTER_PREFIX)) {
+                String partial = raw.substring(TEST_ERROR_AFTER_PREFIX.length()).stripLeading();
+                Flux<ChatResponse> prefix = Flux.fromStream(partial.codePoints().mapToObj(cp -> new String(Character.toChars(cp))))
+                        .delayElements(STREAM_DELAY)
+                        .map(chunk -> new ChatResponse(List.of(new Generation(new AssistantMessage(chunk)))));
+                return prefix.concatWith(Flux.error(new RuntimeException("MockChatModel test error after partial content")));
+            }
             if (tailDelay) {
                 return content.concatWith(Mono.delay(TEST_TAIL_DELAY).thenMany(Flux.<ChatResponse>empty()));
             }

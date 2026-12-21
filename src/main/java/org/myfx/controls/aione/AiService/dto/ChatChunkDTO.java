@@ -45,7 +45,7 @@ public class ChatChunkDTO {
             example = "false",
             requiredMode = Schema.RequiredMode.REQUIRED
     )
-    private boolean isError = false; // 默认非错误
+    private Boolean isError = false; // 默认非错误；使用包装类型，保证 Jackson 输出字段名为 isError（与前端解析一致）
 
     // ===================== 适配你原有代码的构造函数（字段名严格对齐） =====================
     /**

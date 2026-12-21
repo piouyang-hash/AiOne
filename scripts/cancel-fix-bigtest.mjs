@@ -132,6 +132,8 @@ async function main() {
     '连续测试第一句，长度达到二十个字以上保证切分。' +
     '连续测试第二句，长度也达到二十个字以上保证切分。' +
     '连续测试第三句，长度足够切分。';
+  const partialErrorText =
+    '__ERROR_AFTER__第一句话已经完整说完并且长度肯定足够触发文本切分处理。第二句话还没说完就发生异常';
 
   // 1. 普通单条消息
   await run('normal', async () => {
@@ -271,18 +273,59 @@ async function main() {
     return { sessionUuid: s, taskId: res.taskId, frames: frames.length, ends: ends.length };
   });
 
-  // 6. 异常回复
+  // 6. 异常回复（首帧前直接异常）
+  let errorSessionUuid = null;
   await run('errorReply', async () => {
     fs.writeFileSync(MOCK_FILE, '__ERROR__', 'utf8');
     const s = crypto.randomUUID();
+    errorSessionUuid = s;
     const res = await sendMessage(token, s, '异常回复测试');
     await waitUntil(() => getFrames(s).some(f => f.isEnd && f.taskId === res.taskId), 6000, 'error end');
-    const frames = getFrames(s);
+    const frames = getFrames(s).filter(f => f.taskId === res.taskId);
     const ends = frames.filter(f => f.isEnd);
     const errors = frames.filter(f => f.isError);
     if (ends.length !== 1) throw new Error(`error expected 1 END, got ${ends.length}`);
-    if (errors.length < 1) throw new Error('error frame missing');
-    return { sessionUuid: s, taskId: res.taskId, frames: frames.length, ends: ends.length, errors: errors.length };
+    if (errors.length !== 1) throw new Error(`error expected exactly 1 error frame, got ${errors.length}`);
+    if (!errors[0].errorMsg) throw new Error('error frame missing errorMsg');
+    const errorIdx = frames.findIndex(f => f.isError);
+    const endIdx = frames.findIndex(f => f.isEnd);
+    if (errorIdx < 0 || endIdx < errorIdx) throw new Error('error frame must be before END');
+    return { sessionUuid: s, taskId: res.taskId, frames: frames.length, ends: ends.length, errors: errors.length, errorType: errors[0].errorType, errorMsg: errors[0].errorMsg };
+  });
+
+  // 7. 流中途异常：先输出部分内容再失败，必须收到内容帧 + 错误帧 + 恰好 1 个 END
+  await run('errorAfterPartial', async () => {
+    fs.writeFileSync(MOCK_FILE, partialErrorText, 'utf8');
+    const s = crypto.randomUUID();
+    const res = await sendMessage(token, s, '中途异常测试');
+    await waitUntil(() => getFrames(s).some(f => f.isEnd && f.taskId === res.taskId), 8000, 'partial error end');
+    const frames = getFrames(s).filter(f => f.taskId === res.taskId);
+    const ends = frames.filter(f => f.isEnd);
+    const errors = frames.filter(f => f.isError);
+    const texts = frames.filter(f => !f.isEnd && !f.isError && f.text);
+    if (ends.length !== 1) throw new Error(`partial error expected 1 END, got ${ends.length}`);
+    if (errors.length !== 1) throw new Error(`partial error expected exactly 1 error frame, got ${errors.length}`);
+    if (!errors[0].errorMsg) throw new Error('partial error frame missing errorMsg');
+    if (texts.length < 1) throw new Error('partial content frame missing before error');
+    const errorIdx = frames.findIndex(f => f.isError);
+    const endIdx = frames.findIndex(f => f.isEnd);
+    if (errorIdx < 0 || endIdx < errorIdx) throw new Error('partial error frame must be before END');
+    return { sessionUuid: s, taskId: res.taskId, frames: frames.length, ends: ends.length, errors: errors.length, texts: texts.length, errorType: errors[0].errorType };
+  });
+
+  // 8. 异常结束后，同一会话继续发送正常消息，验证队列和锁已经恢复
+  await run('afterErrorNormal', async () => {
+    fs.writeFileSync(MOCK_FILE, simpleText, 'utf8');
+    const s = errorSessionUuid || crypto.randomUUID();
+    const res = await sendMessage(token, s, '异常后继续正常对话');
+    await waitUntil(() => getFrames(s).some(f => f.isEnd && f.taskId === res.taskId), 8000, 'after error normal end');
+    const frames = getFrames(s).filter(f => f.taskId === res.taskId);
+    const ends = frames.filter(f => f.isEnd);
+    if (ends.length !== 1) throw new Error(`after error normal expected 1 END, got ${ends.length}`);
+    if (frames.some(f => f.isError)) throw new Error('after error normal unexpected error frame');
+    const texts = frames.filter(f => !f.isEnd && !f.isError && f.text);
+    if (texts.length < 1) throw new Error('after error normal missing content frame');
+    return { sessionUuid: s, taskId: res.taskId, frames: frames.length, ends: ends.length, texts: texts.length };
   });
 
   fs.writeFileSync(MOCK_FILE, ORIGINAL_MOCK, 'utf8');
