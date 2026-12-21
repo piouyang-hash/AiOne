@@ -3,6 +3,7 @@ package org.myfx.controls.aione.AiService.service.facade.impl;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.dto.AiChatDTO;
+import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
 import org.myfx.controls.aione.AiService.dto.redis.AiChatQueueTask;
 import org.myfx.controls.aione.AiService.service.facade.ChatTaskService;
 import org.myfx.controls.aione.AiService.service.facade.FluxChatService;
@@ -22,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 /**
  * AI聊天任务服务实现类
@@ -367,34 +369,49 @@ public class ChatTaskServiceImpl implements ChatTaskService {
 
         // 2. 取消控制状态
         AtomicBoolean cancelRequested = new AtomicBoolean(false);
-        final int POST_CANCEL_CHUNKS = 1;
+        // 设计目标：收到新消息打断时，旧回复再推 2 个非结束内容分片，模拟“说完这一小段再停”
+        final int POST_CANCEL_CHUNKS = 2;
         AtomicInteger producerRemaining = new AtomicInteger(0);
+        AtomicBoolean normalEndPushed = new AtomicBoolean(false);
+
+        // 若取消发生，旧流在推送之前经过该闸门判断；返回 false 的帧不会被推送给前端，也不会写入 Redis
+        Predicate<ChatChunkDTO> frameGate = chunk -> {
+            boolean isEnd = Boolean.TRUE.equals(chunk.getIsEnd());
+            if (!cancelRequested.get()) {
+                if (isEnd) {
+                    normalEndPushed.set(true);
+                }
+                return true;
+            }
+            // 取消后如果流本身自然走到结束帧：放行该结束帧，后续不再补发取消结束帧
+            if (isEnd) {
+                normalEndPushed.set(true);
+                log.info("【流式任务】[{}] 取消后收到正常结束帧，放行并跳过取消结束帧", uniqueKey);
+                return true;
+            }
+            int left = producerRemaining.getAndDecrement();
+            boolean allow = left > 0;
+            log.info("【流式任务】[{}] 取消后放行判断 frameFirst={} end={} left={} allow={}",
+                    uniqueKey, chunk.getIsFirst(), isEnd, left, allow);
+            return allow;
+        };
 
         // 3. 取消信号监听（仅监听，不阻塞主流程）
         Mono<Void> cancelHandler = cancelSink.asMono()
                 .doOnSuccess(v -> {
-                    log.info("【流式任务】[{}] 收到取消信号，上游将继续生成 {} 个分片后终止", uniqueKey, POST_CANCEL_CHUNKS);
+                    log.info("【流式任务】[{}] 收到取消信号，取消后将再放行 {} 个非结束内容分片", uniqueKey, POST_CANCEL_CHUNKS);
                     cancelRequested.set(true);
                     producerRemaining.set(POST_CANCEL_CHUNKS);
                 });
 
         // 4. 主任务逻辑
-        Mono<Void> mainTask = fluxChatService.newStreamChatWithStorageAndPushAndTelegram(aiChatDTO)
-                .takeWhile(chunk -> {
-                    if (!cancelRequested.get()) {
-                        return true;
-                    }
-                    int left = producerRemaining.getAndDecrement();
-                    boolean shouldContinue = left > 0;
-                    if (!shouldContinue) {
-                        log.info("【流式任务】[{}] 已达到额外生成数量，主动终止流", uniqueKey);
-                    }
-                    return shouldContinue;
-                })
+        Mono<Void> mainTask = fluxChatService.newStreamChatWithStorageAndPushAndTelegram(aiChatDTO, frameGate)
                 .then(Mono.defer(() -> {
-                    if (cancelRequested.get()) {
+                    if (cancelRequested.get() && !normalEndPushed.get()) {
                         log.info("【流式任务】[{}] 额外分片已处理完毕，现在发送取消结束帧", uniqueKey);
-                        fluxChatService.sendCancellationFrame(uniqueKey,aiChatDTO.getUserId());
+                        fluxChatService.sendCancellationFrame(uniqueKey, aiChatDTO.getUserId());
+                    } else if (cancelRequested.get()) {
+                        log.info("【流式任务】[{}] 正常结束帧已推送，跳过取消结束帧", uniqueKey);
                     }
                     return Mono.empty();
                 }))

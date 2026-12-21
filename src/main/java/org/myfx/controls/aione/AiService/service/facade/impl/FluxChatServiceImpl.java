@@ -38,6 +38,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 
 @Component
 @RequiredArgsConstructor
@@ -193,6 +194,12 @@ public class FluxChatServiceImpl implements FluxChatService {
     // ===================== 🔥 新方法：原功能 + Telegram推送（不影响原有方法） =====================
     @Override
     public Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO) {
+        return newStreamChatWithStorageAndPushAndTelegram(aiChatDTO, chunk -> true);
+    }
+
+    // ===================== 🔥 取消闸门版：在写 Redis / 推 WebSocket 之前先判断帧是否放行 =====================
+    @Override
+    public Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO, Predicate<ChatChunkDTO> frameGate) {
         String uniqueKey = String.format("%s:%s", aiChatDTO.getSessionUuid(), aiChatDTO.getTaskId());
         String redisKey = AI_CHAT_STREAM_KEY_PREFIX + uniqueKey;
         Integer userId = aiChatDTO.getUserId();
@@ -202,6 +209,8 @@ public class FluxChatServiceImpl implements FluxChatService {
 
         return originalFlux
                 .publishOn(Schedulers.boundedElastic())
+                // 取消闸门必须位于 Redis 写入和 WebSocket 推送之前，被拦下的帧不会产生任何外部副作用
+                .takeWhile(frameGate)
                 // ===================== Redis 自动存储：完全和原方法一致 =====================
                 .concatMap(chunk ->
                         aiChatChunkReactiveRedisTemplate.opsForList()

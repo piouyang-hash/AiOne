@@ -4,6 +4,8 @@ import org.myfx.controls.aione.AiService.dto.AiChatDTO;
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
 import reactor.core.publisher.Flux;
 
+import java.util.function.Predicate;
+
 /**
  * 流式聊天服务核心接口（Flux Chat Service）
  * 包含多种类型的AI流式聊天交互方法，底层统一调用API完成流式交互
@@ -44,6 +46,12 @@ public interface FluxChatService {
      * 【Netty新版+Telegram推送】AI流式输出 + Redis缓存 + WebSocket推送 + 异步推送Telegram消息
      */
     Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO);
+
+    /**
+     * 【取消闸门版】在写入 Redis 与推送 WebSocket 之前先经过 frameGate 判断。
+     * 被 frameGate 拦下的帧不会被推送、也不会写入 Redis，从而避免“上游已推送、下游才拦截”的偏移。
+     */
+    Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO, Predicate<ChatChunkDTO> frameGate);
 
     /**
      * 总结型滑动窗口流式聊天（Summary Sliding Window Flux Chat）
