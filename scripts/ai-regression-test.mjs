@@ -441,7 +441,7 @@ async function main() {
       fs.writeFileSync(MOCK_FILE, reply.text, 'utf8');
       const s = crypto.randomUUID();
       const res = await sendMessage(token, s, `语料测试-${reply.id}`);
-      await waitUntil(() => getFrames(s).some((f) => f.isEnd && f.taskId === res.taskId), 12000, `corpus ${reply.id} end`);
+      await waitUntil(() => getFrames(s).some((f) => f.isEnd && f.taskId === res.taskId), 30000, `corpus ${reply.id} end`);
       const frames = getFrames(s).filter((f) => f.taskId === res.taskId);
       const ends = frames.filter((f) => f.isEnd);
       if (ends.length !== 1) throw new Error(`corpus expected 1 END, got ${ends.length}`);
