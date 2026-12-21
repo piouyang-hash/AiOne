@@ -141,6 +141,19 @@
           AND user_id = #{userId}
     </delete>
 
+    <!-- 物理删除指定会话下的所有消息 -->
+    <delete id="deleteBySessionIdAndUserId">
+        DELETE FROM ai_chat_message
+        WHERE user_id = #{userId}
+          AND session_id = #{sessionId}
+    </delete>
+
+    <!-- 物理删除指定用户的所有消息 -->
+    <delete id="deleteByUserId">
+        DELETE FROM ai_chat_message
+        WHERE user_id = #{userId}
+    </delete>
+
     <!-- 修正后：查询指定会话+用户下，role=1（用户）的最新一条消息 -->
     <select id="selectLatestUserMessageBySessionIdAndUserId" resultMap="AiChatMessageResultMap">
         select *

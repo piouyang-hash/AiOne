@@ -1,8 +1,8 @@
 # AI 会话请求流程
 
-> 本文只讲“会话（Session）”本身：会话怎么查、怎么新建、怎么置顶、怎么删除和复原。
+> 本文只讲“会话（Session）”本身：会话怎么查、怎么新建、怎么置顶、怎么删除。
 > 消息发送和流式回复的完整流程，见同目录的 `AI对话消息流程.md`。
-> 说明：未读消息计数相关接口与逻辑已从后端移除，本文不再包含未读部分。
+> 说明：未读消息计数、回收站、会话复原相关接口与逻辑已从后端移除，删除会话改为物理删除。
 
 ## 一、会话在系统里的身份
 
@@ -30,8 +30,8 @@
 | `is_top` / `top_at` | 是否置顶 / 置顶时间戳 |
 | `last_message_content` | 最后一条消息内容，用于会话列表预览 |
 | `is_system_session` | 是否系统会话（如“萌芽”） |
-| `is_recycle` | 是否在回收站：0 正常，1 已回收 |
-| `is_deleted` | 是否系统逻辑删除：0 正常，1 已删除 |
+
+会话表不再有 `is_recycle`、`is_deleted` 字段：删除会话时直接删除数据库记录，同时删除该会话关联的消息、系统提示词、关键词。
 
 ## 二、所有会话接口的共同规则
 
@@ -48,10 +48,10 @@
 1. 全部需要登录：`@CheckJwt`，用户 ID 从登录上下文 `UserContext` 取，不由前端传。
 2. 全部配置了 `@AiAppCors`，允许前端跨域。
 3. 除正常会话列表外，其余接口基本是 `@RateLimit(seconds = 60, maxCount = 5)`。
-4. 除两个列表接口外，其他接口先用 `sessionUuid` 查会话：
+4. 除列表接口外，其他接口先用 `sessionUuid` 查会话：
    - 校验 `sessionUuid` 非空；
    - 调 `aiChatSessionService.getSessionIdByUUID(sessionUuid)`；
-   - 内部按 `session_uuid + user_id + is_recycle = 0 + is_deleted = 0` 查询；
+   - 内部按 `session_uuid + user_id` 查询；
    - 查不到直接返回 `code = 400`，提示“会话不存在”；
    - 这一步同时起到校验会话归属当前用户的作用。
 
@@ -59,12 +59,15 @@
 
 | 方法 | 路径 | 作用 | 入参 |
 | --- | --- | --- | --- |
-| GET | `/ai/chat/session/sessions/normal` | 查正常会话列表 | 无 |
-| GET | `/ai/chat/session/sessions/recycle` | 查回收站会话列表 | 无 |
+| GET | `/ai/chat/session/sessions/normal` | 查当前用户会话列表 | 无 |
 | POST | `/ai/chat/session/{sessionUuid}/top` | 置顶会话 | 路径 `sessionUuid` |
 | POST | `/ai/chat/session/{sessionUuid}/untop` | 取消置顶 | 路径 `sessionUuid` |
-| POST | `/ai/chat/session/{sessionUuid}/delete` | 删除会话（移入回收站） | 路径 `sessionUuid` |
-| POST | `/ai/chat/session/{sessionUuid}/recover` | 从回收站复原会话 | 路径 `sessionUuid` |
+| POST | `/ai/chat/session/{sessionUuid}/delete` | 物理删除会话 | 路径 `sessionUuid` |
+
+已移除的接口：
+
+- `GET /ai/chat/session/sessions/recycle`
+- `POST /ai/chat/session/{sessionUuid}/recover`
 
 注意：控制器里**没有“创建会话”接口**，会话是懒创建的，见下一节。
 
@@ -134,9 +137,9 @@ UserRegisteredEvent
 
 `initChatSessionForUserId` 逻辑：
 
-1. 先查该用户是否已有系统会话（`is_system_session = 1` 且有效）；
+1. 先查该用户是否已有系统会话（`is_system_session = 1` 且 `status = 1`）；
 2. 已有：直接返回该 sessionId，幂等；
-3. 没有：物理删除该用户下所有旧会话，再创建一条系统会话：
+3. 没有：物理删除该用户下所有旧会话及关联的消息、系统提示词、关键词，再创建一条系统会话：
    - 标题：`萌芽`
    - 最后消息：`手机版对话`
    - `is_system_session = SYSTEM`
@@ -144,8 +147,6 @@ UserRegisteredEvent
    - 雪花 `sessionId`
 
 ## 五、查询会话列表
-
-### 1. 正常会话列表
 
 ```http
 GET /ai/chat/session/sessions/normal
@@ -158,39 +159,21 @@ Authorization: Bearer <token>
 AiChatSessionController.listUserNormalSessions()
   → UserContext 取 userId
   → aiChatSessionService.listUserAllNormalSessions()
-  → Mapper.selectListByUserIdAndIsRecycle(userId, NOT_RECYCLE)
+  → Mapper.selectListByUserId(userId)
 ```
 
-SQL 条件：
+SQL：
 
 ```sql
+SELECT *
+FROM ai_chat_session
 WHERE user_id = #{userId}
-  AND is_recycle = 0
-  AND is_deleted = 0
 ORDER BY create_time DESC
 ```
 
 返回：`AppResponse<List<AiChatSessionVO>>`，包含 `lastMessageContent` 用于列表预览。
 
-### 2. 回收站会话列表
-
-```http
-GET /ai/chat/session/sessions/recycle
-Authorization: Bearer <token>
-```
-
-后端条件：
-
-```sql
-WHERE user_id = #{userId}
-  AND is_recycle = 1
-  AND is_deleted = 0
-ORDER BY create_time DESC
-```
-
-限流：`60 秒最多 5 次`。
-
-### 3. 前端怎么用
+### 前端怎么用
 
 `src/stores/AiChat/baseSessionStore.js`：
 
@@ -230,7 +213,7 @@ getSessionIdFromUuid(sessionUuid) 拿到 sessionId
 1. 按 `sessionId + userId` 查会话，不存在或无权限抛异常；
 2. 如果当前 `isTop == 0`：
    - SQL 把 `is_top` 反转成 1，并把 `top_at = 当前毫秒时间戳`；
-   - 更新条件带 `is_top = 0` 和 `is_deleted = 0`，防止并发重复改；
+   - 更新条件带 `is_top = 0`，防止并发重复改；
 3. 如果已经置顶：只打日志，不做操作（幂等）。
 
 ### 2. 取消置顶
@@ -250,9 +233,7 @@ Authorization: Bearer <token>
 - 下拉列表：`DropDownList.vue` 的 `handleTopSession(session)` 调用 `topChatSession` / `untopChatSession`，成功后 `baseSessionStore.updateSession(sessionUuid, { isTop, topAt })` 做本地同步；
 - 右键菜单：`ContextMenu.vue` 直接改 `currentItem.isTop` / `topAt`。
 
-## 七、删除会话与回收站复原
-
-### 1. 删除会话（移入回收站）
+## 七、删除会话（物理删除）
 
 ```http
 POST /ai/chat/session/{sessionUuid}/delete
@@ -263,27 +244,35 @@ Authorization: Bearer <token>
 
 ```text
 getSessionIdFromUuid(sessionUuid)
-  → deleteSession(sessionId)
+  → aiChatSessionService.deleteSession(sessionId)
   → UserContext 取 userId
   → deleteSessionByUserId(sessionId, userId)
+  → deleteSessionCascade(sessionId, userId)
 ```
 
-实际逻辑：
+实际逻辑（同一事务内）：
 
-1. `selectFullBySessionIdAndUserId` 查询会话，校验存在且属于当前用户；
-2. 如果当前 `isRecycle == NOT_RECYCLE`：
-   - 调 `toggleRecycleStatusBySessionIdAndUserId(sessionId, userId, NOT_RECYCLE)`；
-   - SQL：`SET is_recycle = 1 - is_recycle WHERE session_id = ... AND user_id = ... AND is_recycle = 0 AND is_deleted = 0`；
-   - 影响行数必须为 1，否则异常；
-3. 如果已经在回收站：打 warn，不重复操作（幂等）。
+1. 按 `session_id + user_id` 删除 `ai_chat_session` 记录；
+   - 删除行数为 0：抛出“会话不存在或无操作权限”；
+2. 删除 `ai_chat_message` 中该 `session_id + user_id` 的所有消息；
+3. 删除 `ai_chat_session_system_prompt` 中该 `session_id + user_id` 的所有系统提示词；
+4. 删除 `ai_chat_keyword` 中该 `session_id + user_id` 的所有关键词；
+5. 提交事务。任一步异常全部回滚。
 
-重点：
+说明：
 
-- 删除只是 `is_recycle = 1`，**不是物理删除，也不是 is_deleted=1**；
-- 删除后该 `sessionUuid` 在正常查询中查不到（`getSessionIdByUUID` 带 `is_recycle=0`），所以再拿它调置顶等接口会返回 400 会话不存在；
-- 删除接口不会修改 `status`（是否活跃）。
+- 删除是物理删除，**删除后不可恢复**；
+- 删除后该 `sessionUuid` 在 `ai_chat_session` 中已不存在，再拿它调置顶等接口会返回 400 会话不存在；
+- `ai_chat_session.session_uuid` 唯一约束不再被已删除会话占用；如果前端还用旧 `sessionUuid` 发消息，会被当作新会话重新插入；
+- 系统会话“萌芽”当前没有在删除接口中做特殊保护，拿到它的 UUID 也可以被删除。
 
-前端流程：
+### 其他删除场景
+
+- **角色聊天记录清理**：`UpperAiRoleSessionMapServiceImpl.deleteRoleChatRecords()` 解绑角色后，按 `sessionUuids` 查出会话ID，调用 `batchDeleteSessions(userId, sessionIds)`，逐个物理删除会话及关联数据。
+- **账号注销**：`UserEventListener.onUserCanceledBeforeCommit()` 调用 `deleteAllForAccountCancel(userId)`，物理删除该用户所有会话、消息、系统提示词、关键词。
+- **注册初始化清理旧数据**：`initChatSessionForUserId()` 在未找到有效系统会话时，同样会物理删除该用户所有会话及关联数据后重建系统会话。
+
+前端删除流程：
 
 - `DropDownList.vue` → `handleDeleteSession(session)`：
   - 确认弹窗；
@@ -291,35 +280,11 @@ getSessionIdFromUuid(sessionUuid)
   - `session.isDeleted = 1`；
   - `chatDomainStore.deleteSessionByUuid(sessionUuid)` 从当前会话列表 UI 移除；
 - `ContextMenu.vue` → “从对话列表删除”：
-  - 提示“删除后，可以在回收站恢复”；
+  - 弹窗提示删除；
   - 调 `deleteChatSession(sessionUuid)`；
   - 同样本地标记删除并移除。
 
-### 2. 从回收站复原
-
-```http
-POST /ai/chat/session/{sessionUuid}/recover
-Authorization: Bearer <token>
-```
-
-逻辑：
-
-1. 校验会话归属；
-2. 仅当 `isRecycle == RECYCLED` 时：
-   - 调 `toggleRecycleStatusBySessionIdAndUserId(sessionId, userId, RECYCLED)`；
-   - 条件 `is_recycle = 1` 时反转回 0；
-3. 如果本来不在回收站：打 warn，不做操作。
-
-### 3. 回收站相关现状
-
-- 后端已提供：`/sessions/recycle` 查询列表、`/{sessionUuid}/recover` 复原；
-- 前端已封装 API / service：
-  - `listUserDeletedSessionsApi`
-  - `recoverChatSessionApi`
-  - `getUserDeletedSessions()`
-  - `recoverChatSession()`
-- 但当前页面组件里没有搜索到调用回收站列表和复原的 UI 入口，目前前端只接了“删除移入回收站”，回收站页面还没接；
-- Service 里还有一个 `manualDeleteRecycleSession(sessionId)` 用于物理删除回收站会话，但当前控制器没有暴露对应 HTTP 接口；另外 `batchRecycleSessions` 被 `UpperAiRoleSessionMapServiceImpl` 内部调用。
+前端旧的回收站/复原封装（`listUserDeletedSessionsApi`、`recoverChatSessionApi`、`getUserDeletedSessions`、`recoverChatSession`）后端已无对应接口，属于过时封装。
 
 ## 八、一次完整的新建 → 使用 → 删除时序
 
@@ -335,12 +300,12 @@ Authorization: Bearer <token>
    → getSessionIdByUUID 查不到
    → createUserChatSession()
         → 关闭用户其它会话
-        → 插入新会话（标题“新对话”，is_recycle=0, is_deleted=0）
+        → 插入新会话（标题“新对话”）
    → 后续消息落库、更新 last_message_content
 
 3. 前端查会话列表
    → GET /ai/chat/session/sessions/normal
-   → 返回新会话（按 create_time DESC）
+   → 返回该用户所有会话（按 create_time DESC）
    → 显示标题/最后消息
 
 4. 长按或右键会话
@@ -349,21 +314,16 @@ Authorization: Bearer <token>
 
 5. 删除会话
    → POST /{sessionUuid}/delete
-   → is_recycle 变成 1
+   → 物理删除会话行 + 该会话的消息 + 系统提示词 + 关键词
    → 前端从列表移除
-   → 数据仍在数据库，只是正常列表查不到
-
-6. 如果以后接回收站
-   → GET /ai/chat/session/sessions/recycle 查回收站
-   → POST /{sessionUuid}/recover 复原
+   → 不可恢复
 ```
 
 ## 九、容易混淆的点
 
 1. **没有单独的“创建会话”接口**：前端只是生成本地 UUID，后端在第一条消息到达时懒创建。
 2. **消息发送接口不是会话接口**：`POST /ai/chat/send` 在 `AiChatController`，不在 `AiChatSessionController`。
-3. **删除会话不是物理删除**：只是把 `is_recycle` 改为 1，可在回收站复原。
-4. **所有按 sessionUuid 操作的接口都要求会话未回收、未删除**：已删除会话只能先 `recover` 才能再操作。
+3. **删除会话是物理删除**：会话行、消息、系统提示词、关键词一起删，没有回收站，也没有复原接口。
+4. **会话表不再有 `is_deleted` / `is_recycle` 字段**：所有会话列表和查询都不再带这两个过滤条件。
 5. **同一用户同时只有一个活跃会话**：创建或激活会话时会关闭其它会话。
-6. **会话列表顺序**：后端 SQL 当前固定 `ORDER BY create_time DESC`，置顶排序如果页面要排在最前，需要前端或后续 SQL 再接 `is_top` 排序逻辑。
-7. **未读计数已移除**：后端不再提供 `/update-unread`、`/clear-unread` 接口，消息落库时也不再累加未读数。
+6. **会话列表顺序**：后端 SQL 按 `create_time DESC`，置顶排序由前端 `softSession.js` 的 `sortChatList()` 处理。

@@ -11,8 +11,6 @@ import lombok.Data;
 import org.hibernate.validator.constraints.UUID;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSessionStatusEnum;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSystemSessionEnum;
-import org.myfx.controls.aione.AiService.common.ai_chat_db.RecycleStatusEnum;
-import org.myfx.controls.aione.ServiceCommon.serviceEnum.LogicalDeleteEnum;
 
 import java.time.LocalDateTime;
 
@@ -94,12 +92,6 @@ public class AiChatSession {
     @Schema(description = "是否是系统会话（0=非系统会话，1=系统会话）", example = "0")
     private AiChatSystemSessionEnum isSystemSession;
 
-    /**
-     * 回收站状态（0=未放入回收站，1=已放入回收站）
-     */
-    @Schema(description = "回收站状态（0=未放入回收站，1=已放入回收站）", example = "0", defaultValue = "0")
-    private RecycleStatusEnum isRecycle;
-
     // ====================== 置顶字段 ======================
     @Schema(description = "是否置顶 0-否 1-是", example = "0")
     private Integer isTop;
@@ -109,10 +101,4 @@ public class AiChatSession {
 
     @Schema(description = "AI角色ID，关联事件驱动微服务", example = "1")
     private Integer roleId;
-
-    /**
-     * 删除状态（0=未删除，1=已删除）
-     */
-    @Schema(description = "删除状态（0=未删除，1=已删除）", example = "0", defaultValue = "0")
-    private LogicalDeleteEnum isDeleted; // 对应数据库tinyint，用Integer适配
 }

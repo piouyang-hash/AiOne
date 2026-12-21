@@ -12,8 +12,6 @@ CREATE TABLE IF NOT EXISTS `ai_chat_session`
     `update_time`          datetime            DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '会话更新时间（仅更新last_message_content时同步更新）',
     `status`               TINYINT             DEFAULT 1 COMMENT '会话状态（0=关闭，1=活跃）',
     `is_system_session`    TINYINT             DEFAULT 0 COMMENT '是否是系统会话（0=非系统会话，1=系统会话）',
-    `is_deleted`           TINYINT    NOT NULL DEFAULT 0 COMMENT '系统逻辑删除（0=未删除，1=已删除，仅系统底层使用）',
-    `is_recycle`           TINYINT    NOT NULL DEFAULT 0 COMMENT '回收站删除（0=未放入回收站，1=已放入回收站，用户侧删除操作）',
     `is_top`               TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否置顶 0-否 1-是',
     `top_at`               BIGINT              DEFAULT NULL COMMENT '置顶时间戳(毫秒)，置顶时更新',
     `normal_unread_count`  INT                 DEFAULT 0 COMMENT '非切分模式未读消息数',
@@ -22,8 +20,6 @@ CREATE TABLE IF NOT EXISTS `ai_chat_session`
     PRIMARY KEY (`session_id`),
     UNIQUE INDEX idx_session_uuid (`session_uuid`),
     INDEX idx_user_id (`user_id`),
-    INDEX idx_is_deleted (`is_deleted`),
-    INDEX idx_is_recycle (`is_recycle`),
     INDEX idx_status (`status`),
     INDEX idx_is_system_session (`is_system_session`),
     INDEX idx_is_top (`is_top`, `top_at`)

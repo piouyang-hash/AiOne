@@ -4,13 +4,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSessionStatusEnum;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSystemSessionEnum;
-import org.myfx.controls.aione.AiService.common.ai_chat_db.RecycleStatusEnum;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatSession;
+import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiChatMessageMapper;
 import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiChatSessionMapper;
+import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiChatSessionSystemPromptMapper;
+import org.myfx.controls.aione.AiService.mapper.key_word_db.AiChatKeywordMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
 import org.myfx.controls.aione.AiService.utils.UUIDUtils;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
-import org.myfx.controls.aione.ServiceCommon.serviceEnum.LogicalDeleteEnum;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,9 @@ import java.util.List;
 public class AiChatSessionServiceImpl implements AiChatSessionService {
 
     private final AiChatSessionMapper aiChatSessionMapper;
+    private final AiChatMessageMapper aiChatMessageMapper;
+    private final AiChatSessionSystemPromptMapper aiChatSessionSystemPromptMapper;
+    private final AiChatKeywordMapper aiChatKeywordMapper;
 
     @Override
     public AiChatSession getChatSessionBySessionId(Long sessionId) {
@@ -82,16 +86,23 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
     }
 
     @Override
-    public void batchRecycleSessions(Integer userId, List<Long> sessionIds) {
+    @Transactional(rollbackFor = Exception.class)
+    public void batchDeleteSessions(Integer userId, List<Long> sessionIds) {
         // 1. 入参非空/非空集合校验
         Assert.notNull(userId, "用户ID不能为空");
         Assert.notEmpty(sessionIds, "会话ID集合不能为空");
 
-        // 2. 调用Mapper执行批量回收
-        int count = aiChatSessionMapper.batchRecycleSessionsByUserIdAndSessionIds(userId, sessionIds);
+        // 2. 逐个物理删除会话及其关联消息、系统提示词、关键词
+        int count = 0;
+        for (Long sessionId : sessionIds) {
+            if (sessionId == null) {
+                continue;
+            }
+            count += deleteSessionCascade(sessionId, userId);
+        }
 
         // 3. 日志打印
-        log.info("[会话批量回收] 用户{}成功回收{}个会话，会话ID列表：{}", userId, count, sessionIds);
+        log.info("[会话批量删除] 用户{}物理删除{}个会话，会话ID列表：{}", userId, count, sessionIds);
     }
 
     @Override
@@ -253,8 +264,8 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
             return initializedSessionId;
         }
 
-        // 3. 用户未初始化，物理删除该用户下所有旧对话数据
-        int deletedCount = aiChatSessionMapper.physicalDeleteAllByUserId(userId);
+        // 3. 用户未初始化，物理删除该用户下所有旧对话及关联数据
+        int deletedCount = deleteAllUserChatData(userId);
         log.info("用户未初始化，清理旧会话数据，物理删除条数: {}, 用户ID: {}", deletedCount, userId);
 
         // 4. 构建默认系统会话
@@ -332,21 +343,10 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
      */
     @Override
     public List<AiChatSession> listUserAllNormalSessions() {
-        // 从上下文获取用户ID（无需校验，确保有值）
+        // 从上下文获取用户ID
         Integer userId = UserContext.getUserId();
-        // 查询未删除（is_recycle=0）的会话列表
-        return aiChatSessionMapper.selectListByUserIdAndIsRecycle(userId, RecycleStatusEnum.NOT_RECYCLE);
-    }
-
-    /**
-     * 在回收站获取当前登录用户的所有已回收对话
-     */
-    @Override
-    public List<AiChatSession> listUserAllDeletedSessions() {
-        // 从上下文获取用户ID（无需校验，确保有值）
-        Integer userId = UserContext.getUserId();
-        // 查询已回收（is_recycle=1）的会话列表
-        return aiChatSessionMapper.selectListByUserIdAndIsRecycle(userId, RecycleStatusEnum.RECYCLED);
+        // 查询该用户的会话列表
+        return aiChatSessionMapper.selectListByUserId(userId);
     }
 
     @Override
@@ -523,117 +523,61 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
     }
 
     /**
-     * 用户手动删除回收站中的会话
+     * 物理删除会话及其关联的消息、系统提示词、关键词
+     * @return 删除的会话行数（0=会话不存在或不属于该用户）
      */
-    @Override
-    public boolean manualDeleteRecycleSession(Long sessionId) {
-        // 1. 参数校验：sessionId不能为空
-        if (sessionId == null || sessionId <= 0) {
-            return false;
+    private int deleteSessionCascade(Long sessionId, Integer userId) {
+        int deleted = aiChatSessionMapper.deleteBySessionIdAndUserId(userId, sessionId);
+        if (deleted == 0) {
+            return 0;
         }
-
-        // 2. 从上下文获取当前登录用户ID
-        Integer userId = UserContext.getUserId();
-        if (userId == null || userId <= 0) {
-            return false; // 未获取到用户ID，无权限删除
-        }
-
-        // 3. 调用mapper执行回收站物理删除
-        int affectRows = aiChatSessionMapper.physicalDeleteByUserIdAndSessionIdInRecycle(userId, sessionId);
-
-        // 4. 影响行数=1则删除成功，否则失败
-        return affectRows == 1;
+        aiChatMessageMapper.deleteBySessionIdAndUserId(userId, sessionId);
+        aiChatSessionSystemPromptMapper.deleteByUserIdAndSessionId(userId, sessionId);
+        aiChatKeywordMapper.deleteByUserIdAndSessionId(userId, sessionId);
+        return deleted;
     }
 
     /**
-     * 【仅sessionId】放入回收站（自动从上下文取userId）
-     * 语义修正：原“删除会话”改为“放入回收站”，贴合isRecycle字段语义
+     * 物理删除用户所有会话及关联的会话数据
+     * @return 删除的会话行数
+     */
+    private int deleteAllUserChatData(Integer userId) {
+        aiChatMessageMapper.deleteByUserId(userId);
+        aiChatSessionSystemPromptMapper.deleteByUserId(userId);
+        aiChatKeywordMapper.deleteByUserId(userId);
+        return aiChatSessionMapper.physicalDeleteAllByUserId(userId);
+    }
+
+    /**
+     * 【仅sessionId】物理删除会话（自动从上下文取userId）
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteSession(Long sessionId) {
         // 从上下文获取当前登录用户ID
         Integer userId = UserContext.getUserId();
 
-        // 调用带userId的放入回收站方法
+        // 调用带userId的物理删除方法
         deleteSessionByUserId(sessionId, userId);
     }
 
     /**
-     * 【仅sessionId】复原会话（自动从上下文取userId）
-     * 语义保留：recover语义正确，无需修改
+     * 【sessionId+userId】物理删除会话及其关联数据
      */
     @Override
-    public void recoverSession(Long sessionId) {
-        Integer userId = UserContext.getUserId();
-
-        // 调用带userId的复原方法
-        recoverSessionByUserId(sessionId, userId);
-    }
-
-    /**
-     * 【sessionId+userId】放入回收站（切换is_recycle=1）
-     * 语义修正：原“删除会话”改为“放入回收站”，操作的是isRecycle而非isDeleted
-     */
-    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteSessionByUserId(Long sessionId, Integer userId) {
-        // 1. 校验参数：抛出Java原生IllegalArgumentException（参数不合法）
+        // 1. 校验参数
         if (sessionId == null || userId == null) {
             throw new IllegalArgumentException("参数不合法：会话ID/用户ID不能为空");
         }
 
-        // 2. 查询会话（确认会话存在且有权限）
-        AiChatSession session = aiChatSessionMapper.selectFullBySessionIdAndUserId(sessionId, userId);
-        if (session == null) {
+        // 2. 物理删除会话及关联消息、系统提示词、关键词
+        int deleted = deleteSessionCascade(sessionId, userId);
+        if (deleted == 0) {
             throw new RuntimeException("会话不存在或无操作权限");
         }
-
-        // 3. 仅当当前未放入回收站时，才切换为“已放入回收站”
-        // 关键修正1：判断isRecycle（回收站状态），而非isDeleted（系统删除）
-        if (session.getIsRecycle() == RecycleStatusEnum.NOT_RECYCLE) {
-            // 关键修正2：传递当前回收站状态（NOT_RECYCLE），确保SQL只在状态匹配时切换
-            int updateCount = aiChatSessionMapper.toggleRecycleStatusBySessionIdAndUserId(
-                    sessionId, userId, RecycleStatusEnum.NOT_RECYCLE
-            );
-            if (updateCount == 0) {
-                throw new RuntimeException("会话放入回收站失败，请重试");
-            }
-            log.info("用户{}将会话{}放入回收站成功", userId, sessionId);
-        } else {
-            log.warn("用户{}尝试将已放入回收站的会话{}再次放入，无需操作", userId, sessionId);
-        }
-    }
-
-    /**
-     * 【sessionId+userId】复原会话（从回收站移出，切换is_recycle=0）
-     * 语义保留：recover语义正确，仅修正内部判断逻辑
-     */
-    @Override
-    public void recoverSessionByUserId(Long sessionId, Integer userId) {
-        // 1. 校验参数：抛出Java原生IllegalArgumentException（参数不合法）
-        if (sessionId == null || userId == null) {
-            throw new IllegalArgumentException("参数不合法：会话ID/用户ID不能为空");
-        }
-
-        // 2. 查询会话（确认会话存在且有权限）
-        AiChatSession session = aiChatSessionMapper.selectFullBySessionIdAndUserId(sessionId, userId);
-        if (session == null) {
-            throw new RuntimeException("会话不存在或无操作权限");
-        }
-
-        // 3. 仅当当前已放入回收站时，才切换为“未放入回收站”
-        // 关键修正1：判断isRecycle（回收站状态），而非isDeleted（系统删除）
-        if (session.getIsRecycle() == RecycleStatusEnum.RECYCLED) {
-            // 关键修正2：传递当前回收站状态（RECYCLED），确保SQL只在状态匹配时切换
-            int updateCount = aiChatSessionMapper.toggleRecycleStatusBySessionIdAndUserId(
-                    sessionId, userId, RecycleStatusEnum.RECYCLED
-            );
-            if (updateCount == 0) {
-                throw new RuntimeException("会话从回收站复原失败，请重试");
-            }
-            log.info("用户{}将会话{}从回收站复原成功", userId, sessionId);
-        } else {
-            log.warn("用户{}尝试复原未放入回收站的会话{}，无需操作", userId, sessionId);
-        }
+        log.info("用户{}物理删除会话{}成功", userId, sessionId);
     }
 
     /**
@@ -675,10 +619,11 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
     }
 
     /**
-     * 逻辑删除（账号注销）：校验有数据才执行
+     * 物理删除（账号注销）：删除用户所有会话及关联数据
      */
     @Override
-    public boolean logicDeleteAllForAccountCancel(Integer userId) {
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteAllForAccountCancel(Integer userId) {
         // 1. 参数校验
         if (userId == null || userId <= 0) {
             return false;
@@ -690,38 +635,8 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
             return false; // 无数据，退出SAGA
         }
 
-        // 3. 调用mapper执行逻辑删除
-        int affectRows = aiChatSessionMapper.logicDeleteAllByUserId(userId);
-
-        // 4. 影响行数>0则返回true（继续SAGA），否则false
-        return affectRows > 0;
-    }
-
-    /**
-     * 逻辑复原（注销失败补偿）：校验有逻辑删除数据才执行
-     */
-    @Override
-    public boolean logicRecoverForCancelFail(Integer userId) {
-        // 1. 参数校验
-        if (userId == null || userId <= 0) {
-            return false;
-        }
-
-        // 2. 校验用户有逻辑删除的会话
-        List<AiChatSession> allSessions = listUserAllSessions(userId);
-        if (allSessions == null || allSessions.isEmpty()) {
-            return false;
-        }
-        // 筛选is_deleted=1的会话
-        long deletedCount = allSessions.stream()
-                .filter(session -> LogicalDeleteEnum.DELETED == session.getIsDeleted())
-                .count();
-        if (deletedCount == 0) {
-            return false; // 无逻辑删除数据，退出SAGA
-        }
-
-        // 3. 调用mapper执行逻辑复原
-        int affectRows = aiChatSessionMapper.logicRecoverAllByUserId(userId);
+        // 3. 物理删除会话、消息、系统提示词、关键词
+        int affectRows = deleteAllUserChatData(userId);
 
         // 4. 影响行数>0则返回true（继续SAGA），否则false
         return affectRows > 0;

@@ -93,6 +93,21 @@ public interface AiChatMessageMapper {
             @Param("userId") Integer userId
     );
 
+    /**
+     * 物理删除指定会话下的所有消息（校验userId防越权）
+     */
+    int deleteBySessionIdAndUserId(
+            @Param("userId") Integer userId,
+            @Param("sessionId") Long sessionId
+    );
+
+    /**
+     * 物理删除指定用户的所有消息
+     */
+    int deleteByUserId(
+            @Param("userId") Integer userId
+    );
+
     // 新增2：查询最近一条消息
     AiChatMessage selectLatestUserMessageBySessionIdAndUserId(
             @Param("sessionId") Long sessionId,

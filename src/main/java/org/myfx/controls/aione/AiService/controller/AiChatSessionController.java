@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatSession;
-import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatMessageService;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
 import org.myfx.controls.aione.AiService.vo.AiChatSessionVO;
 import org.myfx.controls.aione.ServiceCommon.AppResponse;
@@ -22,18 +21,17 @@ import java.util.List;
 
 /**
  * AI对话会话控制器
- * 负责会话创建相关接口（登录用户/游客）
+ * 负责会话列表查询、置顶、删除等操作
  */
 @RestController
 @RequestMapping("/ai/chat/session")
-@Tag(name = "AI对话会话接口", description = "AI对话会话的创建、查询等操作")
+@Tag(name = "AI对话会话接口", description = "AI对话会话的查询、置顶、删除等操作")
 @RequiredArgsConstructor
 @AiAppCors
 @Slf4j
 public class AiChatSessionController {
 
     private final AiChatSessionService aiChatSessionService;
-    private final AiChatMessageService aiChatMessageService;
 
     /**
      * 查询当前登录用户的所有未删除对话（正常会话列表）
@@ -44,8 +42,8 @@ public class AiChatSessionController {
                     查询当前登录用户下所有未删除的AI对话会话：
                     1. 登录态接口，需携带有效的JWT Token；
                     2. 自动从登录上下文获取用户ID，无需传入；
-                    3. 仅返回is_deleted=0的会话，按创建时间倒序（默认）；
-                    4. 接口1分钟内最多调用5次，防止高频查询；
+                    3. 按创建时间倒序返回；
+                    4. 接口1分钟内最多调用20次，防止高频查询；
                     5. 返回结果包含lastMessageContent字段（会话最后一条消息内容），供前端预览展示。
                     """,
             security = @SecurityRequirement(name = "bearerAuth")
@@ -65,38 +63,6 @@ public class AiChatSessionController {
 
         // 3. 返回VO列表（VO中包含lastMessageContent，供前端预览消息）
         return AppResponse.success(voList, "正常对话会话查询成功");
-    }
-
-    /**
-     * 查询当前登录用户的所有已删除对话（回收站）
-     */
-    @Operation(
-            summary = "查询当前登录用户的回收站对话",
-            description = """
-        查询当前登录用户下所有已删除的AI对话会话（回收站）：
-        1. 登录态接口，需携带有效的JWT Token；
-        2. 自动从登录上下文获取用户ID，无需传入；
-        3. 仅返回is_deleted=1的会话，按删除时间倒序（默认）；
-        4. 接口1分钟内最多调用5次，防止高频查询。
-        """,
-            security = @SecurityRequirement(name = "bearerAuth")
-    )
-    @GetMapping("/sessions/recycle")
-    @CheckJwt // JWT登录校验
-    @RateLimit(seconds = 60, maxCount = 5) // 统一限流规则
-    @SwaggerResponseConstants.Api500
-    @SwaggerResponseConstants.Api400
-    @SwaggerResponseConstants.Api401
-    // 关键修改1：返回类型从List<AiChatSession>改为List<AiChatSessionVO>
-    public AppResponse<List<AiChatSessionVO>> listUserDeletedSessions() {
-        // 1. 调用Service层查询已删除会话（实体列表）
-        List<AiChatSession> sessionList = aiChatSessionService.listUserAllDeletedSessions();
-
-        // 2. 工具类批量转换：实体列表 → VO列表（核心，无需手动set）
-        List<AiChatSessionVO> voList = BeanUtil.copyToList(sessionList, AiChatSessionVO.class);
-
-        // 3. 返回VO列表
-        return AppResponse.success(voList, "回收站对话会话查询成功");
     }
 
     /**
@@ -171,13 +137,14 @@ public class AiChatSessionController {
      * 删除会话（仅传sessionUuid，自动关联当前登录用户）
      */
     @Operation(
-            summary = "删除对话会话（移入回收站）",
+            summary = "删除对话会话（物理删除）",
             description = """
-        删除指定AI对话会话（移入回收站）：
+        删除指定AI对话会话（物理删除，删除后不可恢复）：
         1. 登录态接口，需携带有效的JWT Token；
         2. 会话UUID通过路径参数传入；
         3. 自动关联当前登录用户，仅能删除自己的会话；
-        4. 接口1分钟内最多调用5次，防止高频操作。
+        4. 会话及其关联消息、系统提示词、关键词会一并删除；
+        5. 接口1分钟内最多调用5次，防止高频操作。
         """,
             security = @SecurityRequirement(name = "bearerAuth")
     )
@@ -198,41 +165,7 @@ public class AiChatSessionController {
             return AppResponse.error(sessionIdResp.getCode(), sessionIdResp.getMessage(), null);
         }
         aiChatSessionService.deleteSession(sessionIdResp.getData());
-        return AppResponse.success(null, "会话删除成功（已移入回收站）");
-    }
-
-    /**
-     * 复原会话（仅传sessionUuid，自动关联当前登录用户）
-     */
-    @Operation(
-            summary = "复原对话会话（移出回收站）",
-            description = """
-        复原指定AI对话会话（移出回收站）：
-        1. 登录态接口，需携带有效的JWT Token；
-        2. 会话UUID通过路径参数传入；
-        3. 自动关联当前登录用户，仅能复原自己的会话；
-        4. 接口1分钟内最多调用5次，防止高频操作。
-        """,
-            security = @SecurityRequirement(name = "bearerAuth")
-    )
-    @PostMapping("/{sessionUuid}/recover")
-    @CheckJwt
-    @RateLimit(seconds = 60, maxCount = 5)
-    @SwaggerResponseConstants.Api500
-    @SwaggerResponseConstants.Api400
-    @SwaggerResponseConstants.Api401
-    public AppResponse<Void> recoverSession(
-            @Parameter(description = "对话会话UUID", required = true, example = "550e8400-e29b-41d4-a716-446655440000")
-            @PathVariable String sessionUuid
-    ) {
-        // 从UUID获取会话ID，校验结果
-        AppResponse<Long> sessionIdResp = getSessionIdFromUuid(sessionUuid);
-        // 校验响应码：非200直接返回错误
-        if (!sessionIdResp.getCode().equals(200)) {
-            return AppResponse.error(sessionIdResp.getCode(), sessionIdResp.getMessage(), null);
-        }
-        aiChatSessionService.recoverSession(sessionIdResp.getData());
-        return AppResponse.success(null, "会话复原成功（已移出回收站）");
+        return AppResponse.success(null, "会话删除成功");
     }
 
     /**

@@ -86,13 +86,13 @@ public class UserEventListener {
         log.info("【独立子事务】初始化全部成功，userId={}", userId);
     }
 
-    // ====================== 1. 主事务提交前：删除会话（强一致，失败全回滚） ======================
+    // ====================== 1. 主事务提交前：物理删除会话（强一致，失败全回滚） ======================
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void onUserCanceledBeforeCommit(UserCanceledEvent event) {
         Integer userId = event.getUserId();
-        log.info("【主事务内】删除用户所有AI聊天会话，用户ID：{}", userId);
+        log.info("【主事务内】物理删除用户所有AI聊天会话及关联数据，用户ID：{}", userId);
         // 会话删除失败 → 主事务回滚（用户注销操作也会撤销）
-        aiChatSessionService.logicDeleteAllForAccountCancel(userId);
+        aiChatSessionService.deleteAllForAccountCancel(userId);
     }
 
     // ====================== 2. 主事务提交后：发布注销完成事件 ======================

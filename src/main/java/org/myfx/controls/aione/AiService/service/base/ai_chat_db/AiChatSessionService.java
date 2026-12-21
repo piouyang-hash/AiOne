@@ -21,23 +21,23 @@ public interface AiChatSessionService {
      * 根据会话UUID+用户ID查询对应的会话ID（雪花ID）
      * @param sessionUuid 会话UUID（标准UUIDv4格式）
      * @param userId 用户ID
-     * @return 会话ID（雪花ID），null=无匹配的有效会话
+     * @return 会话ID（雪花ID），null=无匹配的会话
      */
     Long getSessionIdByUUID(String sessionUuid, Integer userId);
 
     /**
      * 重载方法：仅传入会话UUID，自动从UserContext获取当前登录用户ID
      * @param sessionUuid 会话UUID（标准UUIDv4格式）
-     * @return 会话ID（雪花ID），null=无匹配的有效会话
+     * @return 会话ID（雪花ID），null=无匹配的会话
      */
     Long getSessionIdByUUID(String sessionUuid);
 
     /**
-     * 批量将会话移入回收站（用户端删除操作）
+     * 批量物理删除会话及其关联消息、系统提示词、关键词
      * @param userId 用户ID
      * @param sessionIds 会话ID集合
      */
-    void batchRecycleSessions(Integer userId, List<Long> sessionIds);
+    void batchDeleteSessions(Integer userId, List<Long> sessionIds);
 
     /**
      * 根据会话UUID数组 + 用户ID 批量查询会话ID列表
@@ -80,17 +80,17 @@ public interface AiChatSessionService {
     Long createUserChatSession(Integer userId, String sessionUuid, Integer roleId);
 
     /**
-     * 检查指定用户+指定会话是否为活跃状态（status=1，未删除）
+     * 检查指定用户+指定会话是否为活跃状态（status=1）
      * @param userId 用户ID
      * @param sessionId 会话ID
-     * @return true=活跃，false=非活跃/不存在/已删除
+     * @return true=活跃，false=非活跃/不存在
      */
     boolean checkSessionIsActive(Integer userId, Long sessionId);
 
     /**
      * 【上下文获取userId】检查当前登录用户的指定会话是否为活跃状态
      * @param sessionId 会话ID
-     * @return true=活跃，false=非活跃/不存在/已删除
+     * @return true=活跃，false=非活跃/不存在
      */
     boolean checkSessionIsActive(Long sessionId);
 
@@ -113,16 +113,10 @@ public interface AiChatSessionService {
     Long getInitializedSessionId(Integer userId);
 
     /**
-     * 获取当前登录用户的所有未删除对话（正常会话列表）
-     * @return 未删除的会话列表
+     * 获取当前登录用户的所有对话（正常会话列表）
+     * @return 会话列表
      */
     List<AiChatSession> listUserAllNormalSessions();
-
-    /**
-     * 在回收站获取当前登录用户的所有已删除对话
-     * @return 已删除的会话列表（回收站数据）
-     */
-    List<AiChatSession> listUserAllDeletedSessions();
 
     /**
      * 【仅sessionId】置顶会话
@@ -151,7 +145,7 @@ public interface AiChatSessionService {
     void untopSessionByUserId(Long sessionId, Integer userId);
 
     /**
-     * 按用户ID查询所有会话（包含逻辑删除、回收站状态的全部数据）
+     * 按用户ID查询所有会话
      * @param userId 用户ID（Integer类型）
      * @return 该用户的所有会话列表（无数据返回空列表）
      */
@@ -181,30 +175,17 @@ public interface AiChatSessionService {
     int closeAllSessions();
 
     /**
-     * 【仅sessionId】删除会话（切换is_deleted为1）
+     * 【仅sessionId】物理删除会话及其关联数据
      * @param sessionId 会话ID
      */
     void deleteSession(Long sessionId);
 
     /**
-     * 【仅sessionId】复原会话（切换is_deleted为0）
-     * @param sessionId 会话ID
-     */
-    void recoverSession(Long sessionId);
-
-    /**
-     * 【sessionId+userId】删除会话（切换is_deleted为1）
+     * 【sessionId+userId】物理删除会话及其关联数据
      * @param sessionId 会话ID
      * @param userId 用户ID
      */
     void deleteSessionByUserId(Long sessionId, Integer userId);
-
-    /**
-     * 【sessionId+userId】复原会话（切换is_deleted为0）
-     * @param sessionId 会话ID
-     * @param userId 用户ID
-     */
-    void recoverSessionByUserId(Long sessionId, Integer userId);
 
     /**
      * 【上下文获取userId】激活当前登录用户的指定会话（前置校验：无已激活会话才执行）
@@ -223,13 +204,6 @@ public interface AiChatSessionService {
     boolean updateLastMessageByUserIdAndSessionId(Integer userId, Long sessionId, String lastMessageContent);
 
     /**
-     * 用户手动删除回收站中的会话（仅删除is_recycle=1的会话）
-     * @param sessionId 会话ID（前端传入）
-     * @return true=删除成功，false=删除失败（无权限/会话不在回收站/参数无效）
-     */
-    boolean manualDeleteRecycleSession(Long sessionId);
-
-    /**
      * 物理删除（注册失败补偿）：仅当用户会话仅1条且匹配条件时删除
      * @param userId 用户ID（Integer类型）
      * @return true=删除成功/继续SAGA；false=不满足条件/退出SAGA
@@ -237,16 +211,9 @@ public interface AiChatSessionService {
     boolean physicalDeleteForRegisterFail(Integer userId);
 
     /**
-     * 逻辑删除（账号注销）：标记用户所有会话为删除
+     * 物理删除（账号注销）：删除用户所有会话及关联数据
      * @param userId 用户ID（Integer类型）
      * @return true=执行成功/继续SAGA；false=无数据/退出SAGA
      */
-    boolean logicDeleteAllForAccountCancel(Integer userId);
-
-    /**
-     * 逻辑复原（注销失败补偿）：复原用户所有逻辑删除的会话
-     * @param userId 用户ID（Integer类型）
-     * @return true=复原成功/继续SAGA；false=无数据/退出SAGA
-     */
-    boolean logicRecoverForCancelFail(Integer userId);
+    boolean deleteAllForAccountCancel(Integer userId);
 }

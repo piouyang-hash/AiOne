@@ -13,11 +13,10 @@ import java.util.List;
 /**
  * AI角色与会话映射 顶层业务实现
  * 【核心说明】：
- * 1. 并非真正物理删除任何数据
+ * 1. 物理删除会话及其关联消息、系统提示词、关键词
  * 2. 角色本身正常保留
  * 3. 仅解除用户与角色的绑定关系
- * 4. 会话仅移入回收站，数据/消息完整保留
- * 5. 用户支持后续复原操作
+ * 4. 会话被删除后不可恢复
  */
 @Service
 @RequiredArgsConstructor
@@ -28,7 +27,7 @@ public class UpperAiRoleSessionMapServiceImpl implements UpperAiRoleSessionMapSe
     private final UserAiRoleBindService userAiRoleBindService;
 
     /**
-     * 事务保障：解绑 + 会话回收 原子性执行
+     * 事务保障：解绑 + 会话物理删除 原子性执行
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -42,10 +41,10 @@ public class UpperAiRoleSessionMapServiceImpl implements UpperAiRoleSessionMapSe
 
         // 2. 根据UUID数组批量查询会话ID
         List<Long> sessionIds = aiChatSessionService.batchGetSessionIdsByUuids(userId, sessionUuids);
-        log.info("[角色会话清理] 用户{} 匹配到待回收会话{}个", userId, sessionIds.size());
+        log.info("[角色会话清理] 用户{} 匹配到待删除会话{}个", userId, sessionIds.size());
 
-        // 3. 批量将会话移入回收站（非物理删除）
-        aiChatSessionService.batchRecycleSessions(userId, sessionIds);
-        log.info("[角色会话清理] 用户{} 角色{}的会话已全部回收完成", userId, roleId);
+        // 3. 批量物理删除会话及关联数据
+        aiChatSessionService.batchDeleteSessions(userId, sessionIds);
+        log.info("[角色会话清理] 用户{} 角色{}的会话已全部删除完成", userId, roleId);
     }
 }
