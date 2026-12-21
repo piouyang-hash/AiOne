@@ -31,7 +31,9 @@
 | `last_message_content` | 最后一条消息内容，用于会话列表预览 |
 | `is_system_session` | 是否系统会话（如“萌芽”） |
 
-会话表不再有 `is_recycle`、`is_deleted` 字段：删除会话时直接删除数据库记录，同时删除该会话关联的消息、系统提示词、关键词。
+代码与建表脚本中会话表已不再有 `is_recycle`、`is_deleted` 字段：删除会话时直接删除数据库记录，同时删除该会话关联的消息、系统提示词、关键词。注意：已存在的 MySQL 表不会因为改了脚本就自动删列或清理旧数据，需要手工迁移。
+
+另外，虽然删除已改为物理删除，`AiChatSessionServiceImpl` 里仍保留了 `listUserAllNormalSessions`、`selectListByUserId` 这类旧命名，但它们已不再带任何回收站/逻辑删除过滤条件。
 
 ## 二、所有会话接口的共同规则
 
@@ -264,7 +266,8 @@ getSessionIdFromUuid(sessionUuid)
 - 删除是物理删除，**删除后不可恢复**；
 - 删除后该 `sessionUuid` 在 `ai_chat_session` 中已不存在，再拿它调置顶等接口会返回 400 会话不存在；
 - `ai_chat_session.session_uuid` 唯一约束不再被已删除会话占用；如果前端还用旧 `sessionUuid` 发消息，会被当作新会话重新插入；
-- 系统会话“萌芽”当前没有在删除接口中做特殊保护，拿到它的 UUID 也可以被删除。
+- 系统会话“萌芽”当前没有在删除接口中做特殊保护，拿到它的 UUID 也可以被删除；
+- 当前 `deleteSession`、`batchDeleteSessions`、`deleteAllForAccountCancel` 都带事务；`deleteSession` 内部调用的 `deleteSessionByUserId` 虽然也有事务注解，但因为同类内部调用不会走代理，实际由外层 `deleteSession` 的事务兜底。
 
 ### 其他删除场景
 
