@@ -107,12 +107,6 @@ public class AiChatSession {
     @Schema(description = "置顶时间戳(毫秒)，置顶时更新", example = "1742236800000")
     private Long topAt;
 
-    @Schema(description = "非切分模式未读消息数", example = "0")
-    private Integer normalUnreadCount;
-
-    @Schema(description = "切分模式未读消息数", example = "0")
-    private Integer splitUnreadCount;
-
     @Schema(description = "AI角色ID，关联事件驱动微服务", example = "1")
     private Integer roleId;
 

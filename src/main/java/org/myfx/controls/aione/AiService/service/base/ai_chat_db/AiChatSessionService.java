@@ -137,14 +137,6 @@ public interface AiChatSessionService {
     void untopSession(Long sessionId);
 
     /**
-     * 【sessionId】更新会话未读消息数（动态更新：传值则更新，null不修改）
-     * @param sessionId 会话ID
-     * @param normalUnreadCount 非切分模式未读消息数
-     * @param splitUnreadCount 切分模式未读消息数
-     */
-    void increaseSessionUnreadCount(Long sessionId, Integer normalUnreadCount, Integer splitUnreadCount);
-
-    /**
      * 【sessionId+userId】置顶会话（切换is_top=1）
      * @param sessionId 会话ID
      * @param userId 用户ID
@@ -157,28 +149,6 @@ public interface AiChatSessionService {
      * @param userId 用户ID
      */
     void untopSessionByUserId(Long sessionId, Integer userId);
-
-    /**
-     * 【sessionId+userId】累加会话未读消息数（动态累加：传值则累加，null不修改该字段）
-     * @param sessionId 会话ID
-     * @param userId 用户ID
-     * @param normalUnreadCount 非切分模式【需要累加的数量】（传null则不累加）
-     * @param splitUnreadCount 切分模式【需要累加的数量】（传null则不累加）
-     */
-    void increaseSessionUnreadCount(Long sessionId, Integer userId, Integer normalUnreadCount, Integer splitUnreadCount);
-
-    /**
-     * 强制清零会话未读消息数（normal + split 同时置0）
-     * @param sessionId  会话ID
-     * @param userId     用户ID
-     */
-    void clearSessionUnreadCount(Long sessionId, Integer userId);
-
-    /**
-     * 强制清零会话未读消息数（重载：自动获取当前登录用户ID）
-     * @param sessionId  会话ID
-     */
-    void clearSessionUnreadCount(Long sessionId);
 
     /**
      * 按用户ID查询所有会话（包含逻辑删除、回收站状态的全部数据）

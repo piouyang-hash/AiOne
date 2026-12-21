@@ -132,33 +132,6 @@ public interface AiChatSessionMapper {
     );
 
     /**
-     * 更新会话未读消息数（动态更新：字段有值则更新，无值不修改）
-     * @param sessionId         会话ID
-     * @param userId            用户ID
-     * @param normalUnreadCount 非切分模式未读消息数（传null则不更新该字段）
-     * @param splitUnreadCount  切分模式未读消息数（传null则不更新该字段）
-     * @return 受影响行数
-     */
-    int updateSessionUnreadCount(
-            @Param("sessionId") Long sessionId,
-            @Param("userId") Integer userId,
-            @Param("normalUnreadCount") Integer normalUnreadCount,
-            @Param("splitUnreadCount") Integer splitUnreadCount
-    );
-
-    /**
-     * 🔥 强制清零会话未读消息数
-     * 同时将 normal_unread_count 和 split_unread_count 置为 0
-     * @param sessionId  会话ID
-     * @param userId     用户ID
-     * @return 受影响行数
-     */
-    int clearSessionUnreadCount(
-            @Param("sessionId") Long sessionId,
-            @Param("userId") Integer userId
-    );
-
-    /**
      * 查询未删除的会话（按sessionId+userId）
      * @param sessionId 会话ID
      * @param userId 用户ID

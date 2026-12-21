@@ -314,7 +314,7 @@ if (userChannel != null && userChannel.isActive()) {
   - 结束帧：`updateSessionTaskStatus(..., 'finished')`、清理等待消息和流式消息
   - 错误帧：任务标记 `error`，清理等待消息
 
-## 九、消息落库与未读
+## 九、消息落库
 
 流式过程中的持久化主要由 Advisor 与服务层完成：
 
@@ -325,8 +325,7 @@ if (userChannel != null && userChannel.isActive()) {
 - `ConversationStoreAdvisor`
   - 在流结束时保存用户消息、AI 回复、更新会话最后一条消息。
 - `AiChatSessionServiceImpl`
-  - 更新会话最后消息；
-  - 累加未读消息数（`normal` 和 `split` 两类计数）。
+  - 更新会话最后消息。
 - `TokenCountingAdvisor`
   - 统计输出 Token，走 Token 交易服务扣费相关逻辑。
 
@@ -358,7 +357,7 @@ if (userChannel != null && userChannel.isActive()) {
       → Pinia 消息状态更新
       → 页面渲染流式内容
   → 结束帧
-      → 消息落库、会话未读更新
+      → 消息落库、会话最后消息更新
       → 前端标记任务 finished 并清理等待消息
       → 后端删除队首任务、释放队列锁
 ```

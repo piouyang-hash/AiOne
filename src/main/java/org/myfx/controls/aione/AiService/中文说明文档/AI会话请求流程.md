@@ -1,7 +1,8 @@
 # AI 会话请求流程
 
-> 本文只讲“会话（Session）”本身：会话怎么查、怎么新建、怎么置顶、未读怎么变、怎么删除和复原。
+> 本文只讲“会话（Session）”本身：会话怎么查、怎么新建、怎么置顶、怎么删除和复原。
 > 消息发送和流式回复的完整流程，见同目录的 `AI对话消息流程.md`。
+> 说明：未读消息计数相关接口与逻辑已从后端移除，本文不再包含未读部分。
 
 ## 一、会话在系统里的身份
 
@@ -27,8 +28,6 @@
 | `role_id` | 会话绑定的 AI 角色 ID，默认 1 |
 | `status` | 会话激活状态：有活跃/关闭语义 |
 | `is_top` / `top_at` | 是否置顶 / 置顶时间戳 |
-| `normal_unread_count` | 普通模式未读数 |
-| `split_unread_count` | 切分模式未读数 |
 | `last_message_content` | 最后一条消息内容，用于会话列表预览 |
 | `is_system_session` | 是否系统会话（如“萌芽”） |
 | `is_recycle` | 是否在回收站：0 正常，1 已回收 |
@@ -64,8 +63,6 @@
 | GET | `/ai/chat/session/sessions/recycle` | 查回收站会话列表 | 无 |
 | POST | `/ai/chat/session/{sessionUuid}/top` | 置顶会话 | 路径 `sessionUuid` |
 | POST | `/ai/chat/session/{sessionUuid}/untop` | 取消置顶 | 路径 `sessionUuid` |
-| POST | `/ai/chat/session/update-unread` | 累加会话未读数 | JSON：`sessionUuid`、`normalUnreadCount`、`splitUnreadCount` |
-| POST | `/ai/chat/session/clear-unread` | 清空会话未读数 | JSON：`sessionUuid` |
 | POST | `/ai/chat/session/{sessionUuid}/delete` | 删除会话（移入回收站） | 路径 `sessionUuid` |
 | POST | `/ai/chat/session/{sessionUuid}/recover` | 从回收站复原会话 | 路径 `sessionUuid` |
 
@@ -206,10 +203,9 @@ fetchUserSessions()
   → sessionLastMessage[session.sessionUuid] = session.lastMessageContent
 ```
 
-列表预览和未读数：
+列表预览：
 
-- `DropDownList.vue` / `SessionList.vue` 用 `sessionLastMessage[sessionUuid]` 显示最后一条内容；
-- `unReadMessageStore` 用会话未读数显示红点。
+- `DropDownList.vue` / `SessionList.vue` 用 `sessionLastMessage[sessionUuid]` 显示最后一条内容。
 
 ## 六、置顶 / 取消置顶
 
@@ -254,58 +250,7 @@ Authorization: Bearer <token>
 - 下拉列表：`DropDownList.vue` 的 `handleTopSession(session)` 调用 `topChatSession` / `untopChatSession`，成功后 `baseSessionStore.updateSession(sessionUuid, { isTop, topAt })` 做本地同步；
 - 右键菜单：`ContextMenu.vue` 直接改 `currentItem.isTop` / `topAt`。
 
-## 七、未读数更新与清空
-
-### 1. 累加未读数
-
-```http
-POST /ai/chat/session/update-unread
-Content-Type: application/json
-Authorization: Bearer <token>
-
-{
-  "sessionUuid": "ce4e20e5-d016-49ac-9410-570816b19042",
-  "normalUnreadCount": 1,
-  "splitUnreadCount": 5
-}
-```
-
-注意：接口名叫 `update-unread`，但 Service 实际是**累加**，不是覆盖：
-
-```text
-increaseSessionUnreadCount(sessionId, userId, normalUnreadCount, splitUnreadCount)
-  → 先查会话校验归属
-  → finalNormal = 原 normal + 传入 normal（传 null 则不改该字段）
-  → finalSplit  = 原 split  + 传入 split（传 null 则不改该字段）
-  → 更新 normal_unread_count / split_unread_count
-```
-
-AI 回复完成后，后端也会调用相同语义的累加方法（`ChatMessageStoreServiceImpl.updateAiMessageAndSession()` → `AiChatSessionService.increaseSessionUnreadCount(sessionId, userId, 1, splitUnreadCount)`）。
-
-### 2. 清空未读数
-
-```http
-POST /ai/chat/session/clear-unread
-Content-Type: application/json
-Authorization: Bearer <token>
-
-{
-  "sessionUuid": "ce4e20e5-d016-49ac-9410-570816b19042"
-}
-```
-
-后端调用 `clearSessionUnreadCount(sessionId)`：
-
-- 校验会话属于当前用户；
-- 把 `normal_unread_count` 和 `split_unread_count` 同时置 0；
-- 影响行数为 0 抛异常。
-
-前端在进入会话或点击会话时调用：
-
-- `AIChatContent.vue`
-- `DropDownList.vue`
-
-## 八、删除会话与回收站复原
+## 七、删除会话与回收站复原
 
 ### 1. 删除会话（移入回收站）
 
@@ -335,7 +280,7 @@ getSessionIdFromUuid(sessionUuid)
 重点：
 
 - 删除只是 `is_recycle = 1`，**不是物理删除，也不是 is_deleted=1**；
-- 删除后该 `sessionUuid` 在正常查询中查不到（`getSessionIdByUUID` 带 `is_recycle=0`），所以再拿它调置顶/未读等接口会返回 400 会话不存在；
+- 删除后该 `sessionUuid` 在正常查询中查不到（`getSessionIdByUUID` 带 `is_recycle=0`），所以再拿它调置顶等接口会返回 400 会话不存在；
 - 删除接口不会修改 `status`（是否活跃）。
 
 前端流程：
@@ -373,10 +318,10 @@ Authorization: Bearer <token>
   - `recoverChatSessionApi`
   - `getUserDeletedSessions()`
   - `recoverChatSession()`
-- 但当前页面组件里没有搜索到调用回收站列表和复原的 UI 入口（例如没有页面调用 `getUserDeletedSessions` / `recoverChatSession`），目前前端只接了“删除移入回收站”，回收站页面还没接；
+- 但当前页面组件里没有搜索到调用回收站列表和复原的 UI 入口，目前前端只接了“删除移入回收站”，回收站页面还没接；
 - Service 里还有一个 `manualDeleteRecycleSession(sessionId)` 用于物理删除回收站会话，但当前控制器没有暴露对应 HTTP 接口；另外 `batchRecycleSessions` 被 `UpperAiRoleSessionMapServiceImpl` 内部调用。
 
-## 九、一次完整的新建 → 使用 → 删除时序
+## 八、一次完整的新建 → 使用 → 删除时序
 
 ```text
 1. 用户点“新建对话”
@@ -391,38 +336,34 @@ Authorization: Bearer <token>
    → createUserChatSession()
         → 关闭用户其它会话
         → 插入新会话（标题“新对话”，is_recycle=0, is_deleted=0）
-   → 后续消息落库、更新 last_message_content、累加未读数
+   → 后续消息落库、更新 last_message_content
 
 3. 前端查会话列表
    → GET /ai/chat/session/sessions/normal
    → 返回新会话（按 create_time DESC）
-   → 显示标题/最后消息/未读数
+   → 显示标题/最后消息
 
-4. 点击会话 / 进入聊天页
-   → POST /ai/chat/session/clear-unread
-   → normal_unread_count、split_unread_count 清零
-
-5. 长按或右键会话
+4. 长按或右键会话
    → 置顶：POST /{sessionUuid}/top
    → 取消置顶：POST /{sessionUuid}/untop
 
-6. 删除会话
+5. 删除会话
    → POST /{sessionUuid}/delete
    → is_recycle 变成 1
    → 前端从列表移除
    → 数据仍在数据库，只是正常列表查不到
 
-7. 如果以后接回收站
+6. 如果以后接回收站
    → GET /ai/chat/session/sessions/recycle 查回收站
    → POST /{sessionUuid}/recover 复原
 ```
 
-## 十、容易混淆的点
+## 九、容易混淆的点
 
 1. **没有单独的“创建会话”接口**：前端只是生成本地 UUID，后端在第一条消息到达时懒创建。
 2. **消息发送接口不是会话接口**：`POST /ai/chat/send` 在 `AiChatController`，不在 `AiChatSessionController`。
 3. **删除会话不是物理删除**：只是把 `is_recycle` 改为 1，可在回收站复原。
-4. **update-unread 实际是累加**：传 `null` 不修改对应字段，不是直接覆盖。
-5. **所有按 sessionUuid 操作的接口都要求会话未回收、未删除**：已删除会话只能先 `recover` 才能再操作。
-6. **同一用户同时只有一个活跃会话**：创建或激活会话时会关闭其它会话。
-7. **会话列表顺序**：后端 SQL 当前固定 `ORDER BY create_time DESC`，置顶排序如果页面要排在最前，需要前端或后续 SQL 再接 `is_top` 排序逻辑。
+4. **所有按 sessionUuid 操作的接口都要求会话未回收、未删除**：已删除会话只能先 `recover` 才能再操作。
+5. **同一用户同时只有一个活跃会话**：创建或激活会话时会关闭其它会话。
+6. **会话列表顺序**：后端 SQL 当前固定 `ORDER BY create_time DESC`，置顶排序如果页面要排在最前，需要前端或后续 SQL 再接 `is_top` 排序逻辑。
+7. **未读计数已移除**：后端不再提供 `/update-unread`、`/clear-unread` 接口，消息落库时也不再累加未读数。

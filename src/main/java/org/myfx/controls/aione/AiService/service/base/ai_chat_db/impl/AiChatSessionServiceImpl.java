@@ -365,14 +365,6 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         untopSessionByUserId(sessionId, userId);
     }
 
-    @Override
-    public void increaseSessionUnreadCount(Long sessionId, Integer normalUnreadCount, Integer splitUnreadCount) {
-        // 从上下文获取当前登录用户ID
-        Integer userId = UserContext.getUserId();
-        // 调用带userId的4参更新方法
-        increaseSessionUnreadCount(sessionId, userId, normalUnreadCount, splitUnreadCount);
-    }
-
     /**
      * 【sessionId+userId】置顶会话（切换is_top=1）
      */
@@ -434,70 +426,6 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         } else {
             log.warn("用户{}尝试取消未置顶的会话{}，无需操作", userId, sessionId);
         }
-    }
-
-    /**
-     * 【sessionId+userId】累加会话未读消息数（动态累加：传值则累加，null不修改该字段）
-     */
-    @Override
-    public void increaseSessionUnreadCount(Long sessionId, Integer userId, Integer normalUnreadCount, Integer splitUnreadCount) {
-        // 1. 校验核心参数
-        if (sessionId == null || userId == null) {
-            throw new IllegalArgumentException("参数不合法：会话ID/用户ID不能为空");
-        }
-
-        // 2. 查询会话（获取原有未读消息数，校验会话存在）
-        AiChatSession session = aiChatSessionMapper.selectBySessionIdAndUserId(sessionId, userId);
-        if (session == null) {
-            throw new RuntimeException("会话不存在或无操作权限");
-        }
-
-        // 3. 计算累加后的值（核心逻辑：传值则累加，null保持原值）
-        Integer finalNormal = normalUnreadCount != null ?
-                // 原有值 + 累加值（兼容原值为null的情况，默认0）
-                (session.getNormalUnreadCount() == null ? 0 : session.getNormalUnreadCount()) + normalUnreadCount
-                : null;
-
-        Integer finalSplit = splitUnreadCount != null ?
-                (session.getSplitUnreadCount() == null ? 0 : session.getSplitUnreadCount()) + splitUnreadCount
-                : null;
-
-        // 4. 执行更新（传入累加后的最终值，mapper按动态字段更新）
-        int updateCount = aiChatSessionMapper.updateSessionUnreadCount(
-                sessionId, userId, finalNormal, finalSplit
-        );
-        if (updateCount == 0) {
-            throw new RuntimeException("会话未读消息数累加失败，请重试");
-        }
-        log.info("用户{}累加会话{}未读消息数成功，累加normal：{}，累加split：{}，最终normal：{}，最终split：{}",
-                userId, sessionId, normalUnreadCount, splitUnreadCount, finalNormal, finalSplit);
-    }
-
-    // ====================== 任务1：基础清零方法（全参） ======================
-    @Override
-    public void clearSessionUnreadCount(Long sessionId, Integer userId) {
-        // 1. Assert 统一参数校验
-        Assert.notNull(sessionId, "会话ID不能为空");
-        Assert.notNull(userId, "用户ID不能为空");
-
-        // 2. 调用Mapper执行清零
-        int updateCount = aiChatSessionMapper.clearSessionUnreadCount(sessionId, userId);
-
-        // 3. 校验执行结果
-        if (updateCount == 0) {
-            throw new RuntimeException("会话未读消息数清零失败，请检查会话是否存在");
-        }
-
-        log.info("用户{}清零会话{}未读消息数成功（normal、split均置0）", userId, sessionId);
-    }
-
-    // ====================== 任务2：重载方法（自动获取userId） ======================
-    @Override
-    public void clearSessionUnreadCount(Long sessionId) {
-        // 从上下文获取当前登录用户ID
-        Integer userId = UserContext.getUserId();
-        // 调用全参方法
-        this.clearSessionUnreadCount(sessionId, userId);
     }
 
     /**

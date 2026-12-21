@@ -7,8 +7,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.myfx.controls.aione.AiService.dto.AiChatSessionUnreadUpdateDTO;
-import org.myfx.controls.aione.AiService.dto.ChatSessionUnreadClearDTO;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatSession;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatMessageService;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
@@ -167,87 +165,6 @@ public class AiChatSessionController {
         }
         aiChatSessionService.untopSession(sessionIdResp.getData());
         return AppResponse.success(null, "会话取消置顶成功");
-    }
-
-    /**
-     * 更新会话未读消息数（自动关联当前登录用户）
-     */
-    @Operation(
-            summary = "更新对话会话未读消息数",
-            description = """
-    更新指定AI对话会话的未读消息数：
-    1. 登录态接口，需携带有效的JWT Token；
-    2. 会话UUID+未读数值通过请求体传入；
-    3. 自动关联当前登录用户，仅能操作自己的会话；
-    4. 支持动态更新：传哪个数值更新哪个，传null不修改；
-    5. 接口1分钟内最多调用5次，防止高频操作。
-    """,
-            security = @SecurityRequirement(name = "bearerAuth")
-    )
-    @PostMapping("/update-unread")
-    @CheckJwt
-    @RateLimit(seconds = 60, maxCount = 5)
-    @SwaggerResponseConstants.Api500
-    @SwaggerResponseConstants.Api400
-    @SwaggerResponseConstants.Api401
-    public AppResponse<Void> updateSessionUnread(
-            @RequestBody AiChatSessionUnreadUpdateDTO dto
-    ) {
-        // 从UUID获取会话ID，校验结果
-        AppResponse<Long> sessionIdResp = getSessionIdFromUuid(dto.getSessionUuid());
-        // 校验响应码：非200直接返回错误
-        if (!sessionIdResp.getCode().equals(200)) {
-            return AppResponse.error(sessionIdResp.getCode(), sessionIdResp.getMessage(), null);
-        }
-
-        // 调用Service三参方法（自动取当前用户ID）
-        aiChatSessionService.increaseSessionUnreadCount(
-                sessionIdResp.getData(),
-                dto.getNormalUnreadCount(),
-                dto.getSplitUnreadCount()
-        );
-
-        return AppResponse.success(null, "会话未读消息数更新成功");
-    }
-
-    /**
-     * 清空会话未读消息数（自动关联当前登录用户）
-     */
-    @Operation(
-            summary = "清空对话会话未读消息数",
-            description = """
-    清空指定AI对话会话的所有未读消息数：
-    1. 登录态接口，需携带有效的JWT Token；
-    2. 会话UUID通过请求体传入；
-    3. 自动关联当前登录用户，仅能操作自己的会话；
-    4. 同时清空普通未读+切分未读，全部置为0；
-    5. 接口1分钟内最多调用5次，防止高频操作。
-    """,
-            security = @SecurityRequirement(name = "bearerAuth")
-    )
-    @PostMapping("/clear-unread")
-    @CheckJwt
-    @RateLimit(seconds = 60, maxCount = 5)
-    @SwaggerResponseConstants.Api500
-    @SwaggerResponseConstants.Api400
-    @SwaggerResponseConstants.Api401
-    public AppResponse<Void> clearSessionUnread(
-            @RequestBody ChatSessionUnreadClearDTO clearDTO
-    ) {
-        // 从DTO获取会话UUID
-        String sessionUuid = clearDTO.getSessionUuid();
-
-        // 从UUID获取会话ID，校验结果
-        AppResponse<Long> sessionIdResp = getSessionIdFromUuid(sessionUuid);
-        // 校验响应码：非200直接返回错误
-        if (!sessionIdResp.getCode().equals(200)) {
-            return AppResponse.error(sessionIdResp.getCode(), sessionIdResp.getMessage(), null);
-        }
-
-        // 调用Service重载方法（自动取当前用户ID）
-        aiChatSessionService.clearSessionUnreadCount(sessionIdResp.getData());
-
-        return AppResponse.success(null, "会话未读消息数清空成功");
     }
 
     /**

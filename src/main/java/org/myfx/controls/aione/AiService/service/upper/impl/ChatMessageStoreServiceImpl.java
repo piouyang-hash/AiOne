@@ -8,7 +8,6 @@ import org.myfx.controls.aione.AiService.dto.ChatMessageCombineDTO;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatMessageService;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
 import org.myfx.controls.aione.AiService.service.upper.ChatMessageStoreService;
-import org.myfx.controls.aione.AiService.utils.SplitContentUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -114,20 +113,11 @@ public class ChatMessageStoreServiceImpl implements ChatMessageStoreService {
         // 1. 更新AI流式最终内容 → 直接传DTO，清爽！
         aiChatMessageService.updateAiStreamFinalContent(dto);
 
-        // 2. 更新会话最后一条消息（不变）
+        // 2. 更新会话最后一条消息
         aiChatSessionService.updateLastMessageByUserIdAndSessionId(
                 dto.getUserId(),
                 dto.getSessionId(),
                 dto.getLastSegment()
-        );
-
-        // 3. 更新会话未读消息数（不变）
-        Integer splitUnreadCount = SplitContentUtils.getSplitTotalCount(dto.getSplitContentJson());
-        aiChatSessionService.increaseSessionUnreadCount(
-                dto.getSessionId(),
-                dto.getUserId(),
-                1,
-                splitUnreadCount
         );
 
         return dto;

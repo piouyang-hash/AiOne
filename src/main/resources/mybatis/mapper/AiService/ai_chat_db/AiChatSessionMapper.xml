@@ -18,8 +18,6 @@
         <result column="is_recycle" property="isRecycle"/>
         <result column="is_top" property="isTop"/>
         <result column="top_at" property="topAt"/>
-        <result column="normal_unread_count" property="normalUnreadCount"/>
-        <result column="split_unread_count" property="splitUnreadCount"/>
         <result column="role_id" property="roleId"/>
         <result column="is_deleted" property="isDeleted"/>
     </resultMap>
@@ -173,34 +171,6 @@
         AND user_id = #{userId}
         AND is_top = #{currentIsTop}
         AND is_deleted = 0;
-    </update>
-
-    <!-- 更新会话未读消息数：动态SQL，有值则更新，无值不修改 -->
-    <update id="updateSessionUnreadCount">
-        UPDATE ai_chat_session
-        <set>
-            <!-- 非切分模式未读数：参数不为null则更新 -->
-            <if test="normalUnreadCount != null">
-                normal_unread_count = #{normalUnreadCount},
-            </if>
-            <!-- 切分模式未读数：参数不为null则更新 -->
-            <if test="splitUnreadCount != null">
-                split_unread_count = #{splitUnreadCount},
-            </if>
-        </set>
-        WHERE session_id = #{sessionId}
-        AND user_id = #{userId}
-        AND is_deleted = 0;
-    </update>
-
-    <!-- 🔥 强制清零会话未读消息数：同时将normal_unread_count和split_unread_count置为0 -->
-    <update id="clearSessionUnreadCount">
-        UPDATE ai_chat_session
-        SET normal_unread_count = 0,
-            split_unread_count = 0
-        WHERE session_id = #{sessionId}
-          AND user_id = #{userId}
-          AND is_deleted = 0;
     </update>
 
     <!-- 按sessionId和userId查询未回收的会话 -->
