@@ -27,7 +27,7 @@ import java.util.List;
 public class MockChatModel implements ChatModel {
 
     /** 流式输出时每个字的间隔 */
-    private static final Duration STREAM_DELAY = Duration.ofMillis(20);
+    private static final Duration STREAM_DELAY = Duration.ofMillis(1);
 
     /** 回复文件缺失或为空时的兜底文案 */
     private static final String FALLBACK_REPLY = "（Mock AI 模拟回复）你好，我是当前运行的本地假模型，还没有接真正的 AI。所有消息现在都走我，每次回复都从 mock-ai-reply.txt 里实时读取。你可以在程序运行的时候直接改这个文件，保存之后下一条消息就会生效，不用重新编译，也不用重启后端。";

@@ -3,8 +3,6 @@ package org.myfx.controls.aione.ServiceCommon.config;
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
 import org.myfx.controls.aione.AiService.dto.redis.AiChatQueueTask;
 import org.myfx.controls.aione.ConnectService.entity.UserStatus;
-import org.myfx.controls.aione.SimulationGame.entity.SimulateEventRecordRedis;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
@@ -28,18 +26,6 @@ import com.fasterxml.jackson.annotation.PropertyAccessor;
 
 @Configuration
 public class RedisConfig {
-
-    // 读取配置文件中的Redis Key前缀
-    @Value("${simulate.redis.event.record.prefix}")
-    private String eventRecordKeyPrefix;
-
-    /**
-     * 将Key前缀封装为Bean，供工具类注入使用
-     */
-    @Bean("eventRecordKeyPrefix")
-    public String eventRecordKeyPrefix() {
-        return eventRecordKeyPrefix;
-    }
 
     // 1. 抽离公共的 ObjectMapper（Jackson 3 规范）
     private ObjectMapper createJackson3Mapper() {
@@ -87,11 +73,6 @@ public class RedisConfig {
     }
 
     /* ==================== 以后新增实体类，只需要在这里加一个 3 行的 Bean 声明 ==================== */
-
-    @Bean("eventRecordRedisTemplate")
-    public RedisTemplate<String, SimulateEventRecordRedis> eventRecordRedisTemplate(RedisConnectionFactory factory) {
-        return createTemplate(factory, SimulateEventRecordRedis.class); // 极简！
-    }
 
     @Bean("aiChatQueueTaskRedisTemplate")
     public RedisTemplate<String, AiChatQueueTask> aiChatQueueTaskRedisTemplate(RedisConnectionFactory factory) {

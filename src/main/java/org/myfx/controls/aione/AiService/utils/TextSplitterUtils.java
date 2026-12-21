@@ -35,6 +35,14 @@ public class TextSplitterUtils {
                 c == ':' || c == '/' || c == '.' || c == '?' || c == '=' || c == '&' || c == '-' || c == '_';
     }
 
+    // 点后紧跟这些字符时，点属于文件名/小数/域名/路径的一部分，不是句末
+    private static boolean isDotContinuationChar(char c) {
+        return (c >= 'a' && c <= 'z') ||
+                (c >= 'A' && c <= 'Z') ||
+                (c >= '0' && c <= '9') ||
+                c == '_' || c == '/' || c == '\\';
+    }
+
     // 推荐：将ObjectMapper声明为静态单例，复用提升性能
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -361,6 +369,26 @@ public class TextSplitterUtils {
                 }
 
                 if (PUNCTUATIONS.contains(c) && i + 1 >= minLength) {
+                    if (c == '.') {
+                        // 连续点作为一个标点簇：只看簇后第一个字符
+                        int j = i;
+                        while (j + 1 < buffer.length() && buffer.charAt(j + 1) == '.') {
+                            j++;
+                        }
+                        if (j + 1 >= buffer.length()) {
+                            // 点簇在 buffer 末尾，等下一字符到达再判断
+                            i = j;
+                            continue;
+                        }
+                        char next = buffer.charAt(j + 1);
+                        if (isDotContinuationChar(next) || j + 1 < minLength) {
+                            // 词内部的点（文件名/小数/域名/路径）长度不够，均不切
+                            i = j;
+                            continue;
+                        }
+                        splitIndex = j;
+                        break;
+                    }
                     splitIndex = i;
                     break;
                 }
@@ -471,8 +499,10 @@ public class TextSplitterUtils {
             return s;
         }
         return s.trim()
-                // 只删除末尾的逗号、句号
-                .replaceAll("[,，.。]$", "")
+                // 只删除末尾的逗号、中文句号
+                .replaceAll("[,，。]$", "")
+                // 孤立的英文句点才删，省略号（...）整簇保留
+                .replaceAll("(?<!\\.)\\.$", "")
                 .trim();
     }
 

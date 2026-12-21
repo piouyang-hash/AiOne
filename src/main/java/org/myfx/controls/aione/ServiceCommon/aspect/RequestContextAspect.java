@@ -23,9 +23,8 @@ public class RequestContextAspect {
 
     // 匹配所有Controller接口
     // 精准匹配：4个核心控制器包 + 所有子包下的所有接口方法
-    @Pointcut("execution(public * org.myfx.controls.aione.Demo.controller..*(..)) || "
+    @Pointcut("execution(public * org.myfx.controls.aione.ExternalService.controller..*(..)) || "
             + "execution(public * org.myfx.controls.aione.AiService.controller..*(..)) || "
-            + "execution(public * org.myfx.controls.aione.SimulationGame.controller..*(..)) || "
             + "execution(public * org.myfx.controls.aione.UserService.controller..*(..))")
     public void controllerPointcut() {}
 

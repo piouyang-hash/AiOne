@@ -10,7 +10,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "org.myfx.controls.aione.UserService.mapper", // Jar包的Mapper路径，必须加！
         "org.myfx.controls.aione.ServiceCommon.mapper",
         "org.myfx.controls.aione.AiService.mapper",
-        "org.myfx.controls.aione.SimulationGame.mapper",
         "org.myfx.controls.aione.TgService.mapper"
 })
 @EnableScheduling

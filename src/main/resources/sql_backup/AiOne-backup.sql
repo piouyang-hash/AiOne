@@ -3475,3 +3475,204 @@ UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新�
 -- [2026-11-01 17:14:12]
 INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
 
+-- [2026-12-20 20:54:47]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ? AND is_recycle = 0 AND is_deleted = 0;
+
+-- [2026-12-20 20:54:47]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, is_deleted, is_recycle, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), 0, 0, IFNULL(?, 1), ? );
+
+-- [2026-12-20 20:54:47]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 20:54:47]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 20:54:47]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 20:54:51]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 20:54:51]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 20:54:51]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 20:55:05]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ? AND is_recycle = 0 AND is_deleted = 0;
+
+-- [2026-12-20 20:55:05]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, is_deleted, is_recycle, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), 0, 0, IFNULL(?, 1), ? );
+
+-- [2026-12-20 20:55:05]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 20:55:05]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 20:55:05]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 20:55:09]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 20:55:09]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 20:55:09]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 20:58:24]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ? AND is_recycle = 0 AND is_deleted = 0;
+
+-- [2026-12-20 20:58:24]
+UPDATE ai_chat_session SET status = 1 WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0;
+
+-- [2026-12-20 20:58:24]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 20:58:24]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 20:58:24]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 20:58:28]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 20:58:28]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 20:58:28]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 21:13:35]
+UPDATE ai_chat_session SET normal_unread_count = 0, split_unread_count = 0 WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 21:13:40]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 21:13:40]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 21:13:40]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 21:13:44]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 21:13:44]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 21:13:44]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 21:23:31]
+UPDATE ai_config SET split_ai_message = 1 - split_ai_message WHERE user_id = ?;
+
+-- [2026-12-20 21:23:32]
+UPDATE ai_config SET split_ai_message = 1 - split_ai_message WHERE user_id = ?;
+
+-- [2026-12-20 21:23:33]
+UPDATE ai_config SET active_chat_mode = 1 - active_chat_mode WHERE user_id = ?;
+
+-- [2026-12-20 21:23:35]
+UPDATE ai_config SET active_chat_mode = 1 - active_chat_mode WHERE user_id = ?;
+
+-- [2026-12-20 21:23:36]
+UPDATE ai_config SET active_chat_mode = 1 - active_chat_mode WHERE user_id = ?;
+
+-- [2026-12-20 21:23:52]
+UPDATE ai_config SET active_chat_mode = 1 - active_chat_mode WHERE user_id = ?;
+
+-- [2026-12-20 21:35:17]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ? AND is_recycle = 0 AND is_deleted = 0;
+
+-- [2026-12-20 21:35:17]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, is_deleted, is_recycle, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), 0, 0, IFNULL(?, 1), ? );
+
+-- [2026-12-20 21:35:17]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 21:35:17]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 21:35:17]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 21:35:21]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 21:35:21]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 21:35:21]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 21:35:36]
+UPDATE ai_chat_session SET normal_unread_count = 0, split_unread_count = 0 WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 21:36:06]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 21:36:06]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 21:36:06]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 21:36:10]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 21:36:10]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 21:36:10]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 21:42:57]
+UPDATE ai_chat_session SET normal_unread_count = 0, split_unread_count = 0 WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 23:11:18]
+UPDATE ai_chat_session SET normal_unread_count = 0, split_unread_count = 0 WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 23:17:54]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 23:17:54]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 23:17:54]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 23:17:55]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 23:17:55]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 23:17:55]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 23:18:45]
+UPDATE ai_chat_session SET normal_unread_count = 0, split_unread_count = 0 WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+
+-- [2026-12-20 23:22:54]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-20 23:22:54]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 23:22:54]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-20 23:22:55]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-20 23:22:55]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() -- 新增：同步更新更新时间字段（仅此处更新） WHERE user_id = ? AND session_id = ? AND is_recycle = 0 AND is_deleted = 0; -- 新增：排除系统逻辑删除的记录;
+
+-- [2026-12-20 23:22:55]
+UPDATE ai_chat_session SET normal_unread_count = ?, split_unread_count = ? WHERE session_id = ? AND user_id = ? AND is_deleted = 0;;
+

@@ -43,8 +43,6 @@ public class SyncChatServiceImpl implements SyncChatService {
 
     private final GetConversationContextAdvisor getConversationContextAdvisor;
 
-    private final CurrentExecutingEventAdvisor currentExecutingEventAdvisor;
-
     // 1. 注入模板读取工具类（已修改为返回PromptTemplate）
     private final PromptTemplateReader promptTemplateReader;
 
@@ -138,7 +136,6 @@ public class SyncChatServiceImpl implements SyncChatService {
                         singleActiveSessionAdvisor,
                         summarySlidingWindowAdvisor,
                         conversationStoreAdvisor,
-                                                currentExecutingEventAdvisor,
                         promptTemplateRenderAdvisor
                 ),
                 "事件驱动型核心接口" // 日志标识（与原日志一致）

@@ -58,8 +58,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
 
     private final GetConversationContextAdvisor getConversationContextAdvisor;
 
-    private final CurrentExecutingEventAdvisor currentExecutingEventAdvisor;
-
 
     /**
      * 公共AI对话（完整实现）
@@ -212,7 +210,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
                             conversationStoreAdvisor,
                                                         structureDataAdvisor,
                             personaFillAdvisor,
-                            currentExecutingEventAdvisor,
                             promptTemplateRenderAdvisor
                     );
                     // 传入真实用户ID（从JWT解析）

@@ -22,9 +22,11 @@ public class TelegramBotConfig {
 
         try {
             TelegramBotsApi botsApi = new TelegramBotsApi(DefaultBotSession.class);
-            log.info("正在注册机器人: {} ...", myTelegramBot.getBotUsername());
-            botsApi.registerBot(myTelegramBot);
-            log.info("机器人注册成功！");
+            // Telegram 机器人接收暂时关闭，避免启动时连接 Telegram 卡住
+//            log.info("正在注册机器人: {} ...", myTelegramBot.getBotUsername());
+//            botsApi.registerBot(myTelegramBot);
+//            log.info("机器人注册成功！");
+            log.info("Telegram 机器人注册已暂时关闭，仅使用网页端");
             return botsApi;
         } catch (TelegramApiException e) {
             log.error("机器人注册失败！", e);

@@ -83,8 +83,6 @@ public class FluxChatServiceImpl implements FluxChatService {
 
     private final GetConversationContextAdvisor getConversationContextAdvisor;
 
-    private final CurrentExecutingEventAdvisor currentExecutingEventAdvisor;
-
     private final TokenCountingAdvisor tokenCountingAdvisor;
 
     // 1. 注入模板读取工具类（已修改为返回PromptTemplate）
@@ -215,9 +213,9 @@ public class FluxChatServiceImpl implements FluxChatService {
                                     return Mono.just(chunk);
                                 })
                 )
-                // ===================== 【唯一修改】flatMapSequential 保证顺序 + WebSocket + 异步TG推送 =====================
-                .flatMapSequential(chunk -> {
-                    // 1. 原WebSocket推送逻辑（完全不变）
+                // ===================== WebSocket立即推送 + Telegram异步推送，不阻塞流 =====================
+                .doOnNext(chunk -> {
+                    // 1. 原WebSocket推送逻辑（立即执行）
                     try {
                         Channel userChannel = channelManager.getChannel(userId);
                         if (userChannel != null && userChannel.isActive()) {
@@ -229,21 +227,21 @@ public class FluxChatServiceImpl implements FluxChatService {
                         log.error("❌ WebSocket推送异常，userId:{}", userId, e);
                     }
 
-                    // 2. 异步推送Telegram（非阻塞、不影响主流程）
-                    return Mono.fromRunnable(() -> {
-                                try {
-                                    // TODO 当前仅推送正常文本消息，未处理isError=true错误分片
-                                    // 待优化：识别余额不足、AI服务异常、限流、超时等错误chunk，组装友好提示文案推送给TG用户
-                                    // 目前异常分片只会存入Redis，不会下发给TG，用户收不到任何失败提示，体验缺失
-                                    if (chunk.getContent() != null && !chunk.isError()) {
-                                        telegramPushService.pushAiMessageToTelegram(chunk);
-                                    }
-                                } catch (Exception e) {
-                                    log.error("❌ Telegram推送异常，已忽略", e);
-                                }
-                            }).subscribeOn(Schedulers.boundedElastic())
-                            .thenReturn(chunk);
-                }, 1) // 严格保证消息顺序
+                    // 2. Telegram推送已暂时关闭，仅保留网页推送
+//                    try {
+//                        if (chunk.getContent() != null && !chunk.isError()) {
+//                            Schedulers.boundedElastic().schedule(() -> {
+//                                try {
+//                                    telegramPushService.pushAiMessageToTelegram(chunk);
+//                                } catch (Exception e) {
+//                                    log.error("❌ Telegram推送异常，已忽略", e);
+//                                }
+//                            });
+//                        }
+//                    } catch (Exception e) {
+//                        log.error("❌ Telegram推送任务提交异常，已忽略", e);
+//                    }
+                })
                 // ===================== 转为字符串返回：完全和原方法一致 =====================
                 .map(chunk -> {
                     return new ObjectMapper().writeValueAsString(chunk);
@@ -276,7 +274,6 @@ public class FluxChatServiceImpl implements FluxChatService {
                 aiChatDTO,
                 Arrays.asList(
                         singleActiveSessionAdvisor
-                        ,currentExecutingEventAdvisor
                         ,personaFillAdvisor
                         ,summarySlidingWindowAdvisor
                         ,promptTemplateRenderAdvisor
