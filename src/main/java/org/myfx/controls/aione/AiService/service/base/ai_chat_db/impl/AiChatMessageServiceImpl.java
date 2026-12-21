@@ -268,6 +268,27 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         aiChatMessageMapper.updateAiStreamContentById(message);
     }
 
+    @Override
+    public void deleteAiStreamPlaceholder(ChatInformationDTO dto) {
+        Assert.notNull(dto, "ChatInformationDTO不能为空");
+        Assert.notNull(dto.getUserId(), "用户ID(userId)不能为空");
+        Assert.notNull(dto.getSessionId(), "会话ID(sessionId)不能为空");
+        Assert.notNull(dto.getAiMessageId(), "AI消息ID(aiMessageId)不能为空");
+
+        int deleteCount = aiChatMessageMapper.deleteAiStreamPlaceholder(
+                dto.getAiMessageId(),
+                dto.getSessionId(),
+                dto.getUserId()
+        );
+        if (deleteCount > 0) {
+            log.info("AI流式占位消息清理成功：messageId={}, sessionId={}, userId={}",
+                    dto.getAiMessageId(), dto.getSessionId(), dto.getUserId());
+        } else {
+            log.info("AI流式占位消息无需清理（已回填或已清理）：messageId={}, sessionId={}, userId={}",
+                    dto.getAiMessageId(), dto.getSessionId(), dto.getUserId());
+        }
+    }
+
 
     @Override
     @Transactional // 保留事务注解，任意异常回滚

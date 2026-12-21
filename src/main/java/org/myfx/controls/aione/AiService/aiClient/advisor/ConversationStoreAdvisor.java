@@ -116,8 +116,25 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
         if (StringUtils.hasText(finalAiReply)) {
             executeSave(request.context(), finalAiReply);
         } else {
-            // 【友好日志】适配你的场景：用户快速发消息，AI未输出任何内容就被取消
-            log.warn("【ConversationStoreAdvisor】AI未输出任何回复，取消保存（触发场景：新消息打断/取消任务）");
+            // 无有效 AI 内容（空回复/异常/取消且未产出句子）时清理占位消息，避免留下 is_temp=1 的僵尸记录
+            log.warn("【ConversationStoreAdvisor】AI未输出任何有效回复，清理AI占位消息（触发场景：空回复/异常/提前取消）| aiMessageId={}",
+                    chatInfoDTO == null ? null : chatInfoDTO.getAiMessageId());
+            cleanupPlaceholder(chatInfoDTO);
+        }
+    }
+
+    /**
+     * 清理AI流式占位消息（失败只记录日志，不能反过来打断外层错误帧处理）
+     */
+    private void cleanupPlaceholder(ChatInformationDTO chatInfoDTO) {
+        if (chatInfoDTO == null) {
+            return;
+        }
+        try {
+            chatMessageStoreService.deleteAiStreamPlaceholder(chatInfoDTO);
+        } catch (Exception e) {
+            log.error("【ConversationStoreAdvisor】清理AI占位消息失败 | aiMessageId={}",
+                    chatInfoDTO.getAiMessageId(), e);
         }
     }
 

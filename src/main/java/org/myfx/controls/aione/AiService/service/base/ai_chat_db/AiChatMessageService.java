@@ -112,6 +112,12 @@ public interface AiChatMessageService {
      */
     void updateAiStreamFinalContent(ChatInformationDTO dto);
 
+    /**
+     * 清理AI流式占位消息（空回复/异常/取消且未产生有效内容时调用）
+     * 只删除仍为占位状态的临时消息，不删除用户消息
+     */
+    void deleteAiStreamPlaceholder(ChatInformationDTO dto);
+
     // 新增1：删除消息
     void deleteMessageByParentMsgId(Long parentMsgId, Long sessionId);
 

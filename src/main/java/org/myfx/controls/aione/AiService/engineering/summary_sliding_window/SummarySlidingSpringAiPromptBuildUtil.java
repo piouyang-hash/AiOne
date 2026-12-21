@@ -31,7 +31,8 @@ public class SummarySlidingSpringAiPromptBuildUtil {
         }
 
         // 2. 初始化当前计算值为总消息数
-        int currentNum = totalMessageNum;
+        // 清理空回复占位后可能残留未配对的单条消息，查询条数必须保持偶数，向下取整丢弃最旧的未配对消息
+        int currentNum = totalMessageNum - (totalMessageNum % 2);
 
         // 3. 循环减法：直到currentNum落在[0, maxWindowLimit]范围内
         while (true) {
@@ -74,7 +75,8 @@ public class SummarySlidingSpringAiPromptBuildUtil {
             throw new IllegalArgumentException("总消息条数不能为负数");
         }
 
-        int currentNum = totalMessageNum;
+        // 与查询条数保持一致：向下取整为偶数，按完整对话轮次计算总结时机
+        int currentNum = totalMessageNum - (totalMessageNum % 2);
         int subtractCount = 0; // 初始化减法次数为0
 
         while (true) {

@@ -86,6 +86,15 @@ public interface AiChatMessageMapper {
      */
     int updateAiStreamContentById(AiChatMessage message);
 
+    /**
+     * 清理AI流式占位消息（仅删除仍为占位状态、is_temp=1 的本用户本会话消息）
+     */
+    int deleteAiStreamPlaceholder(
+            @Param("messageId") Long messageId,
+            @Param("sessionId") Long sessionId,
+            @Param("userId") Integer userId
+    );
+
     // 新增1：删除消息（物理删除）
     int deleteByParentMsgIdAndSessionIdAndUserId(
             @Param("parentMsgId") Long parentMsgId,

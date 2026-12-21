@@ -32,4 +32,10 @@ public interface ChatMessageStoreService {
      * @return 处理后的DTO
      */
     ChatInformationDTO updateAiMessageAndSession(ChatInformationDTO dto);
+
+    /**
+     * 清理AI流式占位消息（无有效AI内容时调用）
+     * @param dto 入参DTO
+     */
+    void deleteAiStreamPlaceholder(ChatInformationDTO dto);
 }

@@ -123,4 +123,9 @@ public class ChatMessageStoreServiceImpl implements ChatMessageStoreService {
         return dto;
     }
 
+    @Override
+    public void deleteAiStreamPlaceholder(ChatInformationDTO dto) {
+        aiChatMessageService.deleteAiStreamPlaceholder(dto);
+    }
+
 }

@@ -44,6 +44,9 @@ public class MockChatModel implements ChatModel {
     /** 前缀标记：吐出全部内容后延迟 300ms 再完成，用于测试“取消时下一帧正好是 END” */
     private static final String TEST_TAIL_DELAY_PREFIX = "__TAIL_DELAY__";
     private static final Duration TEST_TAIL_DELAY = Duration.ofMillis(300);
+    /** 前缀标记：开始输出前延迟 800ms，用于测试“AI 还没输出任何内容就被取消” */
+    private static final String TEST_START_DELAY_PREFIX = "__START_DELAY__";
+    private static final Duration TEST_START_DELAY = Duration.ofMillis(800);
 
     public MockChatModel(String replyFile) {
         this.replyFile = replyFile;
@@ -65,6 +68,10 @@ public class MockChatModel implements ChatModel {
     public Flux<ChatResponse> stream(Prompt prompt) {
         return Flux.defer(() -> {
             String raw = loadReply();
+            boolean startDelay = raw.startsWith(TEST_START_DELAY_PREFIX);
+            if (startDelay) {
+                raw = raw.substring(TEST_START_DELAY_PREFIX.length()).stripLeading();
+            }
             boolean tailDelay = raw.startsWith(TEST_TAIL_DELAY_PREFIX);
             String text = normalizeText(raw);
             if (TEST_EMPTY_MARKER.equals(text)) {
@@ -83,8 +90,11 @@ public class MockChatModel implements ChatModel {
                         .map(chunk -> new ChatResponse(List.of(new Generation(new AssistantMessage(chunk)))));
                 return prefix.concatWith(Flux.error(new RuntimeException("MockChatModel test error after partial content")));
             }
+            if (startDelay) {
+                content = Mono.delay(TEST_START_DELAY).thenMany(content);
+            }
             if (tailDelay) {
-                return content.concatWith(Mono.delay(TEST_TAIL_DELAY).thenMany(Flux.<ChatResponse>empty()));
+                content = content.concatWith(Mono.delay(TEST_TAIL_DELAY).thenMany(Flux.<ChatResponse>empty()));
             }
             return content;
         });

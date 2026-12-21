@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "description": "AiOneTest 可复用 AI 回复测试集。每条 reply.text 会写入 mock-ai-reply.txt，通过真实 HTTP + WebSocket + Redis + MySQL 链路验证；以后新增 AI 回复样本直接往 replies 里加即可。",
+  "replies": [
+    {
+      "id": "daily_short",
+      "category": "日常短句",
+      "text": "好的，已经收到你的请求，我马上帮你处理。"
+    },
+    {
+      "id": "multi_paragraph",
+      "category": "多段落",
+      "text": "第一段先说明背景，确保内容长度超过切分阈值。\n\n第二段补充细节，并且包含中文逗号、句号！\n第三段做总结：整个流程已经完成。"
+    },
+    {
+      "id": "markdown_list",
+      "category": "Markdown 列表",
+      "text": "这里是三个建议：\n- 第一条：先检查数据库连接是否正常。\n- 第二条：再看 Redis 中的流式队列。\n- 第三条：最后确认 WebSocket 推送。"
+    },
+    {
+      "id": "code_block",
+      "category": "代码块",
+      "text": "示例代码如下：\n```java\npublic void hello() {\n    System.out.println(\"hello\");\n}\n```\n这段代码可以直接运行。"
+    },
+    {
+      "id": "mixed_english",
+      "category": "中英混排",
+      "text": "OK，这个问题可以用 Spring AI 的 Advisor 链解决，order 越小越早执行。"
+    },
+    {
+      "id": "emoji_short",
+      "category": "Emoji 与短句",
+      "text": "收到啦😊 我这就开始处理，请稍等一下～"
+    },
+    {
+      "id": "long_argument",
+      "category": "长段落",
+      "text": "如果希望系统在异常时仍然保持稳定，就不能只依赖最外层捕获异常。因为流式链路会经过多个 Advisor、切分器和消息队列，任何一层提前结束，都可能让前端收不到结束帧。所以需要把错误转换成协议内的错误帧，并保证后面一定跟着结束帧。"
+    },
+    {
+      "id": "quotes_parens",
+      "category": "引号与括号",
+      "text": "他说：“先看日志（尤其是 WebSocket 和 Redis 那一段），再决定要不要改代码。”这句话很关键。"
+    },
+    {
+      "id": "numbers_units",
+      "category": "数字与单位",
+      "text": "本次测试耗时 3.5 秒，成功率 98.6%，共处理 120 条消息，其中 2 条进入重试队列。"
+    },
+    {
+      "id": "single_long_sentence",
+      "category": "无标点长句",
+      "text": "这是一段没有标点符号的长文本用于测试切分器在只有空白的情况下能否正常缓存在达到最小长度以后输出内容并最终结束整个过程"
+    }
+  ],
+  "specialReplies": {
+    "empty": "__EMPTY__",
+    "error": "__ERROR__",
+    "errorAfterPartial": "__ERROR_AFTER__第一句话已经完整说完并且长度肯定足够触发文本切分处理。第二句话还没说完就发生异常",
+    "startDelay": "__START_DELAY__这段文字会在延迟之后才开始输出，用来测试还没有任何内容时被取消的情况。"
+  }
+}

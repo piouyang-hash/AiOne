@@ -133,6 +133,17 @@
         AND user_id = #{userId}
     </update>
 
+    <!-- 清理AI流式占位消息：只删除仍为占位符且 is_temp=1 的本用户本会话消息，避免误删已回填回复 -->
+    <delete id="deleteAiStreamPlaceholder">
+        DELETE FROM ai_chat_message
+        WHERE message_id = #{messageId}
+          AND session_id = #{sessionId}
+          AND user_id = #{userId}
+          AND role = 2
+          AND is_temp = 1
+          AND content = '[AI_STREAM_PLACEHOLDER]'
+    </delete>
+
     <!-- 新增1：物理删除消息（按parentMsgId，校验sessionId+userId防越权） -->
     <delete id="deleteByParentMsgIdAndSessionIdAndUserId">
         DELETE FROM ai_chat_message
