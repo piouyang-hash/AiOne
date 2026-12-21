@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamDeliveryTracker;
 
 @Data
 public class AiChatDTO {
@@ -53,4 +54,10 @@ public class AiChatDTO {
 
     @Schema(description = "是否为AI主动消息", example = "true")
     private Boolean isActiveMessage;
+
+    /**
+     * 流式任务内部使用：记录真正放行推送给前端的可见内容，不接收前端参数
+     */
+    @Schema(hidden = true)
+    private StreamDeliveryTracker deliveryTracker;
 }

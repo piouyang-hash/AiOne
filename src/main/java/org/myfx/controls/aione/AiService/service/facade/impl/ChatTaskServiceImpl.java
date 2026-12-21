@@ -2,6 +2,7 @@ package org.myfx.controls.aione.AiService.service.facade.impl;
 
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamDeliveryTracker;
 import org.myfx.controls.aione.AiService.dto.AiChatDTO;
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
 import org.myfx.controls.aione.AiService.dto.redis.AiChatQueueTask;
@@ -374,6 +375,10 @@ public class ChatTaskServiceImpl implements ChatTaskService {
         AtomicInteger producerRemaining = new AtomicInteger(0);
         AtomicBoolean normalEndPushed = new AtomicBoolean(false);
 
+        // 记录真正放行给前端的可见内容；取消截断后 ConversationStoreAdvisor 用它落库
+        StreamDeliveryTracker deliveryTracker = new StreamDeliveryTracker();
+        aiChatDTO.setDeliveryTracker(deliveryTracker);
+
         // 若取消发生，旧流在推送之前经过该闸门判断；返回 false 的帧不会被推送给前端，也不会写入 Redis
         Predicate<ChatChunkDTO> frameGate = chunk -> {
             boolean isEnd = Boolean.TRUE.equals(chunk.getIsEnd());
@@ -381,11 +386,13 @@ public class ChatTaskServiceImpl implements ChatTaskService {
                 if (isEnd) {
                     normalEndPushed.set(true);
                 }
+                deliveryTracker.recordChunk(chunk);
                 return true;
             }
             // 取消后如果流本身自然走到结束帧：放行该结束帧，后续不再补发取消结束帧
             if (isEnd) {
                 normalEndPushed.set(true);
+                deliveryTracker.recordChunk(chunk);
                 log.info("【流式任务】[{}] 取消后收到正常结束帧，放行并跳过取消结束帧", uniqueKey);
                 return true;
             }
@@ -393,6 +400,11 @@ public class ChatTaskServiceImpl implements ChatTaskService {
             boolean allow = left > 0;
             log.info("【流式任务】[{}] 取消后放行判断 frameFirst={} end={} left={} allow={}",
                     uniqueKey, chunk.getIsFirst(), isEnd, left, allow);
+            if (allow) {
+                deliveryTracker.recordChunk(chunk);
+            } else {
+                deliveryTracker.markTruncated();
+            }
             return allow;
         };
 

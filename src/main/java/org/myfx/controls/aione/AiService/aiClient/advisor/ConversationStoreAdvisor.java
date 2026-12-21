@@ -3,6 +3,7 @@ package org.myfx.controls.aione.AiService.aiClient.advisor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatInformationDTO;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamDeliveryTracker;
 import org.myfx.controls.aione.AiService.service.upper.ChatMessageStoreService;
 import org.myfx.controls.aione.AiService.utils.SplitContentUtils;
 import org.springframework.ai.chat.client.ChatClientRequest;
@@ -112,6 +113,15 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
             finalAiReply = fallbackBuffer.toString();
         }
 
+        // 取消闸门拦截了后续分片时，数据库只保存前端实际收到的内容，避免把未展示的完整回复写进历史上下文
+        StreamDeliveryTracker deliveryTracker = chatInfoDTO == null ? null : chatInfoDTO.getDeliveryTracker();
+        if (deliveryTracker != null && deliveryTracker.isTruncated()) {
+            String deliveredContent = deliveryTracker.getDeliveredContent();
+            log.info("【ConversationStoreAdvisor】检测到取消截断，按实际交付内容落库 | 原回复长度={} | 实际交付长度={}",
+                    dtoAiReply.length(), deliveredContent.length());
+            finalAiReply = deliveredContent;
+        }
+
         // ==================== 【核心修复2】安全判断：只有非空内容才执行保存 ====================
         if (StringUtils.hasText(finalAiReply)) {
             executeSave(request.context(), finalAiReply);
@@ -149,6 +159,12 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
         try {
             // 2. 赋值AI回复相关字段
             chatInfoDTO.setAiReplyContent(aiReply);
+
+            // 截断场景下用实际交付的分片重建 splitContentJson，避免切分数据里仍包含未展示的句子
+            StreamDeliveryTracker deliveryTracker = chatInfoDTO.getDeliveryTracker();
+            if (deliveryTracker != null && deliveryTracker.isTruncated()) {
+                chatInfoDTO.setSplitContentJson(deliveryTracker.getDeliveredSplitContentJson());
+            }
 
             // ========== 新增调试打印：排查最后一段为空问题 ==========
             String splitContentJson = chatInfoDTO.getSplitContentJson();

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamDeliveryTracker;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 
@@ -110,6 +111,12 @@ public class ChatInformationDTO {
 
     @Schema(description = "AI完整原始输出文本（流式拼接）", example = "AI完整回复内容")
     private String aiReplyContent;
+
+    /**
+     * 真实交付内容追踪器（仅流式任务内部使用，不序列化给前端）
+     */
+    @Schema(hidden = true)
+    private StreamDeliveryTracker deliveryTracker;
 
     // 新增：模板对应字段
     @Schema(description = "历史对话背景摘要", example = "用户之前咨询过Java编程相关问题")

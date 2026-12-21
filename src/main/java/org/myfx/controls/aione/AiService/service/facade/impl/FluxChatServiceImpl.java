@@ -498,6 +498,9 @@ public class FluxChatServiceImpl implements FluxChatService {
         // 标记主动信息
         dto.setIsActiveMessage(aiChatDTO.getIsActiveMessage());
 
+        // 流式交付追踪器：取消闸门与落库 Advisor 共享，确保截断后仍按“所见即所存”保存
+        dto.setDeliveryTracker(aiChatDTO.getDeliveryTracker());
+
         // 输入输出类型：取主回复模型档案里配的 typeId（原 streamTestChatClient 的 1/2）
         AiModelClient mainModel = mainLlmClient.getAiModelClient();
         dto.setInputTypeId(mainModel.getInputTypeId());

@@ -27,7 +27,7 @@ function sqlEscape(value) {
 
 function querySessionMessages(sessionUuid) {
   const sql = `
-    SELECT COALESCE(m.role, 0), COALESCE(m.is_temp, 0), COALESCE(m.task_id, ''), COALESCE(HEX(m.content), '')
+    SELECT COALESCE(m.role, 0), COALESCE(m.is_temp, 0), COALESCE(m.task_id, ''), COALESCE(HEX(m.content), ''), COALESCE(HEX(m.split_content), '')
     FROM ai_chat_message m
     JOIN ai_chat_session s ON m.session_id = s.session_id
     WHERE s.session_uuid = '${sqlEscape(sessionUuid)}'
@@ -41,12 +41,13 @@ function querySessionMessages(sessionUuid) {
   return out.split(/\r?\n/)
     .filter((line) => line.length > 0)
     .map((line) => {
-      const [role, isTemp, taskId, hex] = line.split('\t');
+      const [role, isTemp, taskId, hex, splitHex] = line.split('\t');
       return {
         role: Number(role),
         isTemp: Number(isTemp),
         taskId: taskId || '',
-        content: Buffer.from(hex || '', 'hex').toString('utf8')
+        content: Buffer.from(hex || '', 'hex').toString('utf8'),
+        splitContent: Buffer.from(splitHex || '', 'hex').toString('utf8')
       };
     });
 }
@@ -147,6 +148,13 @@ async function main() {
     list.push({ t: Date.now(), ...frame });
     sessions.set(frame.sessionUuid, list);
   });
+
+  // 服务端 30 秒读空闲会断开 WebSocket，长回归期间必须定时发送心跳
+  const heartbeatTimer = setInterval(() => {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(`heartbeat|${USER_ID}|AI_CHAT`);
+    }
+  }, 10000);
 
   await sleep(500);
 
@@ -254,7 +262,19 @@ async function main() {
     if (aText.includes('第四句话')) throw new Error('old task pushed forbidden 4th sentence');
     if (aFrames.some((f) => f.isError) || bFrames.some((f) => f.isError)) throw new Error('unexpected error frame');
     const rows = await waitPlaceholderClean(s);
-    return { sessionUuid: s, aEnds: aEnds.length, bEnds: bEnds.length, aFramesAfterCancel: aContentAfterSplit.length, dbRows: rows.length };
+    const oldAssistantRows = rows.filter((r) => r.role === 2 && r.taskId === aTask);
+    if (oldAssistantRows.length !== 1) throw new Error(`old task expected 1 assistant row, got ${JSON.stringify(oldAssistantRows)}`);
+    const oldVisibleText = aFrames.filter((f) => !f.isEnd && !f.isError && f.text).map((f) => f.text).join('');
+    if (oldAssistantRows[0].content !== oldVisibleText) {
+      throw new Error(`old task persisted content mismatch visible frames: db=${JSON.stringify(oldAssistantRows[0].content)} visible=${JSON.stringify(oldVisibleText)}`);
+    }
+    if (oldAssistantRows[0].content.includes('第四句话')) {
+      throw new Error(`old task persisted content contains unseen 4th sentence: ${JSON.stringify(oldAssistantRows[0].content)}`);
+    }
+    if (oldAssistantRows[0].splitContent.includes('第四句话')) {
+      throw new Error(`old task splitContent contains unseen 4th sentence: ${JSON.stringify(oldAssistantRows[0].splitContent)}`);
+    }
+    return { sessionUuid: s, aEnds: aEnds.length, bEnds: bEnds.length, aFramesAfterCancel: aContentAfterSplit.length, dbRows: rows.length, persistedMatchesVisible: true };
   });
 
   // 3. 末尾边界：旧回复只剩 END 时打断，不出现双 END
@@ -459,6 +479,7 @@ async function main() {
   }
 
   fs.writeFileSync(MOCK_FILE, ORIGINAL_MOCK, 'utf8');
+  clearInterval(heartbeatTimer);
   ws.close();
   const failed = Object.entries(results).filter(([, r]) => !r.ok);
   const unresolvedKnownIssues = Object.entries(knownIssueResults).filter(([, r]) => !r.ok).map(([name]) => name);
