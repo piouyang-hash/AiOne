@@ -1,163 +1,142 @@
-# SpringAI-Chat-Backend
-**移动端AI聊天应用生产级后端服务 | 基于SpringBoot 4.x + SpringAI 2.0全新架构**
-![Java](https://img.shields.io/badge/Java-21-blue.svg)
-![SpringBoot](https://img.shields.io/badge/SpringBoot-4.0.6-green.svg)
+# AiOne 后端（SpringAI-Chat-Backend）
+
+**个人全栈项目后端：移动端AI角色对话系统**
+![Java](https://img.shields.io/badge/Java-26-blue.svg)
+![SpringBoot](https://img.shields.io/badge/SpringBoot-4.1.4-green.svg)
 ![SpringAI](https://img.shields.io/badge/SpringAI-2.0.4-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
----
-
 ## 📖 项目概述
-SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊天软件专属后端系统，专为移动端AI交互场景深度设计。项目采用最新的企业级技术栈构建，基于 **JDK21 + SpringBoot 4.0.6 + SpringAI 2.0.4** 实现AI能力集成，使用 MyBatis-Plus 实现高效数据持久化，以 MySQL 统一持久化业务数据与向量数据，配合 Redis 承载在线心跳 TTL、Token 黑名单与接口限流缓存。
 
-系统实现了从**用户注册登录、AI智能对话、RAG检索增强、自定义智能体、积分计费**到**智能上下文管理**的全闭环功能，各业务模块高度解耦，主体功能基于单体 Spring Boot 应用与 MySQL 即可运行，Redis 仅作为轻量缓存与限流中间件辅助，可直接对接移动端APP、Web 前端等产品。
+这是个人全栈AI聊天项目 `AiOne` 的后端服务（配套前端仓库：[AIVueApp](https://github.com/piouyang-hash/AIVueApp)），基于 **JDK26 + Spring Boot 4.1.4 + Spring AI 2.0.4** 构建，使用 MyBatis-Plus 3.5.16 操作 MySQL 持久化业务数据，Redis 承担Token黑名单、限流与在线心跳TTL缓存，并通过独立 Netty WebSocket 服务向客户端推送流式回复。
 
-区别于通用AI后端项目，本项目聚焦**移动端交互体验**，针对前端断开连接、消息打断、流式输出、上下文压缩等实际场景做了深度优化，是一款面向生产环境的专业化AI聊天后端解决方案。
+项目从 2026 年 5 月开始开发并持续迭代至今（5 月早期使用 Spring AI 官方预览版 `2.0.0-M6` / `2.0.0-M7`，后续升级到正式版 `2.0.4`）。前期参考过官方文档与通用工程范式完成登录鉴权、支付宝沙箱接入等基础能力，核心交互规则、数据模型与流式打断收尾链路为自主设计并在 AI 编程工具辅助下实现和联调。
 
-## 🎯 项目定位
-- 面向移动端的**专属AI聊天后台**，适配APP/小程序等前端形态
-- 零PG数据库依赖，纯MySQL实现RAG向量检索，降低部署与维护成本
-- 具备完整用户体系、支付计费体系的**商业化AI后端**
-- 高解耦、可扩展的AI会话引擎，支持自定义交互逻辑与上下文策略
+## 🎯 通信模型与核心链路
 
-## 🛠️ 精准技术栈（含版本）
-| 技术分类       | 框架/工具                | 版本号          | 核心用途                     |
-|----------------|-------------------------|-----------------|------------------------------|
-| 基础环境       | JDK                     | 21              | 项目运行环境                 |
-| 核心框架       | Spring Boot             | 4.0.6           | 后端服务基础架构             |
-| AI核心引擎     | Spring AI               | 2.0.4        | 大模型对接、AI会话核心实现   |
-| 持久层框架     | MyBatis-Plus            | 3.5.16      | MySQL数据操作、ORM映射       |
-| 数据库         | MySQL                   | 8.0+            | 业务数据+向量数据统一存储    |
-| 缓存中间件     | Redis                   | 6.0+            | 在线心跳TTL、Token黑名单、限流与幂等 |
-| 安全认证       | 双Token认证体系         |             | 用户登录、自动登录、权限鉴权 |
-| 设计模式       | 责任链模式              | -               | 积分消耗计算、业务逻辑解耦   |
-| 核心算法       | 滑动窗口、余弦相似度、欧氏距离 | -         | 上下文管理、RAG向量检索      |
+项目采用 **“HTTP 提交任务 + WebSocket 接收流式推送”** 的架构（不是全量基于 WebSocket）：
 
-## ✨ 核心功能模块（详细版）
-### 1. 用户认证与登录模块（生产级标准）
-本模块实现了移动端主流的安全登录体系，完全满足生产环境的安全与体验要求：
-- 基础功能：新用户注册、账号密码登录、验证码校验、用户信息管理
-- 核心能力：**双Token认证机制**（短时效Access Token + 长时效Refresh Token）
-- 体验优化：**无感自动登录**，Token过期自动刷新，前端无感知切换
-- 安全保障：Token签名加密、会话隔离、非法请求拦截
-- 数据管理：用户状态持久化、登录日志记录
+1. 前端通过 `POST /ai/chat/send` 发送普通用户消息，通过 `POST /ai/chat/regenerate` 发起重生成（均需 JWT 鉴权）。接口创建 `taskId` 后把任务放入队列，HTTP 响应不等待模型生成结束。
+2. 每个会话对应一个内存串行队列（`userId:sessionUuid` 维度的 `ArrayDeque` + 单消费者状态），同一会话任务依次执行。普通用户消息会抢占正在生成的旧任务；主动消息只排队、不打断当前用户回复。
+3. 模型流通过 Spring AI Advisor 链处理：上下文与摘要滑动窗口 → Prompt 构建 → Token 统计 → 会话落库 → 流式切句与取消过滤。
+4. 切分后的句子封装为 `ChatChunkDTO`（首帧带 `taskId` 等元数据，中间帧带切句内容，尾帧带结束标记），经 Netty WebSocket（端口 `8094`、路径 `/ws`）推送给在线客户端，同时落库 MySQL。
 
-### 2. AI会话与消息管理模块（核心解耦引擎）
-项目最核心的AI交互模块，实现了与前端、消息发送层的完全解耦：
-- 基础功能：AI会话创建/删除/查询、聊天消息增删改查、历史消息回溯
-- **解耦核心特性**：
-  1. 前端断开网络连接 → AI后台持续生成回复，不会中断
-  2. 前端手动打断AI回复 → 后台支持配置**继续回复句子数量**，模拟AI「意犹未尽」的拟人化效果
-- 消息流式输出：自研**聊天消息切分函数**，实现类似微信的AI逐句回复效果，提升阅读体验
-- 消息持久化：所有AI对话内容实时入库，支持历史记录全量检索
+## ✨ 核心功能与设计
 
-### 3. RAG检索增强生成模块（纯MySQL原生实现）
-摒弃传统PG向量数据库依赖，**100%基于MySQL实现轻量化RAG功能**，部署极简：
-- 核心功能：文本向量化存储、向量相似度检索、知识库问答
-- 支持两种工业级检索算法：
-  1. **余弦相似度**：适用于语义方向匹配
-  2. **欧氏距离**：适用于向量空间距离匹配
-- 数据流程：文本解析 → 向量生成 → MySQL存储 → 检索召回 → 注入AI上下文
-- 优势：无需额外部署向量数据库，单机即可运行，运维成本极低
+### 1. 流式切句与取消收尾状态机（项目重点迭代模块）
+- **拟人打断而非立即掐断**：前端没有照搬主流软件的“暂停按钮”，而是采用“发新消息打断旧回复”的自然对话方式。旧任务收到取消信号后进入 `GRACE` 收尾阶段，最多再向外放行 2 个内容分片后进入 `STOPPED`（常量 `POST_CANCEL_CHUNKS=2`）。
+- **排队任务抢占截断**：某条任务还在队列里排队时，若用户又发了更新的消息，这条“被顶掉”的任务启动后最多放行 2 句就会截断，避免排队消息刷屏；最新一条用户消息始终完整生成。
+- **真正取消上游模型流**：切句与取消通过 `Flux.create` + `Sinks` 桥接，取消信号向下游传播的同时向上游取消订阅（`subscription.cancel()`），关闭与模型服务的 HTTP 流连接，停止继续拉取 Token；发句前检查 `sink.isCancelled()` 丢弃残余字符。
+- **落库内容与实际交付一致**：取消截断时，`ConversationStoreAdvisor` 使用已推送给客户端的累计文本（`recordDeliveredChunk`）落库，保证数据库保存的回复与前端实际看到的回复一致；重生成时若新回复未产出有效内容则保留旧回答。
 
-### 4. 自定义智能体模块（轻量化早期智能体）
-面向任务型AI交互设计，支持用户自定义专属AI助手：
-- 基础能力：固定系统提示词，强制AI执行指定任务、输出固定格式数据
-- 核心功能：**用户自主创建/编辑/删除自定义智能体**，个性化配置提示词
-- 适用场景：代码生成、文案写作、数据格式化、专业问答等
-- 🚧 开发中：智能体社区（支持智能体分享、收藏、排行榜）
+### 2. 双Token认证与WebSocket鉴权
+- Access Token 与 Refresh Token 使用不同密钥和过期时间，带 `token_type` 声明区分用途，退出登录与异常场景写入 Redis 黑名单。
+- Netty 端通过 `bind|accessToken|appName` 完成绑定：校验 JWT 签名、Redis 黑名单、`token_type` 与应用类型，`userId` 只从验签后的 JWT Claims 中获取，拒绝客户端伪造用户 ID；绑定后使用 `remove(userId, channel)` 避免旧连接关闭时误删新连接。
+- 在线状态通过 Redis 心跳 TTL 续期维护（心跳 key 不存在时不复活）。
 
-### 5. 积分支付与Token计费模块（商业化闭环）
-完整的商业化计费体系，支持AI服务按量收费：
-- 基础功能：用户积分充值、积分余额查询、积分消耗记录
-- 计费规则：所有AI聊天对话**按规则消耗积分**，无积分无法发起对话
-- 底层设计：双表驱动计费逻辑
-  1. Token类型表：定义不同AI模型/服务的积分单价
-  2. 单轮聊天Token消耗表：统计实际对话Token消耗量
-- 核心实现：**责任链模式**处理积分消耗逻辑，解耦计费规则，便于扩展修改
+### 3. 智能上下文与消息管理
+- 普通滑动窗口与总结型滑动窗口：按窗口大小截取历史，达到轮次阈值时调用摘要模型压缩历史对话。
+- 会话与消息管理：会话创建/修改/删除、历史消息查询、消息重生成、用户自定义角色提示词配置。
+- 模型路由（`LlmGateway`）：支持按用途（`main`/`summary`/`tool`/`test`）配置 `api-key`、`local`、`mock` 等不同通道，方便无 Key 联调与隔离测试。
 
-### 6. 智能上下文管理模块（多策略动态适配）
-解决大模型Token限制与对话连贯性的核心模块，支持多种上下文管理策略：
-- 全维度上下文支撑：结构化信息、AI人格设定、对话总结摘要、长期向量记忆、历史会话记录
-- 核心算法：**双滑动窗口机制**
-  1. 普通滑动窗口：固定长度截断历史消息，平衡Token消耗
-  2. 总结型滑动窗口：每N轮对话自动调用小模型生成摘要，强化AI对长对话的理解能力
-- 优化策略：**热缓存纯追加策略**
-  - 适用场景：热缓存会话，仅拼接历史消息，不做任何上下文压缩
-  - 限制说明：冷启动会话/Token超限场景不推荐使用，逻辑持续迭代完善中
+### 4. 积分计费与支付宝沙箱支付（功能原型）
+- 基于 `TokenCountingAdvisor` 统计 Token 消耗：请求前统计输入并扣减，流结束或取消时统计实际回复 Token 并记录积分流水与 Token 流水。
+- 集成支付宝电脑网站支付（沙箱环境）：创建充值订单、跳转支付表单、RSA2 验签异步回调更新订单状态并发放积分。
+- 注：计费与支付为跑通流程的原型实现，高并发扣减原子性、回调幂等与部分测试入口隔离仍在加固（见下文“已知边界”）。
 
-### 7. 🚧 开发中模块
-- 分数与角色状态机制：用户行为评分、AI角色状态动态切换（开发中）
+### 5. 独立与实验性模块（如实说明边界）
+- **向量检索原型（`RagVectorService`）**：调用 Ollama `bge-m3` 生成向量，以字符串形式存入 MySQL，在 Java 侧计算余弦相似度/欧氏距离并返回 TopN。**当前为独立接口测试模块，尚未接入主聊天 Prompt 链路**，也没有做向量索引或知识库分块流水线。
+- **小世界与主动消息引擎（`SimulatorGameService`）**：角色档案、日程/事件、情绪与主动说话冲动模拟。引擎可独立产出 `proactive` 事件和 `brief`，但“主动事件 → 调用大模型生成台词 → 入库推送”这一段尚未完整接入主聊天链路，配置 `simulator-game.enabled=false` 时默认关闭。
 
-## 🏗️ 核心架构设计
-1. **分层架构**：控制层 → 服务层 → 持久层 → AI引擎层，职责清晰
-2. **解耦设计**：AI会话核心与前端连接状态、消息发送层完全分离，高可用
-3. **可扩展架构**：支持快速接入新的大模型、新的计费规则、新的上下文策略
-4. **存储分工**：MySQL 统一持久化业务与向量数据（无需额外向量库），Redis 负责在线状态 TTL、Token 黑名单与限流缓存
+## 🛠️ 技术栈与版本（以 `pom.xml` 为准）
 
-## 🚀 快速部署指南
-### 一、环境要求（严格匹配）
-1. JDK 21
-2. MySQL 8.0+
-3. Maven 3.8+
-4. 任意主流IDE（IDEA推荐）
+| 技术分类 | 框架/工具 | 版本 | 核心用途 |
+|---|---|---|---|
+| 运行环境 | JDK | 26 | Java 编译与运行环境（`pom.xml` 配置 `<source>26</source>`） |
+| 核心框架 | Spring Boot | 4.1.4 | WebMVC + WebFlux、应用容器与自动装配 |
+| AI 框架 | Spring AI | 2.0.4 | `ChatClient`、Advisor 链与流式模型调用 |
+| 持久层 | MyBatis-Plus | 3.5.16（`mybatis-plus-spring-boot4-starter`） | MySQL 数据访问 |
+| 数据库 | MySQL | 8.0+ | 用户、会话、消息、积分流水、订单、向量等持久化 |
+| 缓存 | Redis | 6.0+ | Token 黑名单、在线心跳 TTL、接口限流与幂等占位 |
+| 长连接 | Netty | 随 Spring Boot 管理版本 | 独立端口 8094 WebSocket 服务 |
+| 支付 | 支付宝开放平台 SDK | 见 `pom.xml` | 支付宝沙箱支付与验签 |
+| 接口文档 | Springdoc OpenAPI | 3.0.3 | Swagger UI 接口文档 |
 
-### 二、项目配置（含敏感信息安全处理）
-1. 克隆项目到本地
-2. **配置文件初始化（必做）**
-   - 找到 `src/main/resources/application-example.properties` 模板文件，复制到同目录下并命名为 `application.properties`
-   - 该模板已对API Key、数据库密码等敏感信息脱敏，**请勿直接提交重命名后的真实配置文件至GitHub**
-3. **填写核心配置**
-   - MySQL数据库连接地址、账号、密码
-   - SpringAI大模型API Key、模型版本、接口地址
-   - JWT认证密钥、Token过期时间
-   - 积分计费规则、AI上下文窗口参数等自定义配置
-   
-### 三、启动项目
-1. 运行SpringBoot启动类
-2. 服务默认端口：`8080`
-3. 启动成功后，可通过接口文档/前端对接测试全功能
+## 🚀 快速启动（本地运行）
 
-## 🌟 项目核心亮点
-1. **前沿技术栈**：采用JDK21 + SpringBoot4.0.6 + SpringAI2.0最新版本，性能与兼容性拉满
-2. **零依赖RAG**：纯MySQL实现向量存储与检索，告别PG数据库，部署极简
-3. **极致移动端体验**：断连续答、打断续说、逐句输出，媲美主流AI产品
-4. **生产级安全**：双Token+自动登录，满足企业级安全规范
-5. **商业化就绪**：积分充值+计费体系，直接上线盈利
-6. **智能上下文**：多窗口策略+向量记忆，解决长对话Token超限问题
-7. **高解耦引擎**：AI核心逻辑独立，二次开发成本极低
+### 一、环境要求
+1. **JDK 26**（必须匹配，低版本 JDK 编译不过 `pom.xml`）
+2. MySQL 8.0+ 与 Redis 6.0+（本地可用 Docker 启动）
+3. Maven 3.8+（或直接使用项目自带的 `mvnw` / `mvnw.cmd`）
 
-## 📝 版本迭代规划
-### v1.0.0（当前版本）
-- 完成用户登录、AI会话、MySQL-RAG、自定义智能体、积分计费、上下文管理核心功能
-- 支持双滑动窗口、消息切分、解耦会话引擎
+### 二、配置文件初始化
+1. 复制 `src/main/resources/application-example.properties` 到同目录下，重命名为 `application.properties`（该文件名已被 `.gitignore` 忽略）。
+2. 必填/按需填写：
+   - MySQL 地址、库名、账号与密码；Redis 地址、端口与密码
+   - JWT 双 Token 密钥（自定义不少于 32 位的随机字符串）
+   - 如需真实模型回复：在 `spring.ai.openai.api-key` 与 `spring.ai.openai.base-url` 填入模型服务 Key 和地址，并将 `llm.purposes.main` 等用途指向对应模型档案
+   - 本地文件上传路径（`*.storage.path`、`app.upload-dir`）可按本机目录调整
 
-### v1.1.0（规划中）
-- 上线智能体社区功能
-- 完善上下文纯追加策略，适配全场景
-- 优化AI会话并发性能
+### 三、Mock 假模型运行（不花一分钱 API 费用）
+模板默认已将 `llm.purposes.main`、`summary`、`tool`、`test` 全部指向 `mock`：
+- `MockChatModel` 每次调用读取项目根目录 `mock-ai-reply.txt`，按固定间隔逐字流式吐出，不发起任何外部模型网络请求，也不走 Token 扣费。
+- 修改 `mock-ai-reply.txt` 内容后无需重启即可生效，适合调试流式切句、取消截断和 WS 推送。
 
-### v1.2.0（规划中）
-- 上线分数与角色状态机制
-- 扩展更多向量检索算法
-- 支持多模型自由切换
+### 四、启动服务
+1. 先启动本地 MySQL 与 Redis
+2. 编译运行（确保 `JAVA_HOME` 指向 JDK 26）：
+   ```bash
+   ./mvnw -DskipTests spring-boot:run
+   ```
+   或运行主启动类 `org.myfx.controls.aione.AiOneApplication`。
+3. 服务端口：
+   - HTTP 接口：`8080`（Swagger UI：`http://localhost:8080/swagger-ui.html`）
+   - Netty WebSocket：`8094`（路径 `/ws`，绑定格式 `bind|accessToken|appName`）
+
+## ✅ 自动化测试与报告
+
+`autotest/` 目录下存放了使用本地 Mock 模型与 Docker MySQL 的全链路回归脚本及运行结果 JSON（全部在本机真实跑通，非手写编造，但目前尚未配置 GitHub Actions 云端 CI）：
+
+| 测试报告文件 | 场景 | 结果 |
+|---|---|---|
+| `autotest/regenerate_test_result.json` | 消息重生成全链路（登录、发送、流式结束帧、重生成落库、失败保留旧回复等断言） | 59/59 通过 |
+| `autotest/summary_window_test_result.json` | 总结型滑动窗口触发与摘要落库断言 | 10/10 通过 |
+| `autotest/superseded_queue_truncation_test_result.json` | 连续发消息排队与抢占截断（含毫秒级帧到达时间戳、取消后收尾句数、“数据库落库内容==前端实际收到内容”一致性校验） | 18/18 通过 |
+
+本地复跑测试前请注意：
+- 后端需在本机 `8080` / `8094` 端口启动（模型路由保持 `mock`）。
+- 部分脚本通过 `docker exec` 查询 MySQL 校验落库，需先设置环境变量 `MYSQL_ROOT_PASSWORD`（本地 MySQL root 密码）及脚本内的本地容器名/库名参数。
+- 本地开发环境下邮箱验证码固定为 `111111`（仅用于本地联调，部署公网前必须改造）。
+
+## ⚠️ 已知边界与待加固项（不夸大完成度）
+
+1. **RAG 未接入主对话**：当前向量检索只通过独立接口调用，主聊天 Prompt 不读取向量库；向量检索为全表内存打分，数据量大时需要引入索引或向量库。
+2. **单机内存状态与断线补偿**：会话任务队列（`ConcurrentHashMap`）与 WebSocket 连接表（`ChannelManager` 本地 Map）都在单机 JVM 内存中，多实例部署或进程重启会丢失队列状态；Redis 中写入的流式缓存 key 目前只写不读，离线期间未收到的推送需要前端重连后重拉历史消息补偿。
+3. **双 Token 前端配合细节**：前端采用定时器提前续期 Refresh Token，尚未实现业务请求收到 401 后自动刷新并重试原请求；`user` store 刷新持久化与 WS 重连策略仍在完善。
+4. **支付与并发安全加固中**：支付宝异步回调“先查状态再更新再加积分”在并发重复回调下需校验条件更新的受影响行数并保证事务与唯一约束；积分扣减需改为 SQL 原子扣减（`total_point = total_point - ? AND total_point >= ?`）；测试用充值/积分接口需加环境隔离（`@Profile`）或移除；内部测试控制器需加鉴权或仅本地开启。
+
+## 📝 版本记录（部分）
+
+- **2026-05**：项目初始化，使用 Spring AI `2.0.0-M6`；同月升级至 `2.0.0-M7`。
+- **2026-06 至 2026-12**：持续本地迭代，完成 Advisor 链重构、Netty WebSocket 独立服务、取消截断与重生成链路、摘要滑动窗口、`SimulatorGameService` 小世界引擎、前端侧边栏解耦与移动端手势适配（GitHub 提交记录了部分阶段性里程碑）。
+- **2026-12-27**：升级 Spring AI 至 `2.0.4`，完善排队消息抢占截断与测试报告，脱敏公开配置并同步 README。
 
 ## 📄 许可证
-本项目采用 **MIT License** 开源，可自由使用、修改、商用，保留原作者版权信息即可。
+
+本项目采用 MIT License 开源，仅作为个人学习与交流作品分享。
 
 ---
 
 ## 📚 项目文档索引
 
-### 项目核心（最重要，先看这个）
-- [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) —— 项目整体上下文与核心设计
+### 项目核心
+- [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) —— 项目整体分层、上下文与核心链路说明
 
 ### ServiceCommon（公共基础模块）
 - [ServiceCommon总述.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/ServiceCommon总述.md)
 - [切面说明.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/切面说明.md)
 - [上下文与ScopedValue说明.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/上下文与ScopedValue说明.md)
 - [RuntimeException排查与业务错误转化清单.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/RuntimeException排查与业务错误转化清单.md)
-- [aspect 包切面配置说明.md](<src/main/java/org/myfx/controls/aione/ServiceCommon/aspect/aspect 包切面配置说明.md>)
 
 ### UserService（用户模块）
 - [注册登录流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/注册登录流程.md)
@@ -165,8 +144,6 @@ SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊�
 - [修改密码和找回密码流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/修改密码和找回密码流程.md)
 - [修改个人资料头像流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/修改个人资料头像流程.md)
 - [用户反馈流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/用户反馈流程.md)
-- [TODO和杂项.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/TODO和杂项.md)
-- [用户反馈链路测试.md](src/main/java/org/myfx/controls/aione/UserService/测试文档/用户反馈链路测试.md)
 
 ### AiService（AI 核心模块）
 - [AI对话消息流程.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI对话消息流程.md)
@@ -175,21 +152,15 @@ SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊�
 - [AI提示词构建机制说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI提示词构建机制说明.md)
 - [AI选择机制与底层AI配置说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI选择机制与底层AI配置说明.md)
 - [AI角色机制说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI角色机制说明.md)
-- [用户层交互与提示词模拟.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/用户层交互与提示词模拟.md)
 - [长连接配置与实现说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/长连接配置与实现说明.md)
 - [积分与Token计算机制.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/积分与Token计算机制.md)
 - [支付接口说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/支付接口说明.md)
 - [RAG检索完善待办说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/RAG检索完善待办说明.md)
-- [项目方案与目标.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/项目方案与目标.md)
 - [总结滑动窗口假AI测试报告.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/总结滑动窗口假AI测试报告.md)
-- [上下文窗口Token展示与上限配置待办.md](src/main/java/org/myfx/controls/aione/AiService/项目待做/上下文窗口Token展示与上限配置待办.md)
 
 ### SimulatorGameService（小世界模块）
 - [说明.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/说明.md)
 - [主动消息测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/主动消息测试报告.md)
-- [用户消息状态测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/用户消息状态测试报告.md)
-- [小世界多角色种子测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/小世界多角色种子测试报告.md)
-- [小世界五实例并发测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/小世界五实例并发测试报告.md)
 
 ### ExternalService（外部服务模块）
 - [README.md](src/main/java/org/myfx/controls/aione/ExternalService/README.md)
