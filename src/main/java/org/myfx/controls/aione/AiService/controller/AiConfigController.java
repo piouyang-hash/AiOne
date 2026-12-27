@@ -74,6 +74,26 @@ public class AiConfigController {
     }
 
     /**
+     * 翻转聊天消息携带头像开关
+     */
+    @Operation(
+            summary = "翻转聊天消息携带头像开关",
+            description = "切换聊天消息是否显示用户/AI头像：0不携带/1携带，自动切换",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @PostMapping("/toggle/show-avatar")
+    @CheckJwt
+    @RateLimit(seconds = 60, maxCount = 12)
+    @SwaggerResponseConstants.Api500
+    @SwaggerResponseConstants.Api400
+    @SwaggerResponseConstants.Api401
+    public AppResponse<AiConfig> toggleShowAvatar() {
+        Integer userId = UserContext.getUserId();
+        AiConfig aiConfig = aiConfigService.toggleShowAvatar(userId);
+        return AppResponse.success(aiConfig, "携带头像开关切换成功");
+    }
+
+    /**
      * 查询当前用户AI配置
      */
     @Operation(

@@ -12,7 +12,7 @@ import java.lang.annotation.*;
 @Documented
 @CrossOrigin(
         // 核心修改：端口改为5174（后端网页端口）
-        origins = {"http://localhost:5174", "http://192.168.1.2:5174"},
+        origins = {"http://localhost:5174", "http://192.168.1.2:5174", "http://192.168.1.3:5174", "http://192.168.1.5:5174"},
         // 保留和AiAppCors一致的请求方法
         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS},
         // 保留允许的请求头（Content-Type、Authorization）

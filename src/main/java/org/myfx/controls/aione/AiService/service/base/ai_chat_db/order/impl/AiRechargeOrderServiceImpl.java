@@ -9,6 +9,7 @@ import org.myfx.controls.aione.AiService.entity.ai_chat_db.order.AiRechargeOrder
 import org.myfx.controls.aione.AiService.mapper.ai_chat_db.order.AiRechargeOrderMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.order.AiRechargeOrderService;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +42,7 @@ public class AiRechargeOrderServiceImpl implements AiRechargeOrderService {
         // 2. 校验用户是否存在未支付订单（原有逻辑保留）
         AiRechargeOrder unpaidOrder = getCurrentUserUnpaidOrder();
         if (unpaidOrder != null) {
-            throw new RuntimeException("存在未支付的充值订单，请先取消后再创建新订单");
+            throw new BusinessException(409, "存在未支付的充值订单，请先取消后再创建新订单");
         }
 
         // 3. 生成订单雪花ID

@@ -20,6 +20,9 @@ public class AiConfig {
     @Schema(description = "AI消息切分 0-不切分(默认) 1-切分")
     private Integer splitAiMessage;
 
+    @Schema(description = "聊天消息是否携带头像 0-不携带 1-携带(默认)")
+    private Integer showAvatar;
+
     @Schema(description = "记录创建时间")
     private LocalDateTime createTime;
 

@@ -1,0 +1,141 @@
+{
+  "scenario": "silent_no_user",
+  "seed": 12345,
+  "days": 7,
+  "proactive": [
+    {
+      "id": "evt-0009",
+      "simMinute": 418.0,
+      "clock": "06:58",
+      "reason": "longing",
+      "motive": "想找他说话：已经 166 小时 39 分钟 没有互动，孤独值 0.633 超过阈值 0.43（安全感 0.62 / 委屈 0）",
+      "meta": {
+        "sinceUserMin": 9999,
+        "sinceOutMin": 9999,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.254,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.254,
+      "activityId": null
+    },
+    {
+      "id": "evt-0017",
+      "simMinute": 710.0,
+      "clock": "11:50",
+      "reason": "unanswered_followup",
+      "motive": "上一条主动消息发出 4 小时 52 分钟 没有回复（累计第 1 次未回），委屈 0.716 / 小脾气 0.158，但还是想再温和地试探一次",
+      "meta": {
+        "sinceUserMin": 9999,
+        "sinceOutMin": 292,
+        "unansweredBefore": 1,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 0.125,
+        "shareDrive": 0.125,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.125,
+      "activityId": null
+    },
+    {
+      "id": "evt-0050",
+      "simMinute": 1874.0,
+      "clock": "07:14",
+      "reason": "longing",
+      "motive": "想找他说话：已经 166 小时 39 分钟 没有互动，孤独值 0.949 超过阈值 0.43（安全感 0.487 / 委屈 0.394）",
+      "meta": {
+        "sinceUserMin": 9999,
+        "sinceOutMin": 1164,
+        "unansweredBefore": 2,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 1,
+        "persona": "extrovert",
+        "ignoreDamp": 0.037,
+        "shareDrive": 0.447,
+        "night": null
+      },
+      "dateKey": "2026-12-22",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.447,
+      "activityId": null
+    },
+    {
+      "id": "evt-0097",
+      "simMinute": 3334.0,
+      "clock": "07:34",
+      "reason": "longing",
+      "motive": "想找他说话：已经 166 小时 39 分钟 没有互动，孤独值 0.95 超过阈值 0.43（安全感 0.417 / 委屈 0.502）",
+      "meta": {
+        "sinceUserMin": 9999,
+        "sinceOutMin": 1460,
+        "unansweredBefore": 3,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 1,
+        "persona": "extrovert",
+        "ignoreDamp": 0.016,
+        "shareDrive": 0.547,
+        "night": null
+      },
+      "dateKey": "2026-12-23",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.547,
+      "activityId": null
+    },
+    {
+      "id": "evt-0255",
+      "simMinute": 7406.0,
+      "clock": "03:26",
+      "reason": "night_wake",
+      "motive": "做噩梦惊醒了（「手机屏幕一片漆黑，怎么按都亮不起来」），心里发慌、缓不过来；看了一眼时间（03:26），犹豫了 14 分钟，怕吵醒他，最后还是没忍住想发条消息",
+      "meta": {
+        "sinceUserMin": 9999,
+        "sinceOutMin": 4072,
+        "unansweredBefore": 4,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 1,
+        "persona": "extrovert",
+        "ignoreDamp": 0.008,
+        "shareDrive": 0.054,
+        "night": {
+          "cause": "nightmare",
+          "severity": 0.928,
+          "drive": 0.914,
+          "deliberationMin": 14.0,
+          "awakeMin": 18,
+          "clock": "03:26",
+          "scene": "手机屏幕一片漆黑，怎么按都亮不起来"
+        }
+      },
+      "dateKey": "2026-12-26",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.054,
+      "activityId": null
+    }
+  ],
+  "interactions": []
+}

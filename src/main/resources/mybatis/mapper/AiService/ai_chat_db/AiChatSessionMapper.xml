@@ -20,13 +20,13 @@
         <result column="role_id" property="roleId"/>
     </resultMap>
 
-    <!-- 查询指定用户的单个系统级别有效会话 -->
+    <!-- 查询指定用户的系统级别会话（不区分是否活跃；同一用户仅允许一条系统会话） -->
     <select id="selectSystemSessionByUser" resultMap="AiChatSessionResultMap">
         select *
         from ai_chat_session
         where user_id = #{userId}
         and is_system_session = 1
-        and status = 1
+        order by status desc, create_time asc, session_id asc
         limit 1
     </select>
 

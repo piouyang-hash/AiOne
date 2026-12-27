@@ -8,6 +8,7 @@ import org.myfx.controls.aione.AiService.aiClient.llmModels.MainLlmClient;
 import org.myfx.controls.aione.AiService.service.facade.SyncChatService;
 import org.myfx.controls.aione.AiService.utils.PromptTemplateReader;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.stereotype.Service;
@@ -167,6 +168,9 @@ public class SyncChatServiceImpl implements SyncChatService {
                     .call()
                     .content();
 
+        } catch (BusinessException e) {
+            log.warn("AI调用前置校验未通过，直接抛出业务异常：{}", e.getMessage());
+            throw e;
         } catch (Exception e) {
             log.error("调用AI模型[{}]失败，会话ID：{}，消息：{}", logTag, sessionId, msg, e);
             throw new RuntimeException("AI聊天接口[" + logTag + "]调用失败", e);

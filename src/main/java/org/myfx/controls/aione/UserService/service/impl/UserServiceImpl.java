@@ -1,5 +1,6 @@
 package org.myfx.controls.aione.UserService.service.impl;
 
+import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.ServiceCommon.context.JwtExpireTimeContext;
@@ -8,9 +9,12 @@ import org.myfx.controls.aione.ServiceCommon.context.UserContext;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserCanceledEvent;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserRegisteredEvent;
 import org.myfx.controls.aione.ServiceCommon.event.publisher.UserEventPublisher;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.AppTypeEnum;
+import org.myfx.controls.aione.ServiceCommon.serviceEnum.JwtTokenType;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.LogicalDeleteEnum;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.RoleEnum;
+import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenBlacklistService;
 import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenUtil;
 import org.myfx.controls.aione.UserService.common.exception.*;
 import org.myfx.controls.aione.UserService.event.UserLoginSuccessEvent;
@@ -25,13 +29,11 @@ import org.myfx.controls.aione.UserService.service.UserService;
 import org.myfx.controls.aione.UserService.util.PasswordEncryptor;
 import org.myfx.controls.aione.UserService.util.validation.UserValidationUtil;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 
 // @Service注解：告诉Spring这是一个服务层组件，会被自动管理
@@ -43,7 +45,7 @@ public class UserServiceImpl implements UserService {
     // 用final修饰，确保依赖不可变（更安全）
     private final UserMapper userMapper;
     private final JwtTokenUtil jwtTokenUtil;
-    private final StringRedisTemplate stringRedisTemplate;
+    private final JwtTokenBlacklistService jwtTokenBlacklistService;
     private final ApplicationEventPublisher eventPublisher; // 注入事件发布器
 
     private final UserEventPublisher userEventPublisher;
@@ -283,26 +285,41 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void logout() {
-        // 1. 无参数，直接从RequestContext获取当前JWT令牌（内部已处理格式校验）
-        String currentToken = RequestContext.getToken();
+    public void logout(String refreshToken) {
+        // 1. 将当前请求使用的 AccessToken 拉黑
+        String currentAccessToken = RequestContext.getToken();
+        Date accessExpireDate = JwtExpireTimeContext.getExpireDate();
+        jwtTokenBlacklistService.revokeUntil(currentAccessToken, accessExpireDate);
 
-        // 2. 从JwtExpireTimeContext获取当前JWT的过期时间
-        Date jwtExpireDate = JwtExpireTimeContext.getExpireDate();
+        // 2. 同步拉黑当前会话的 RefreshToken（可选），避免退出后还能续期
+        revokeRefreshTokenIfOwned(refreshToken);
+    }
 
-        // 3. 计算JWT剩余有效期（确保黑名单与JWT同时过期，不占用Redis内存）
-        long remainExpireMillis = jwtExpireDate.getTime() - System.currentTimeMillis();
-        if (remainExpireMillis <= 0) {
-            return; // 令牌已过期，无需加入黑名单
+    /**
+     * 仅允许拉黑属于当前用户的 RefreshToken，避免被传入他人的令牌。
+     */
+    private void revokeRefreshTokenIfOwned(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            return;
         }
-
-        // 4. 将令牌加入Redis黑名单，使其失效
-        stringRedisTemplate.opsForValue().set(
-                "jwt:blacklist:" + currentToken,
-                "invalid", // 值无实际意义，仅用于标记
-                remainExpireMillis,
-                TimeUnit.MILLISECONDS
-        );
+        try {
+            Claims claims = jwtTokenUtil.extractClaimsByTokenType(refreshToken, JwtTokenType.REFRESH);
+            String tokenType = claims.get("token_type", String.class);
+            if (!JwtTokenType.REFRESH.getType().equals(tokenType)) {
+                log.warn("退出登录：传入的 refreshToken 类型不正确，跳过拉黑");
+                return;
+            }
+            Integer tokenUserId = claims.get("id", Integer.class);
+            Integer currentUserId = UserContext.getUserId();
+            if (tokenUserId == null || currentUserId == null || !currentUserId.equals(tokenUserId)) {
+                log.warn("退出登录：refreshToken 不属于当前用户，跳过拉黑");
+                return;
+            }
+            jwtTokenBlacklistService.revokeUntil(refreshToken, claims.getExpiration());
+        } catch (Exception e) {
+            // refreshToken 已过期或非法不影响退出登录本身
+            log.warn("退出登录：refreshToken 无效或已过期，跳过拉黑：{}", e.getMessage());
+        }
     }
 
     /**
@@ -395,7 +412,7 @@ public class UserServiceImpl implements UserService {
         // 3. 检查新邮箱是否与旧邮箱一致（避免无效更新）
         User currentUser = userMapper.findById(currentUserId, LogicalDeleteEnum.NOT_DELETED);
         if (currentUser == null) {
-            throw new RuntimeException("当前登录用户不存在");
+            throw new BusinessException(404, "当前登录用户不存在");
         }
         String oldEmail = currentUser.getEmail();
         if (newEmail.equals(oldEmail)) {
@@ -410,7 +427,7 @@ public class UserServiceImpl implements UserService {
         // 5. 直接调用mapper更新（无需封装User实体，传两个参数即可）
         int affectedRows = userMapper.updateEmail(currentUserId, newEmail);
         if (affectedRows == 0) {
-            throw new RuntimeException("邮箱更新失败，用户不存在或未修改");
+            throw new BusinessException(409, "邮箱更新失败，用户不存在或未修改");
         }
     }
 
@@ -425,7 +442,7 @@ public class UserServiceImpl implements UserService {
 
         // 2. 校验认证是否通过
         if (!isAuthenticated) {
-            throw new RuntimeException("认证未通过，无法提升为超级管理员");
+            throw new BusinessException(403, "认证未通过，无法提升为超级管理员");
         }
 
         // 3. 执行权限提升操作

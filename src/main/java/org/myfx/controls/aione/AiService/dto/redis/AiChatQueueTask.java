@@ -39,4 +39,13 @@ public class AiChatQueueTask {
     @Schema(description = "是否为AI主动消息", example = "true")
     private Boolean isActiveMessage;
 
+    @Schema(hidden = true)
+    private Boolean regenerate;
+
+    @Schema(hidden = true)
+    private Long regenerateAssistantMessageId;
+
+    @Schema(hidden = true)
+    private Long regenerateParentMsgId;
+
 }

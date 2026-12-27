@@ -20,7 +20,7 @@
    - `deepseek-web`：`CRAWLER` 通道，调本机 `http://127.0.0.1:8010` 的 DeepSeek Web 包装后端；
    - `spark-lite`：`API_KEY` 通道，复用 `spring.ai.openai.*`（讯飞星火 OpenAI 兼容连接），模型名 `Lite`。
 4. **模型选择在启动时固定**。`DefaultLlmGateway` 在 `@PostConstruct` 里一次性构建所有模型档案和用途路由；改 `.properties` 需要重启后端才生效，只有 Mock 的 `reply-file` 是每次调用实时读取、改文件不用重启。
-5. **当前主链路实际使用 `MAIN_CHAT` 的只有一个地方**：`FluxChatServiceImpl` 的流式聊天调用 `mainLlmClient.getClient()`。`SUMMARY` 路由虽然存在，但主聊天链路里的滑动窗口总结是占位实现（固定返回 `"总结完毕"`），并没有真正走 `SummaryLlmClient`。
+5. **当前主链路实际使用 `MAIN_CHAT` 的是流式聊天**：`FluxChatServiceImpl` 调用 `mainLlmClient.getClient()`；滑动窗口总结已通过 `SparkSummarySlidingWindowBusinessService` 调用 `SummaryLlmClient.getClient()`，走 `SUMMARY` 路由。
 6. **`TOOL_CALL` 和 `TEST` 只有枚举和路由配置，没有查到业务调用方**，属于预留用途。
 7. **用户级 `ai_config` 表不参与模型选择**：它只有 `active_chat_mode`、`split_ai_message` 两个开关，而且当前代码里没有消息链路读取它们；这两个开关既不能切换模型，也没有真正控制主动聊天或切分。
 8. **`SpringX26Config`（`xinghuo.maas.*`）目前是独立且未被调用的配置**：它只注册了 `sparkX26RestClient` 和 `sparkX26ModelName` 两个 Bean，没有查到注入方，也没有接入 `LlmGateway`。
@@ -93,7 +93,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `deepseek-web` | `crawler` | `deepseek-web` | `http://127.0.0.1:8010` | `960s` | `1 / 2` | 否 |
 | `spark-lite` | `api-key` | `Lite` | 复用 `spring.ai.openai.base-url` | 未单独配置 | `11 / 12` | 否 |
-| `mock` | `mock` | `mock-ai` | `C:\Users\Administrator\IdeaProjects\AiOne\mock-ai-reply.txt` | 无 | 未配置（`null / null`） | 是（四个用途全部） |
+| `mock` | `mock` | `mock-ai` | `C:\Users\Administrator\IdeaProjects\AiOneTest\mock-ai-reply.txt` | 无 | 未配置（`null / null`） | 是（四个用途全部） |
 
 注意：
 
@@ -169,7 +169,6 @@ llm.purposes.<用途alias>=<档案id>
 | `FluxChatServiceImpl.executeChatStreamWithContext()` | `MainLlmClient` → `MAIN_CHAT` | `getClient().prompt()...stream().chatClientResponse()` | 是，网页聊天流式主链路 |
 | `SyncChatServiceImpl.executeChat()` | `MainLlmClient` → `MAIN_CHAT` | `getClient().prompt()...call()` | 否，未查到外部注入调用方 |
 | `SummarySlidingWindowAiBusinessServiceImpl.handlePublicAiChat()` | `MainLlmClient` → `MAIN_CHAT` | `.prompt().user(msg).call()` | 否，未见有效调用方；该类本身还带 `@Primary` 占位实现性质 |
-| `SummarySlidingWindowAiBusinessServiceImpl.eventEndActiveMessage()` | `MainLlmClient` → `MAIN_CHAT` | `.prompt()...call()` | 该类的旧事件主动消息方法；主网页链路不经过这里 |
 | `SmallLlmBusinessServiceImpl` | `SummaryLlmClient` → `SUMMARY` | `summaryLlmClient.getClient().prompt(...).call()` | 只在 `GetConversationContextAdvisor` 中被调用；主聊天 Advisor 链没有挂 `GetConversationContextAdvisor` |
 | `Purpose.TOOL_CALL` | — | — | 未查到调用方 |
 | `Purpose.TEST` | — | — | 未查到调用方 |
@@ -360,7 +359,7 @@ public Flux<ChatResponse> stream(Prompt prompt) {
 ```properties
 llm.models.mock.type=mock
 llm.models.mock.model=mock-ai
-llm.models.mock.reply-file=C:\Users\Administrator\IdeaProjects\AiOne\mock-ai-reply.txt
+llm.models.mock.reply-file=C:\Users\Administrator\IdeaProjects\AiOneTest\mock-ai-reply.txt
 ```
 
 ---
@@ -407,8 +406,8 @@ dto.setOutputTypeId(mainModel.getOutputTypeId());
 
 - `SummaryLlmClient` 直接返回 `ChatClient`，没有经过主链路的 `TokenCountingAdvisor`；
 - `SmallLlmBusinessServiceImpl` 只是 `.prompt(...).call().content()`，没有把 `inputTypeId/outputTypeId` 传给任何计费顾问；
-- 当前主聊天链路也没有调用 `SmallLlmBusinessService`，所以 `summary` 路由目前既不产生主链路扣费，也没有实际业务效果；
-- 如果以后真正启用总结模型，需要明确“总结调用是否计费、用哪个用户的余额、走哪套顾问链”三件事。
+- 当前主聊天链路的滑动窗口总结已经调用 `SmallLlmBusinessService`/`SummaryLlmClient` 这套总结小模型路径（`SummaryLlmClient`），但仍是直接 `.prompt(...).call()`，没有经过 `TokenCountingAdvisor`，因此不产生主链路扣费；
+- 如果以后要求“总结调用也计费”，需要明确“用哪个用户的余额、走哪套顾问链、如何记录流水”三件事。
 
 ---
 
@@ -570,4 +569,4 @@ llm.purposes.main=deepseek-web
   - 看 `ai_token_type` 实际库记录；
   - 看 `TokenCountingAdvisor` 日志中的 `类型ID`、`数量`、`结果`。
 - **`SummaryLlmClient` 改了路由，为什么主聊天没变化？**
-  - 主聊天主链路没有真正调用总结模型；它使用的是 `MainLlmClient`，滑动窗口总结目前是占位实现。
+  - 主聊天主回复使用 `MainLlmClient`（`MAIN_CHAT`）；滑动窗口总结使用 `SummaryLlmClient`（`SUMMARY`），改其中一个不会影响另一个。

@@ -18,6 +18,11 @@ public interface AiChatSessionService {
     AiChatSession getChatSessionBySessionId(Long sessionId);
 
     /**
+     * 通过对话ID+用户ID查询对话会话信息（显式防越权）
+     */
+    AiChatSession getChatSessionBySessionId(Long sessionId, Integer userId);
+
+    /**
      * 根据会话UUID+用户ID查询对应的会话ID（雪花ID）
      * @param sessionUuid 会话UUID（标准UUIDv4格式）
      * @param userId 用户ID
@@ -113,6 +118,31 @@ public interface AiChatSessionService {
     Long getInitializedSessionId(Integer userId);
 
     /**
+     * 查询当前登录用户的系统级会话（不区分是否活跃）
+     * 纯查询，不创建、不切换活跃会话
+     *
+     * @return 当前用户的系统级会话
+     */
+    AiChatSession getSystemSession();
+
+    /**
+     * 清空当前登录用户的全部活跃会话状态（登录后进入空白新对话页使用）
+     * 所有会话置为 CLOSED，不创建新会话，不选中任何会话
+     *
+     * @return 被关闭的会话行数
+     */
+    int clearActiveSessions();
+
+    /**
+     * 按会话UUID切换当前登录用户的活跃会话
+     * 校验归属后关闭其他会话并激活目标会话
+     *
+     * @param sessionUuid 会话UUID
+     * @return 激活后的会话
+     */
+    AiChatSession activateSessionByUuid(String sessionUuid);
+
+    /**
      * 获取当前登录用户的所有对话（正常会话列表）
      * @return 会话列表
      */
@@ -160,10 +190,11 @@ public interface AiChatSessionService {
     int closeAllSessionsByUserId(Integer userId);
 
     /**
-     * 【手动传userId】激活指定用户的指定会话（前置校验：无已激活会话才执行）
+     * 【手动传userId】将指定用户的指定会话切换为唯一活跃会话
+     * 先关闭该用户其他活跃会话，再激活目标会话
      * @param userId 用户ID（0=匿名）
      * @param sessionId 会话ID
-     * @return true=激活成功，false=已有激活会话/激活失败
+     * @return true=切换成功，false=会话不存在/不属于该用户
      */
     boolean activateSessionByUserAndSession(Integer userId, Long sessionId);
 

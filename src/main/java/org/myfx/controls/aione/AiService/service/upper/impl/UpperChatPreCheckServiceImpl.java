@@ -3,6 +3,7 @@ package org.myfx.controls.aione.AiService.service.upper.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.myfx.controls.aione.AiService.service.upper.UpperChatPreCheckService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +31,7 @@ public class UpperChatPreCheckServiceImpl implements UpperChatPreCheckService {
         }
         // 1.2 校验会话UUID非空（null/空字符串抛RuntimeException，严格匹配你的要求）
         if (sessionUuid == null || sessionUuid.isBlank()) {
-            throw new RuntimeException("会话UUID不能为空（必须为标准UUID v4格式）");
+            throw new BusinessException(400, "会话UUID不能为空（必须为标准UUID v4格式）");
         }
 
         // 🔥 新增：roleId为空则默认赋值为1（无校验，允许空）
@@ -50,18 +51,14 @@ public class UpperChatPreCheckServiceImpl implements UpperChatPreCheckService {
             // 3.2 UUID匹配到会话ID → 校验并激活会话（复用原有逻辑）
             boolean isSessionActive = aiChatSessionService.checkSessionIsActive(userId, sessionId);
             if (!isSessionActive) {
-                // 3.2.1 会话未激活 → 关闭当前用户所有会话
-                int closeRows = aiChatSessionService.closeAllSessionsByUserId(userId);
-                log.info("用户[{}]批量关闭所有会话，影响行数：{}", userId, closeRows);
-
-                // 执行激活操作（失败抛异常，保证事务回滚）
+                // 3.2.1 会话未激活 → 切换为当前唯一活跃会话（内部会先关闭其他会话）
                 boolean activateSuccess = aiChatSessionService.activateSessionByUserAndSession(userId, sessionId);
                 if (activateSuccess) {
                     log.info("用户[{}]通过UUID[{}]激活会话ID：{}", userId, sessionUuid, sessionId);
                 } else {
                     String errorMsg = "用户[" + userId + "]尝试通过UUID[" + sessionUuid + "]激活会话" + sessionId + "失败";
                     log.error(errorMsg);
-                    throw new RuntimeException(errorMsg); // 激活失败抛异常，触发事务回滚
+                    throw new BusinessException(500, errorMsg);
                 }
             } else {
                 // 3.2.2 会话已激活 → 无操作，直接返回

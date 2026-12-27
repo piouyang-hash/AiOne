@@ -7,15 +7,15 @@ import org.myfx.controls.aione.UserService.common.exception.*;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 全局异常处理器：统一拦截并处理自定义异常，自动返回ApiResponse格式
@@ -106,6 +106,16 @@ public class GlobalExceptionHandler {
         return AppResponse.error(400, e.getMessage(), payload);
     }
 
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<AppResponse<Void>> handleBusinessException(BusinessException e) {
+        log.warn("BusinessException: code={}, message={}", e.getCode(), e.getMessage());
+        HttpStatus status = HttpStatus.resolve(e.getCode());
+        if (status == null) {
+            status = HttpStatus.BAD_REQUEST;
+        }
+        return ResponseEntity.status(status).body(AppResponse.error(e.getCode(), e.getMessage(), null));
+    }
+
     @ExceptionHandler(IllegalParamException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public AppResponse<Void> handleIllegalParamException(IllegalParamException e) {
@@ -164,28 +174,43 @@ public class GlobalExceptionHandler {
         return AppResponse.error(HttpStatus.PAYMENT_REQUIRED.value(), e.getMessage(), null);
     }
 
+    @ExceptionHandler(FileSizeExceededException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public AppResponse<Void> handleFileSizeExceededException(FileSizeExceededException e) {
+        log.warn("FileSizeExceededException: {}", e.getMessage());
+        return AppResponse.error(HttpStatus.PAYLOAD_TOO_LARGE.value(), e.getMessage(), null);
+    }
+
     /**
-     * 兜底异常处理：显示详细异常信息（方便开发排查）
-     * - 记录完整异常堆栈到 error 日志（方便查错）
-     * - 返回统一格式的错误信息给前端（避免泄露敏感信息）
+     * 兜底异常处理：给前端的只有一句通用提示，异常类型、消息和堆栈只写后端日志。
      */
     @ExceptionHandler(Exception.class)
     public AppResponse<Void> handleOtherException(Exception e) {
-        // 记录完整错误（error 级别，包含堆栈）
+        // 完整异常堆栈只记录在服务端日志里，方便排查
         log.error("Unhandled exception caught: {}", e.getMessage(), e);
+        // 返回 500 错误，不向前端泄露内部类名、异常消息和堆栈
+        return AppResponse.error(500, "系统繁忙，请稍后再试", null);
+    }
 
-        // 生成简短的关键堆栈信息供返回（避免太长）
-        String stackTrace = Arrays.stream(e.getStackTrace())
-                .limit(3)
-                .map(stack -> stack.getClassName() + "." + stack.getMethodName() + "() 第" + stack.getLineNumber() + "行")
-                .collect(Collectors.joining("；"));
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<AppResponse<Void>> handleResponseStatusException(ResponseStatusException e) {
+        int status = e.getStatusCode().value();
+        String message = e.getReason() == null ? "请求失败" : e.getReason();
+        return ResponseEntity.status(status).body(AppResponse.error(status, message, null));
+    }
 
-        String detailMsg = "系统繁忙，请稍后再试【异常类型：" + e.getClass().getName()
-                + "；异常消息：" + (e.getMessage() == null ? "无具体异常消息" : e.getMessage())
-                + "；关键堆栈：" + stackTrace + "】";
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public AppResponse<Void> handleForbiddenException(ForbiddenException e) {
+        log.warn("ForbiddenException: {}", e.getMessage());
+        return AppResponse.error(HttpStatus.FORBIDDEN.value(), e.getMessage(), null);
+    }
 
-        // 返回 500 错误
-        return AppResponse.error(500, detailMsg, null);
+    @ExceptionHandler(ServiceOnlyAccessException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public AppResponse<Void> handleServiceOnlyAccessException(ServiceOnlyAccessException e) {
+        log.warn("ServiceOnlyAccessException: {}", e.getMessage());
+        return AppResponse.error(HttpStatus.FORBIDDEN.value(), e.getMessage(), null);
     }
 
     @ExceptionHandler(org.myfx.controls.aione.ServiceCommon.exception.AuthException.class)

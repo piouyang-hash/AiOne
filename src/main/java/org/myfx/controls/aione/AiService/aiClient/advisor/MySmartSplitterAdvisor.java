@@ -2,6 +2,7 @@ package org.myfx.controls.aione.AiService.aiClient.advisor;
 
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatInformationDTO;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamFlowController;
 import org.myfx.controls.aione.AiService.utils.TextSplitterUtils;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
@@ -20,7 +21,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -56,28 +56,23 @@ public class MySmartSplitterAdvisor implements BaseAdvisor {
         List<Map<String, Object>> allSentencesWithTime = new ArrayList<>();
         StringBuilder rawBuffer = new StringBuilder();
         AtomicReference<ChatClientResponse> lastResponseRef = new AtomicReference<>();
-        AtomicInteger stopState = new AtomicInteger(0);
+        StreamFlowController flowController = chatInfoDTO.getFlowController();
 
         return Flux.defer(() -> chain.nextStream(request)
                 .doOnNext(res -> {
-                    if (stopState.get() < 2) {
-                        lastResponseRef.set(res);
-                        String text = res.chatResponse().getResult().getOutput().getText();
-                        if (text != null) {
-                            rawBuffer.append(text);
-                        }
+                    lastResponseRef.set(res);
+                    String text = res.chatResponse().getResult().getOutput().getText();
+                    if (text != null) {
+                        rawBuffer.append(text);
                     }
-                })
-                .doOnCancel(() -> {
-                    log.info("用户取消，准备补完最后一节...");
-                    stopState.compareAndSet(0, 1);
                 })
                 .transform(upstream -> {
                     Flux<String> stringFlux = upstream
                             .mapNotNull(res -> res.chatResponse().getResult().getOutput().getText());
                     return TextSplitterUtils.splitStream(stringFlux, this.minLength);
                 })
-                .filter(_ -> stopState.get() < 2)
+                // 取消后的收尾名额在切句层（最靠近模型）判断：放行第 2 个收尾分片后立即取消上游模型订阅
+                .filter(_ -> flowController == null || flowController.tryAllowContentSentence())
                 .doOnNext(sentence -> {
                     // ===================== 核心：生成实时时间戳 =====================
                     long createTime = System.currentTimeMillis();
@@ -96,13 +91,10 @@ public class MySmartSplitterAdvisor implements BaseAdvisor {
                     String json = TextSplitterUtils.generateJsonFromList(allSentencesWithTime);
 
                     chatInfoDTO.setSplitContentJson(json);
-
-                    if (stopState.get() == 1) {
-                        stopState.set(2);
-                    }
                 })
                 .map(sentence -> copyResponseWithNewContent(lastResponseRef.get(), sentence))
-                .takeUntil(res -> stopState.get() == 2)
+                // 该分片会先正常下发给前端，随后 takeUntil 立即取消上游模型订阅，不再继续拉取后续字符
+                .takeUntil(res -> flowController != null && flowController.shouldStopUpstream())
                 // 【修正】收尾方法传入正确的列表
                 .doOnTerminate(() -> {
                     handleFinalStorage(chatInfoDTO, allSentencesWithTime, rawBuffer, SignalType.ON_COMPLETE);

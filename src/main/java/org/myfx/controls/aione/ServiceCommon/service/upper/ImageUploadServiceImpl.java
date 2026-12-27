@@ -1,6 +1,7 @@
 package org.myfx.controls.aione.ServiceCommon.service.upper;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.ServiceCommon.entity.dto.FileOperationLogDTO;
 import org.myfx.controls.aione.ServiceCommon.entity.dto.ImageUploadDTO;
 import org.myfx.controls.aione.ServiceCommon.exception.FileSizeExceededException;
@@ -15,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ImageUploadServiceImpl implements ImageUploadService {
@@ -59,24 +61,35 @@ public class ImageUploadServiceImpl implements ImageUploadService {
             // 3. 执行上传
             fullFilePath = imageService.uploadImage(imageUploadDTO);
 
+        } catch (RuntimeException e) {
+            // 业务校验异常（文件过大、格式不支持等）原样抛出，避免被包成 500
+            operationStatus = FileOperationStatusEnum.FAIL;
+            failReason = "头像上传失败：" + e.getMessage();
+            throw e;
         } catch (Exception e) {
-            // 异常处理
+            // 真正的 IO 等异常再包装一层
             operationStatus = FileOperationStatusEnum.FAIL;
             failReason = "头像上传失败：" + e.getMessage();
             throw new RuntimeException("头像上传失败", e);
         } finally {
-            // 4. 构建日志（通用）
-            FileOperationLogDTO logDTO = new FileOperationLogDTO();
-            logDTO.setBusinessId(userIdLong);
-            logDTO.setBusinessType(businessType); // 动态业务类型
-            logDTO.setFilePath(fullFilePath);
-            logDTO.setOperationType(FileOperationTypeEnum.UPLOAD);
-            logDTO.setOperationStatus(operationStatus);
-            logDTO.setFailReason(failReason);
-            logDTO.setOperatorId(userIdLong);
-
-            // 记录日志
-            fileOperationService.insertOperationLog(logDTO);
+            // 4. 只有上传成功拿到文件路径才写操作日志；写日志失败也不能盖掉上传结果或原始异常
+            if (fullFilePath == null || fullFilePath.isBlank()) {
+                log.warn("头像上传未成功，没有文件路径，跳过操作日志记录，businessId={}", userIdLong);
+            } else {
+                try {
+                    FileOperationLogDTO logDTO = new FileOperationLogDTO();
+                    logDTO.setBusinessId(userIdLong);
+                    logDTO.setBusinessType(businessType); // 动态业务类型
+                    logDTO.setFilePath(fullFilePath);
+                    logDTO.setOperationType(FileOperationTypeEnum.UPLOAD);
+                    logDTO.setOperationStatus(operationStatus);
+                    logDTO.setFailReason(failReason);
+                    logDTO.setOperatorId(userIdLong);
+                    fileOperationService.insertOperationLog(logDTO);
+                } catch (Exception logException) {
+                    log.error("文件操作日志写入失败，businessId={}", userIdLong, logException);
+                }
+            }
         }
 
         return fullFilePath;

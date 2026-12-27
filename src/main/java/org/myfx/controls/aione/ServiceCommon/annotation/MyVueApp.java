@@ -12,7 +12,7 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME) // 运行时保留，Spring能识别
 @Documented // 生成文档时包含该注解
 @CrossOrigin(
-        origins = {"http://localhost:5173", "http://192.168.1.2:5173"},
+        origins = {"http://localhost:5173", "http://192.168.1.2:5173", "http://192.168.1.3:5173", "http://192.168.1.5:5173"},
         // 最终版：包含所有常用HTTP方法，一次配置终身受用
         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS},
         allowedHeaders = "*",

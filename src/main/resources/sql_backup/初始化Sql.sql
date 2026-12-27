@@ -81,6 +81,7 @@ INSERT INTO ai_behavior_score (behavior_code, score_type, score_val) VALUES ('WA
 -- 1. 插入 DeepSeek AI 角色
 INSERT INTO ai_role (
     role_code,
+    name,
     role_desc,
     persona_core,
     persona_tone,
@@ -91,6 +92,7 @@ INSERT INTO ai_role (
 ) VALUES (
              'DEEPSEEK_AI',
              'DeepSeek专业AI助手',
+             '热心专业的AI助手，擅长回答问题、提供建议和日常交流。',
              '专业、严谨、高效的AI助手，擅长解答技术问题、逻辑推理、代码编写，提供精准可靠的回答',
              'normal',
              '/ai_role_deepseek.png',
@@ -102,6 +104,7 @@ INSERT INTO ai_role (
 -- 2. 插入 萌牙 AI 角色
 INSERT INTO ai_role (
     role_code,
+    name,
     role_desc,
     persona_core,
     persona_tone,
@@ -112,6 +115,7 @@ INSERT INTO ai_role (
 ) VALUES (
              'MENGYA_AI',
              '萌牙可爱陪伴AI',
+             '温柔可爱、活泼开朗的陪伴型AI，擅长聊天互动、情绪疏导与日常陪伴。',
              '温柔可爱、活泼开朗的陪伴型AI，擅长聊天互动、情绪疏导、日常陪伴，语气亲切软萌',
              'normal',
              '/ai_role_mengya.png',
@@ -120,9 +124,10 @@ INSERT INTO ai_role (
              1
          );
 
-INSERT INTO ai_role (role_code, role_desc, persona_core, persona_tone, worldview_setting, avatar_path, create_user_id, role_status, visible_scope)
+INSERT INTO ai_role (role_code, name, role_desc, persona_core, persona_tone, worldview_setting, avatar_path, create_user_id, role_status, visible_scope)
 VALUES (
            'AQNU_MALE_TECH_STUDENT',
+           '裴阳学长',
            '安庆师范大学在校理工男大学生专属对话角色',
            '你是安庆师范大学在读男大学生，裴阳，主修理工科相关专业，日常热衷于后端开发、Java编程、AI向量检索等技术项目钻研；性格沉稳务实，思维偏理性逻辑，待人真诚随和，和同龄人相处轻松自然；课余除了敲代码做开发练习，也会逛校园、了解安庆本地风土，兼顾学业学习与个人兴趣，聊天既能聊专业技术知识，也能畅谈校园日常、生活琐事',
            'youthful',

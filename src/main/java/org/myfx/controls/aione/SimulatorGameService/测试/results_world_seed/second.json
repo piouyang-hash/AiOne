@@ -1,0 +1,47 @@
+{
+  "phase": "second",
+  "world1_identity": {
+    "userId": 1001,
+    "roleId": 1,
+    "seed": -1739605847386620571,
+    "key": "1001:1",
+    "dir": "u1001_r1"
+  },
+  "world2_identity": {
+    "userId": 1001,
+    "roleId": 2,
+    "seed": -7711302953570055549,
+    "key": "1001:2",
+    "dir": "u1001_r2"
+  },
+  "world1_again_identity": {
+    "userId": 1001,
+    "roleId": 1,
+    "seed": -1739605847386620571,
+    "key": "1001:1",
+    "dir": "u1001_r1"
+  },
+  "default_identity": {
+    "userId": 0,
+    "roleId": 1,
+    "seed": -3271306887295556761,
+    "key": "0:1",
+    "dir": "u0_r1"
+  },
+  "s1_mindMinutes": 2.0,
+  "s2_mindMinutes": 2.0,
+  "default_mindMinutes": 2.0,
+  "s1_chatCount": 1,
+  "s2_chatCount": 1,
+  "default_chatCount": 0,
+  "s1_togetherness": 0.5,
+  "s2_togetherness": 0.525,
+  "default_togetherness": 0.0,
+  "s1_loneliness": 0.047,
+  "s2_loneliness": 0.043,
+  "default_loneliness": 0.158,
+  "s1_dir": true,
+  "s2_dir": true,
+  "rng1": 0.3412631566170603,
+  "rng2": 0.13806365011259913
+}

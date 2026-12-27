@@ -9,6 +9,7 @@
     <resultMap id="BaseResultMap" type="org.myfx.controls.aione.AiService.entity.ai_chat_db.AiRole">
         <id column="role_id" property="roleId" />
         <result column="role_code" property="roleCode" />
+        <result column="name" property="name" />
         <result column="role_desc" property="roleDesc" />
         <result column="persona_core" property="personaCore" />
         <result column="persona_tone" property="personaTone" />
@@ -23,11 +24,11 @@
     <!-- 新增：不包含create_time/update_time，数据库自动填充 -->
     <insert id="insert" parameterType="org.myfx.controls.aione.AiService.entity.ai_chat_db.AiRole">
         INSERT INTO ai_role (
-            role_code, role_desc, persona_core, persona_tone,
+            role_code, name, role_desc, persona_core, persona_tone,
             avatar_path, create_user_id, role_status, visible_scope
         )
         VALUES (
-                   #{roleCode}, #{roleDesc}, #{personaCore}, #{personaTone},
+                   #{roleCode}, #{name}, #{roleDesc}, #{personaCore}, #{personaTone},
                    #{avatarRelativePath}, #{createUserId}, #{roleStatus}, #{visibleScope}
                )
     </insert>
@@ -38,6 +39,7 @@
         SET
         <!-- 动态更新：字段非空才更新 -->
         <if test="roleCode != null and roleCode != ''">role_code = #{roleCode},</if>
+        <if test="name != null and name != ''">name = #{name},</if>
         <if test="roleDesc != null">role_desc = #{roleDesc},</if>
         <if test="personaCore != null">persona_core = #{personaCore},</if>
         <if test="personaTone != null and personaTone != ''">persona_tone = #{personaTone},</if>

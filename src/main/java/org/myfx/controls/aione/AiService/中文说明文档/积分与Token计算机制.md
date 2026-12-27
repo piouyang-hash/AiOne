@@ -166,7 +166,7 @@
 
 ## 四、用户注册时初始化了什么
 
-入口：`UserEventListener.onUserRegistrationCompleted()`，用户注册主事务提交后，通过 `@EventListener + @Transactional(propagation = REQUIRES_NEW)` 独立事务执行：
+入口：`UserEventListener.onUserRegisteredBeforeCommit()`，在注册主事务的 `BEFORE_COMMIT` 阶段执行，与 `user` 插入同事务：
 
 ```java
 userProfileService.addUserProfile(userId, appType);
@@ -175,6 +175,8 @@ aiConfigService.initConfig(userId);
 aiTokenTransactionService.initUserTokenBalance(userId);
 aiUserPointBalanceService.initAiUserPointBalance(userId);
 ```
+
+> 2026-12-24 调整：原先放在 `AFTER_COMMIT` + `REQUIRES_NEW` 独立事务里，失败会被日志吞掉且主表已提交；现在改为同主事务，任一步失败整体回滚。
 
 ### 4.1 `initUserTokenBalance(userId)`
 
@@ -189,7 +191,7 @@ aiUserPointBalanceService.initAiUserPointBalance(userId);
 
 - **只初始化 DeepSeek 的输入/输出两种类型**。如果模型档案配置的 typeId 是 `11/12`（当前 `spark-lite` 的配置）或其他自定义类型，用户没有对应的 `ai_user_token_balance` 行；真正扣费时 `consumeTokenInternal` 会断言“用户Token记录不存在，请先初始化”而失败；
 - 没有幂等判断：重复调用会对同一 `user_id + type_id` 再次插入，触发唯一键冲突；
-- 若 `DEEPSEEK_INPUT / DEEPSEEK_OUTPUT` 在实际库中不存在，注册后的独立事务会失败，影响该事件监听里的其他初始化（它们在同一 `REQUIRES_NEW` 事务中）。
+- 若 `DEEPSEEK_INPUT / DEEPSEEK_OUTPUT` 在实际库中不存在，注册主事务会失败并整体回滚（接口返回失败、`user` 不会残留）；默认类型现已写入 `ai_chat_schema.sql` 的幂等初始化 SQL。
 
 ### 4.2 `initAiUserPointBalance(userId)`
 

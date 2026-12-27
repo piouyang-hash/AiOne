@@ -13,6 +13,7 @@ import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatStreamErrorMet
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatStreamMetaDTO;
 import org.myfx.controls.aione.AiService.aiClient.business.TokenCountingAdvisor;
 import org.myfx.controls.aione.AiService.aiClient.llmModels.MainLlmClient;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamFlowController;
 import org.myfx.controls.aione.AiService.common.exception.TokenInsufficientException;
 import org.myfx.controls.aione.AiService.dto.AiChatDTO;
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
@@ -21,6 +22,7 @@ import org.myfx.controls.aione.AiService.utils.PromptTemplateReader;
 import org.myfx.controls.aione.ConnectService.dto.WebSocketMessage;
 import org.myfx.controls.aione.ConnectService.utils.ChannelManager;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -38,7 +40,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Predicate;
 
 @Component
 @RequiredArgsConstructor
@@ -194,12 +195,17 @@ public class FluxChatServiceImpl implements FluxChatService {
     // ===================== 🔥 新方法：原功能 + Telegram推送（不影响原有方法） =====================
     @Override
     public Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO) {
-        return newStreamChatWithStorageAndPushAndTelegram(aiChatDTO, chunk -> true);
+        StreamFlowController flowController = aiChatDTO.getFlowController();
+        if (flowController == null) {
+            flowController = new StreamFlowController();
+            aiChatDTO.setFlowController(flowController);
+        }
+        return newStreamChatWithStorageAndPushAndTelegram(aiChatDTO, flowController);
     }
 
-    // ===================== 🔥 取消闸门版：在写 Redis / 推 WebSocket 之前先判断帧是否放行 =====================
+    // ===================== 🔥 取消流控版：Redis 写入 / WebSocket 推送前统一放行，达到收尾上限立即取消上游 =====================
     @Override
-    public Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO, Predicate<ChatChunkDTO> frameGate) {
+    public Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO, StreamFlowController flowController) {
         String uniqueKey = String.format("%s:%s", aiChatDTO.getSessionUuid(), aiChatDTO.getTaskId());
         String redisKey = AI_CHAT_STREAM_KEY_PREFIX + uniqueKey;
         Integer userId = aiChatDTO.getUserId();
@@ -208,9 +214,10 @@ public class FluxChatServiceImpl implements FluxChatService {
         Flux<ChatChunkDTO> originalFlux = summarySlidingWindowChatForAiActive(aiChatDTO);
 
         return originalFlux
+                // 取消收尾名额已经在切句层（最靠近模型）判断并立即 takeUntil 取消上游，
+                // 这里只负责记录真正交付给前端的帧，再走 Redis / WebSocket 推送。
+                .doOnNext(flowController::recordDeliveredChunk)
                 .publishOn(Schedulers.boundedElastic())
-                // 取消闸门必须位于 Redis 写入和 WebSocket 推送之前，被拦下的帧不会产生任何外部副作用
-                .takeWhile(frameGate)
                 // ===================== Redis 自动存储：完全和原方法一致 =====================
                 .concatMap(chunk ->
                         aiChatChunkReactiveRedisTemplate.opsForList()
@@ -355,8 +362,13 @@ public class FluxChatServiceImpl implements FluxChatService {
 
                     .doOnError(e -> log.error("流式调用AI模型[{}]失败，会话UUID：{}，消息：{}",
                             logTag, sessionUuid, msg, e))
-                    .onErrorMap(e -> new RuntimeException("AI流式聊天接口[" + logTag + "]调用失败", e));
+                    .onErrorMap(e -> e instanceof BusinessException
+                            ? e
+                            : new RuntimeException("AI流式聊天接口[" + logTag + "]调用失败", e));
 
+        } catch (BusinessException e) {
+            log.warn("初始化流式AI调用[{}]前置校验未通过，直接抛出业务异常：{}", logTag, e.getMessage());
+            return Flux.error(e);
         } catch (Exception e) {
             // 捕获初始化阶段的异常（如模板读取失败），转为Flux错误信号
             // Catch exceptions during initialization (e.g., template read failure) and convert to Flux error signal
@@ -411,7 +423,10 @@ public class FluxChatServiceImpl implements FluxChatService {
 
                         Object sendContent;
                         if (first) {
-                            sendContent = metaDTORef.get();
+                            // 首帧 meta 只携带第一句正文；DTO 里的 aiReplyContent 仍是完整原文，供落库/Token 统计使用
+                            ChatStreamMetaDTO metaDTO = metaDTORef.get();
+                            metaDTO.setAiReplyContent(content);
+                            sendContent = metaDTO;
                         } else {
                             ChatStreamContentMetaVO metaVO = new ChatStreamContentMetaVO();
                             metaVO.setTaskId(taskId);
@@ -498,8 +513,18 @@ public class FluxChatServiceImpl implements FluxChatService {
         // 标记主动信息
         dto.setIsActiveMessage(aiChatDTO.getIsActiveMessage());
 
-        // 流式交付追踪器：取消闸门与落库 Advisor 共享，确保截断后仍按“所见即所存”保存
-        dto.setDeliveryTracker(aiChatDTO.getDeliveryTracker());
+        // 重新生成标记：复用原用户消息ID和目标AI消息ID，不插入新消息
+        boolean regenerate = Boolean.TRUE.equals(aiChatDTO.getRegenerate());
+        dto.setRegenerate(regenerate);
+        if (regenerate) {
+            dto.setRegenerateAssistantMessageId(aiChatDTO.getRegenerateAssistantMessageId());
+            dto.setRegenerateParentMsgId(aiChatDTO.getRegenerateParentMsgId());
+            dto.setAiMessageId(aiChatDTO.getRegenerateAssistantMessageId());
+            dto.setParentMsgId(aiChatDTO.getRegenerateParentMsgId());
+        }
+
+        // 流式流控控制器：外层取消收尾、交付账本与落库 Advisor 共享
+        dto.setFlowController(aiChatDTO.getFlowController());
 
         // 输入输出类型：取主回复模型档案里配的 typeId（原 streamTestChatClient 的 1/2）
         AiModelClient mainModel = mainLlmClient.getAiModelClient();

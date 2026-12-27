@@ -29,6 +29,11 @@ public interface AiConfigMapper {
     void updateSplitAiMessageByUserId(Integer userId);
 
     /**
+     * 翻转聊天消息是否携带头像
+     */
+    void updateShowAvatarByUserId(Integer userId);
+
+    /**
      * 根据用户ID查询AI配置
      * @param userId 用户ID
      * @return AI配置实体

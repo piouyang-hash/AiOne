@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.6</version>
+        <version>4.1.4</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>org.myfx.controls</groupId>
@@ -28,7 +28,7 @@
     </scm>
     <properties>
         <java.version>26</java.version>
-        <spring-ai.version>2.0.0-M7</spring-ai.version>
+        <spring-ai.version>2.0.4</spring-ai.version>
         <lombok.version>1.18.38</lombok.version>
     </properties>
     <dependencyManagement>
@@ -51,7 +51,7 @@
         <dependency>
             <groupId>org.redisson</groupId>
             <artifactId>redisson-spring-boot-starter</artifactId>
-            <version>4.4.0</version>
+            <version>4.8.0</version>
             <scope>compile</scope>
         </dependency>
         <dependency>

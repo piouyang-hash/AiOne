@@ -41,6 +41,8 @@ public class AiConfigServiceImpl implements AiConfigService {
         aiConfig.setActiveChatMode(0);
         // 🔥 新增：默认0：不切分AI消息
         aiConfig.setSplitAiMessage(0);
+        // 默认1：聊天消息携带头像
+        aiConfig.setShowAvatar(1);
         aiConfigMapper.insertAiConfig(aiConfig);
         log.info("AI配置添加成功，用户ID：{}", userId);
     }
@@ -70,6 +72,18 @@ public class AiConfigServiceImpl implements AiConfigService {
         aiConfigMapper.updateSplitAiMessageByUserId(userId);
         log.info("用户ID：{}，AI消息切分模式已翻转", userId);
         // 返回最新配置
+        return getConfig(userId);
+    }
+
+    /**
+     * 翻转聊天消息携带头像开关
+     * @param userId 用户ID
+     * @return 最新配置
+     */
+    @Override
+    public AiConfig toggleShowAvatar(Integer userId) {
+        aiConfigMapper.updateShowAvatarByUserId(userId);
+        log.info("用户ID：{}，聊天消息携带头像开关已翻转", userId);
         return getConfig(userId);
     }
 

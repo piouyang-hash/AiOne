@@ -25,6 +25,12 @@ public class LlmModelSpec {
     /** MOCK：回复文本文件路径（每次调用实时读取，改文件不用重启） */
     private String replyFile;
 
+    /**
+     * API_KEY：透传给 OpenAI 兼容接口的扩展请求体。
+     * 例如 DeepSeek 关闭思考模式：{@code extra-body[thinking][type]=disabled}。
+     */
+    private java.util.Map<String, Object> extraBody;
+
     /** 计费 token 类型 ID（可空，保留与旧 AiModelClient 兼容的字段） */
     private Long inputTypeId;
     private Long outputTypeId;

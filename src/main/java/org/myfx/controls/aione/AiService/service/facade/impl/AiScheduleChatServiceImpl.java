@@ -2,79 +2,136 @@ package org.myfx.controls.aione.AiService.service.facade.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.myfx.controls.aione.AiService.common.ai_chat_db.ChatRoleEnum;
+import org.myfx.controls.aione.AiService.dto.AiChatDTO;
 import org.myfx.controls.aione.AiService.dto.AiInternalChatDTO;
-import org.myfx.controls.aione.AiService.dto.ChatMessageCombineDTO;
-import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatMessageService;
+import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatSession;
+import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
 import org.myfx.controls.aione.AiService.service.facade.AiScheduleChatService;
+import org.myfx.controls.aione.AiService.service.facade.ChatTaskService;
+import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.time.Duration;
+import java.util.UUID;
 
 /**
- * 内部AI对话业务实现类（调度/定时任务专属）
- * 包含：AI回复生成、事务管控、消息入库、幂等性校验等核心逻辑
+ * AI 主动消息统一内部入口实现。
+ * 只负责把主动消息整理成现有聊天任务并提交队列；
+ * 真正的模型调用、流式切句、落库、WebSocket 推送全部复用聊天主链路。
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AiScheduleChatServiceImpl implements AiScheduleChatService {
 
-    //private final AiService aiService;
-    private final AiChatMessageService aiChatMessageService;
+    private static final String ACTIVE_EVENT_DEDUP_KEY_PREFIX = "ai:active:event:";
+    private static final Duration ACTIVE_EVENT_DEDUP_TTL = Duration.ofMinutes(10);
 
-    /**
-     * 核心逻辑：处理调度/定时任务触发的AI主动对话（事务管控+幂等性）
-     */
+    private final ChatTaskService chatTaskService;
+    private final AiChatSessionService aiChatSessionService;
+    private final StringRedisTemplate stringRedisTemplate;
+
     @Override
-    @Transactional // 事务管控：要么都成功要么回滚
     public String triggerAiActiveMessage(AiInternalChatDTO aiInternalChatDTO) {
-        // 1. 参数校验（核心参数非空，替代控制器的@Valid）
         validateParams(aiInternalChatDTO);
 
-//        // 2. 调用AI服务生成回复（核心逻辑：结合用户记忆生成AI主动消息）
-//        log.info("开始处理调度触发的AI主动对话，目标用户ID：{}，会话ID：{}",
-//                aiInternalChatDTO.getUserId(), aiInternalChatDTO.getSessionId());
-//        String aiReplyContent = aiService.triggerSystemInitiatedAiChat(
-//                aiInternalChatDTO.getUserId(),
-//                aiInternalChatDTO.getSessionId(),
-//                aiInternalChatDTO.getMessage());
-//
-//        // 3. 构建消息合并DTO，处理角色逻辑（伪装为用户侧消息）
-//        ChatMessageCombineDTO combineDTO = buildChatMessageCombineDTO(aiInternalChatDTO, aiReplyContent);
-//
-//        // 4. 处理聊天消息入库（事务内执行，包含幂等性校验）
-//        aiChatMessageService.handleChatMessage(combineDTO, aiInternalChatDTO.getUserId());
-//
-//        log.info("AI主动消息处理完成，目标用户ID：{}",
-//                aiInternalChatDTO.getUserId());
-//        return aiReplyContent;
-        return "你好";
+        String taskId = UUID.randomUUID().toString();
+        String eventId = normalize(aiInternalChatDTO.getEventId());
+        String dedupKey = null;
+        boolean dedupAcquired = false;
+
+        if (eventId != null) {
+            dedupKey = ACTIVE_EVENT_DEDUP_KEY_PREFIX + eventId;
+            Boolean first = stringRedisTemplate.opsForValue()
+                    .setIfAbsent(dedupKey, taskId, ACTIVE_EVENT_DEDUP_TTL);
+            if (Boolean.FALSE.equals(first)) {
+                String existingTaskId = stringRedisTemplate.opsForValue().get(dedupKey);
+                if (existingTaskId != null) {
+                    log.info("【AI主动消息】重复事件，跳过提交 eventId={} existingTaskId={}",
+                            eventId, existingTaskId);
+                    return existingTaskId;
+                }
+                log.warn("【AI主动消息】幂等键刚过期，继续提交 eventId={}", eventId);
+            } else if (Boolean.TRUE.equals(first)) {
+                dedupAcquired = true;
+            } else {
+                throw new IllegalStateException("AI主动消息幂等键写入失败，eventId=" + eventId);
+            }
+        }
+
+        try {
+            AiChatSession session = resolveTargetSession(aiInternalChatDTO);
+            Integer roleId = aiInternalChatDTO.getRoleId() != null
+                    ? aiInternalChatDTO.getRoleId()
+                    : session.getRoleId();
+            if (roleId == null) {
+                roleId = 1;
+            }
+
+            AiChatDTO chatDTO = new AiChatDTO();
+            chatDTO.setUserId(aiInternalChatDTO.getUserId());
+            chatDTO.setSessionUuid(session.getSessionUuid());
+            chatDTO.setTaskId(taskId);
+            chatDTO.setMessage(aiInternalChatDTO.getMessage());
+            chatDTO.setRoleId(roleId);
+            chatDTO.setUserSendTimestamp(System.currentTimeMillis());
+            chatDTO.setUserMessageId(SnowflakeGenerator.generateId());
+            chatDTO.setIsActiveMessage(Boolean.TRUE);
+
+            String source = normalize(aiInternalChatDTO.getSource());
+            chatTaskService.addAiChatTaskToQueue(chatDTO);
+
+            log.info("【AI主动消息】已提交聊天队列 taskId={} userId={} sessionUuid={} roleId={} eventId={} source={}",
+                    taskId, chatDTO.getUserId(), chatDTO.getSessionUuid(), roleId,
+                    eventId == null ? "-" : eventId, source == null ? "INTERNAL" : source);
+            return taskId;
+        } catch (RuntimeException e) {
+            if (dedupAcquired && dedupKey != null) {
+                stringRedisTemplate.delete(dedupKey);
+            }
+            throw e;
+        }
     }
 
-    /**
-     * 参数校验（内部调用也要做，避免空指针）
-     */
-    private void validateParams(AiInternalChatDTO aiInternalChatDTO) {
-        if (aiInternalChatDTO.getUserId() == null) {
-            throw new IllegalArgumentException("内部调用AI对话：用户ID（userId）不能为空");
+    private AiChatSession resolveTargetSession(AiInternalChatDTO dto) {
+        if (StringUtils.hasText(dto.getSessionUuid())) {
+            String sessionUuid = dto.getSessionUuid().trim();
+            Long sessionId = aiChatSessionService.getSessionIdByUUID(sessionUuid, dto.getUserId());
+            if (sessionId == null) {
+                throw new IllegalArgumentException("AI主动消息目标会话不存在，sessionUuid=" + sessionUuid);
+            }
+            if (!aiChatSessionService.checkSessionIsActive(dto.getUserId(), sessionId)) {
+                throw new IllegalArgumentException("AI主动消息目标会话未激活，sessionUuid=" + sessionUuid);
+            }
+            AiChatSession session = aiChatSessionService.getChatSessionBySessionId(sessionId);
+            if (session == null) {
+                throw new IllegalArgumentException("AI主动消息目标会话查询失败，sessionUuid=" + sessionUuid);
+            }
+            return session;
         }
-        if (aiInternalChatDTO.getSessionId() == null) {
-            throw new IllegalArgumentException("内部调用AI对话：会话ID（sessionId）不能为空");
+
+        AiChatSession activeSession = aiChatSessionService.getUserCurrentActiveSession(dto.getUserId());
+        if (activeSession == null) {
+            throw new IllegalStateException("用户没有激活会话，无法提交AI主动消息，userId=" + dto.getUserId());
         }
-        if (aiInternalChatDTO.getMessage() == null || aiInternalChatDTO.getMessage().isBlank()) {
-            throw new IllegalArgumentException("内部调用AI对话：系统预设消息（message）不能为空");
+        return activeSession;
+    }
+
+    private void validateParams(AiInternalChatDTO dto) {
+        if (dto == null) {
+            throw new IllegalArgumentException("AI主动消息入参不能为空");
+        }
+        if (dto.getUserId() == null || dto.getUserId() <= 0) {
+            throw new IllegalArgumentException("AI主动消息：用户ID（userId）必须为正整数");
+        }
+        if (!StringUtils.hasText(dto.getMessage())) {
+            throw new IllegalArgumentException("AI主动消息：任务书（message）不能为空");
         }
     }
 
-    /**
-     * 构建聊天消息合并DTO（封装角色逻辑）
-     */
-    private ChatMessageCombineDTO buildChatMessageCombineDTO(AiInternalChatDTO aiInternalChatDTO, String aiReplyContent) {
-        ChatMessageCombineDTO combineDTO = new ChatMessageCombineDTO();
-        combineDTO.setSessionId(aiInternalChatDTO.getSessionId());
-        combineDTO.setUserMessage(aiInternalChatDTO.getMessage());
-        combineDTO.setRole(ChatRoleEnum.SPRINGBOOT); // 伪装角色，营造AI主动发消息的错觉
-        combineDTO.setAiReplyContent(aiReplyContent);
-        return combineDTO;
+    private String normalize(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
     }
 }

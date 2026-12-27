@@ -26,7 +26,7 @@ public class AiEmbeddingConfig {
                                 .builder()
                                 .build()
                 )
-                .defaultOptions(
+                .options(
                         OllamaEmbeddingOptions
                                 .builder()
                                 .model("bge-m3")

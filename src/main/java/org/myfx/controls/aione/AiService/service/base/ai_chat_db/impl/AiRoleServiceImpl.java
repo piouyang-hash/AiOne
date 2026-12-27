@@ -90,6 +90,8 @@ public class AiRoleServiceImpl implements AiRoleService {
 
         // 5. 必填字段校验
         Assert.notNull(aiRole.getRoleCode(), "角色编码不能为空！");
+        Assert.hasText(aiRole.getName(), "角色名称不能为空！");
+        Assert.hasText(aiRole.getRoleDesc(), "角色简介不能为空！");
         Assert.notNull(aiRole.getPersonaCore(), "人设核心定义不能为空！");
 
         // 6. 入库

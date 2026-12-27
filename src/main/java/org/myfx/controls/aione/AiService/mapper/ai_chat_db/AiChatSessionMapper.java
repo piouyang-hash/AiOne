@@ -15,9 +15,10 @@ import java.util.List;
 public interface AiChatSessionMapper {
 
     /**
-     * 按用户ID查询系统级别（is_system_session=1）的活跃会话（仅1条，无则返回null）
+     * 按用户ID查询系统级别（is_system_session=1）的会话（仅1条，不区分是否活跃，无则返回null）
+     * 同一用户应只有一条系统会话，由数据库唯一约束保证
      * @param userId 用户ID
-     * @return 系统级别活跃会话（null=无）
+     * @return 系统级别会话（null=无）
      */
     AiChatSession selectSystemSessionByUser(
             @Param("userId") Integer userId

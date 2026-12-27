@@ -19,7 +19,10 @@ public class AiRole {
     @Schema(description = "角色编码（唯一标识，如AFTER_SALE、BIRTHDAY_AI）")
     private String roleCode;
 
-    @Schema(description = "角色基础描述（如：售后客服AI、生日祝福AI）")
+    @Schema(description = "角色名称（给用户看的展示名）")
+    private String name;
+
+    @Schema(description = "角色简介（给用户看的描述）")
     private String roleDesc;
 
     @Schema(description = "人设核心定义（AI性格/身份描述）")

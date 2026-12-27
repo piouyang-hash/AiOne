@@ -31,10 +31,16 @@ public final class RequestContext {
     // ==================== 原有方法：完全兼容，一行不改 ====================
     public static String getToken() {
         String authorizationHeader = getHeader("Authorization");
-        if (authorizationHeader == null) {
+        // 严格校验 Bearer 前缀，避免畸形请求头 substring 越界变成 500
+        if (authorizationHeader == null
+                || !authorizationHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
             throw new AuthException(AuthException.AuthError.MISSING_AUTH_HEADER);
         }
-        return authorizationHeader.substring(7).trim();
+        String token = authorizationHeader.substring(7).trim();
+        if (token.isEmpty()) {
+            throw new AuthException(AuthException.AuthError.MISSING_AUTH_HEADER);
+        }
+        return token;
     }
 
     public static String getIp() {
@@ -51,17 +57,23 @@ public final class RequestContext {
 
     public static String getHeader(String headerName) {
         if (!CONTEXT.isBound()) return null;
-        return CONTEXT.get().headers().get(headerName);
+        Map<String, String> headers = CONTEXT.get().headers();
+        String value = headers.get(headerName);
+        if (value != null) return value;
+        // HTTP/2 或部分客户端可能发送小写请求头名，这里做忽略大小写兜底
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(headerName)) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 
     // ==================== 工具方法 ====================
     public static String getIpAddress(HttpServletRequest request) {
-        String ip = request.getHeader("X-Forwarded-For");
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) ip = request.getHeader("Proxy-Client-IP");
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) ip = request.getHeader("WL-Proxy-Client-IP");
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) ip = request.getRemoteAddr();
-        if (ip != null && ip.contains(",")) ip = ip.split(",")[0].trim();
-        return ip;
+        // 只认 TCP 连接的真实来源 IP，不信任客户端可随意伪造的 X-Forwarded-For
+        // 以后挂 Nginx 等可信代理时，再单独配置只读取可信代理写入的转发头
+        return request.getRemoteAddr();
     }
 
     public static Map<String, String> getHeaders(HttpServletRequest request) {
@@ -71,7 +83,26 @@ public final class RequestContext {
             String name = headerNames.nextElement();
             headers.put(name, request.getHeader(name));
         }
-        log.info("请求头：{}", headers);
+        // 日志脱敏：认证信息、Cookie 等不能明文落日志
+        Map<String, String> safeHeaders = new HashMap<>();
+        headers.forEach((name, value) -> {
+            if (isSensitiveHeader(name)) {
+                safeHeaders.put(name, "***");
+            } else {
+                safeHeaders.put(name, value);
+            }
+        });
+        log.info("请求头：{}", safeHeaders);
         return headers;
+    }
+
+    private static boolean isSensitiveHeader(String name) {
+        if (name == null) return false;
+        String lower = name.toLowerCase();
+        return lower.equals("authorization")
+                || lower.equals("proxy-authorization")
+                || lower.equals("cookie")
+                || lower.equals("set-cookie")
+                || lower.equals("x-api-key");
     }
 }

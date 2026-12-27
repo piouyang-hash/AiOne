@@ -9,7 +9,6 @@ import org.myfx.controls.aione.AiService.engineering.summary_sliding_window.Summ
 import org.myfx.controls.aione.AiService.entity.AIChatRequest;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatMessage;
 import org.myfx.controls.aione.AiService.service.facade.AiService;
-import org.myfx.controls.aione.AiService.service.upper.ChatMessageStoreService;
 import org.myfx.controls.aione.AiService.service.upper.UpperChatPreCheckService;
 import org.myfx.controls.aione.AiService.service.upper.UpperPromptBuildingService;
 import org.myfx.controls.aione.AiService.utils.PromptTemplateReader;
@@ -33,7 +32,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
 
     private final UpperPromptBuildingService upperPromptBuildingService;
     private final UpperChatPreCheckService upperChatPreCheckService;
-    private final ChatMessageStoreService chatMessageStoreService;
     private final SummarySlidingWindowAopEnhanceService summarySlidingWindowAopEnhanceService;
 
     private final PromptTemplateReader promptTemplateReader;
@@ -53,10 +51,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
     private final PersonaFillAdvisor personaFillAdvisor;
 
     private final PromptTemplateRenderAdvisor promptTemplateRenderAdvisor;
-
-    private final GetLatestChatSessionAdvisor getLatestChatSessionAdvisor;
-
-    private final GetConversationContextAdvisor getConversationContextAdvisor;
 
 
     /**
@@ -95,19 +89,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
             log.error("公共AI对话模型调用失败，用户输入：{}，异常信息：", msg, e);
             return "哎呀，服务暂时出了点小问题，请稍等片刻再尝试～";
         }
-    }
-
-    /**
-     * 触发系统发起的AI主动聊天（空实现）
-     * @param userId 目标用户ID
-     * @param sessionId 会话ID
-     * @param triggerContext 触发上下文
-     * @return 默认空字符串（无实际AI主动回复）
-     */
-    @Override
-    public String triggerSystemInitiatedAiChat(Integer userId, long sessionId, String triggerContext) {
-        // 总结性滑动窗口场景下暂不实现系统主动聊天，返回空字符串
-        return "";
     }
 
     @Override
@@ -222,113 +203,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
                 .content();
     }
 
-    /**
-     * 事件结束型主动消息（带三个参数，userId固定为1）
-     * 核心逻辑：构建完整事件描述 → 填充提示词模板 → 调用AI模型生成主动消息 → 返回消息内容
-     *
-     * @param userId        用户id
-     * @param locationDesc  地点描述（如HOME/SCHOOL/PARK）
-     * @param eventDesc     事件描述（如SLEEP/EAT_BREAKFAST/WALK）
-     * @param eventDuration 事件持续时间（单位：秒，可为null）
-     * @return AI生成的主动消息内容
-     */
-    @Override // 实现接口方法，添加@Override注解
-    public String eventEndActiveMessage(Integer userId, String locationDesc, String eventDesc, Integer eventDuration) {
-
-        // 1. 构建完整事件描述
-        String eventFullDescription = buildEventFullDescription(locationDesc, eventDesc, eventDuration);
-
-        try {
-            // 2. 获取主动消息专用提示词模板 + 填充{event_full_description}变量（核心修改）
-            PromptTemplate activeChatPromptTemplate = getActiveChatPromptTemplate();
-            activeChatPromptTemplate.add("event_full_description", eventFullDescription); // 填充事件动态描述
-
-            // 3. 调用主AI模型生成主动消息
-            // msg = 完整事件描述（用于存库/记录）
-            // 传入参数
-            return mainLlmClient.getClient()
-                    .prompt()
-                    .user(eventFullDescription) // msg = 完整事件描述（用于存库/记录）
-                    .advisors(advisorSpec -> {
-                        advisorSpec.advisors(
-                                getLatestChatSessionAdvisor,
-                                getConversationContextAdvisor,
-                                conversationStoreAdvisor,
-                                                                structureDataAdvisor,
-                                promptTemplateRenderAdvisor
-                        );
-                        // 传入参数
-                        advisorSpec.param("userId", userId);
-                        advisorSpec.param("promptTemplate", activeChatPromptTemplate);
-                        advisorSpec.param("isActiveMessage", true);
-                    })
-                    .call()
-                    .content(); // 返回AI生成的消息内容（核心修改：返回String）
-
-        } catch (Exception e) {
-            log.error("调用AI模型生成事件结束主动消息失败", e);
-            return "哎呀，我有点走神啦～刚看你完成了一件小事，辛苦啦 😊"; // 异常兜底返回默认消息
-        }
-    }
-
-    /**
-     * 构建人性化完整事件描述（硬编码映射，用于AI提示词）
-     * @param locationDesc 地点枚举（如HOME/SCHOOL/PARK/LIBRARY）
-     * @param eventDesc 事件枚举（如SLEEP/EAT_BREAKFAST/WALK等）
-     * @param eventDuration 事件持续时间（秒，可为null）
-     * @return 完整事件描述文本，可直接作为{event_full_description}提示词
-     */
-    private String buildEventFullDescription(String locationDesc, String eventDesc, Integer eventDuration) {
-        // 1. 格式化持续时间为易读文本（秒→小时/分钟/秒，空值则用“一段时间”）
-        String durationText;
-        if (eventDuration == null) {
-            durationText = "一段时间";
-        } else if (eventDuration >= 3600) {
-            int hours = eventDuration / 3600;
-            durationText = hours + "小时";
-        } else if (eventDuration >= 60) {
-            int minutes = eventDuration / 60;
-            durationText = minutes + "分钟";
-        } else {
-            durationText = eventDuration + "秒";
-        }
-
-        // 2. 硬编码地点+事件的人性化基础描述（贴合萌芽温柔人设的语气）
-        String baseDesc = switch (locationDesc) {
-            case "HOME" -> switch (eventDesc) {
-                case "SLEEP" -> "在家中安稳入睡";
-                case "EAT_BREAKFAST" -> "在家悠闲享用早餐";
-                case "EAT_LUNCH" -> "在家享用丰盛午餐";
-                case "EAT_DINNER" -> "在家享用温馨晚餐";
-                case "GAME" -> "在家轻松玩会儿游戏";
-                case "BEDTIME_REST" -> "在家进行睡前放松";
-                case "READ_BOOK" -> "在家安静阅读";
-                default -> "在家中度过日常时光";
-            };
-            case "SCHOOL" -> switch (eventDesc) {
-                case "ATTEND_CLASS" -> "在学校认真上课";
-                case "STUDY" -> "在学校专注学习";
-                case "BREAK" -> "在学校课间休息";
-                default -> "在学校参与日常学习";
-            };
-            case "PARK" -> switch (eventDesc) {
-                case "WALK" -> "在公园悠闲散步";
-                case "RUN" -> "在公园畅快跑步";
-                case "REST" -> "在公园的长椅上休息";
-                default -> "在公园享受户外时光";
-            };
-            case "LIBRARY" -> switch (eventDesc) {
-                case "READ_BOOK" -> "在图书馆安静阅读";
-                case "STUDY" -> "在图书馆沉浸学习";
-                default -> "在图书馆专注提升自己";
-            };
-            default -> "在" + locationDesc + "度过了一段轻松的时光，做了" + eventDesc + "这件事";
-        };
-
-        // 3. 拼接成完整温柔风格的事件描述（符合萌芽人设的语气）
-        return String.format("%s，持续了%s，整个人都放松又惬意。", baseDesc, durationText);
-    }
-
     private static PromptTemplate getMainPromptTemplate() {
         String THREE_LAYER_MEMORY_PROMPT_TEMPLATE_STR = """
                 {persona}
@@ -396,34 +270,6 @@ public class SummarySlidingWindowAiBusinessServiceImpl implements AiService {
 
         // 2. 创建PromptTemplate实例（命名为小写的threeLayerMemoryPromptTemplate，与键名一致）
         return new PromptTemplate(THREE_LAYER_MEMORY_PROMPT_TEMPLATE_STR);
-    }
-
-    private static PromptTemplate getActiveChatPromptTemplate() {
-        String ACTIVE_CHAT_PROMPT_TEMPLATE_STR = """
-                你是一个有日常生活节奏的AI伙伴，性格自然、亲切、有温度，像身边的朋友一样，有自己的生活轨迹和情绪状态。
-                
-                核心规则：
-                1. 发言仅基于自身完成的事件自然发起，非被动回应；
-                2. 语气生活化，略带事件匹配的轻情绪（放松/疲惫/开心等），不夸张；
-                3. 可分享状态或提简单开放式问题（不强制每次提问），仅说一句话；
-                4. 绝对规避敏感/不当内容，保持积极友善；
-                5. 输出仅保留发言内容，无引号、前缀、解释性文字。
-                
-                用户记忆：
-                基本信息：{userBasicInfo}
-                近期兴趣：{userHobby}
-                相关长期记忆：{longTermMemories}
-                
-                对话背景：
-                上一轮对话简要背景：{lastConversationContext}
-                
-                事件动态描述：{event_full_description}
-            
-                任务：
-                基于以上所有信息，生成一句符合人设和规则的主动发言：
-                """;
-
-        return new PromptTemplate(ACTIVE_CHAT_PROMPT_TEMPLATE_STR);
     }
 
 }

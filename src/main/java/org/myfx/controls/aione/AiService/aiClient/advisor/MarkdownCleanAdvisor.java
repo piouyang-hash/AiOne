@@ -14,6 +14,8 @@ import org.springframework.ai.chat.model.Generation;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.concurrent.atomic.AtomicReference;
+
 @Slf4j
 public class MarkdownCleanAdvisor implements BaseAdvisor {
 
@@ -36,30 +38,53 @@ public class MarkdownCleanAdvisor implements BaseAdvisor {
         // 1. 执行上游链路（包含你的MySmartSplitterAdvisor文本分句逻辑）
         Flux<ChatClientResponse> splitResponseFlux = chain.nextStream(request);
 
-        // 2. 对每一句分片单独清洗Markdown
-        return splitResponseFlux.transform(upstream -> upstream.flatMap(response -> {
-            // 取出当前分片原始文本
-            String rawText = response.chatResponse()
-                    .getResult()
-                    .getOutput()
-                    .getText();
+        // 2. 同一个流复用同一份清洗状态，支持 Markdown 标记被分句切到两个分片
+        return Flux.defer(() -> {
+            AiMarkdownStreamCleaner.StreamCleaner cleaner = new AiMarkdownStreamCleaner.StreamCleaner();
+            AtomicReference<ChatClientResponse> lastResponse = new AtomicReference<>();
 
-            if (rawText == null || rawText.isBlank()) {
-                return Mono.just(response);
-            }
+            Flux<ChatClientResponse> cleaned = splitResponseFlux.concatMap(response -> {
+                if (response == null || response.chatResponse() == null
+                        || response.chatResponse().getResult() == null
+                        || response.chatResponse().getResult().getOutput() == null) {
+                    return Mono.justOrEmpty(response);
+                }
 
-            // 调用工具清洗MD符号
-            String cleanText = AiMarkdownStreamCleaner.cleanSingleFragment(rawText);
+                lastResponse.set(response);
+                String rawText = response.chatResponse()
+                        .getResult()
+                        .getOutput()
+                        .getText();
 
-            // 文本无变化直接返回原对象，减少内存拷贝
-            if (rawText.equals(cleanText)) {
-                return Mono.just(response);
-            }
+                if (rawText == null || rawText.isBlank()) {
+                    return Mono.just(response);
+                }
 
-            // 构建替换文本后的新ChatClientResponse
-            ChatClientResponse cleanResponse = copyResponseWithNewContent(response, cleanText);
-            return Mono.just(cleanResponse);
-        }));
+                String cleanText = cleaner.feed(rawText);
+                if (cleanText.isEmpty()) {
+                    // 当前分片全部是 Markdown 标记（例如围栏行），不向下游发送空分片
+                    return Mono.empty();
+                }
+
+                if (rawText.equals(cleanText)) {
+                    return Mono.just(response);
+                }
+
+                ChatClientResponse cleanResponse = copyResponseWithNewContent(response, cleanText);
+                return Mono.just(cleanResponse);
+            });
+
+            Flux<ChatClientResponse> tail = Flux.defer(() -> {
+                String remaining = cleaner.finish();
+                ChatClientResponse last = lastResponse.get();
+                if (remaining == null || remaining.isEmpty() || last == null) {
+                    return Flux.empty();
+                }
+                return Flux.just(copyResponseWithNewContent(last, remaining));
+            });
+
+            return cleaned.concatWith(tail);
+        });
     }
 
     /**

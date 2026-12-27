@@ -1,0 +1,1165 @@
+{
+  "steps": [
+    {
+      "name": "normal_send",
+      "data": "205202b5-4c7a-4c98-9712-db02b11ae741:38f6c161-1689-4ae1-bb8d-68c8612f5ea8:2136076284868952064",
+      "stream": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+              "userMessageId": "2136076284868952064",
+              "aiMessageId": "2136076286496342016",
+              "userMessage": "请给我一个测试回答",
+              "aiReplyContent": "原始回答：这是第一轮的正常回复",
+              "regenerate": false
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "regenerate_stream",
+      "response": {
+        "code": 200,
+        "data": "205202b5-4c7a-4c98-9712-db02b11ae741:46138503-1937-4205-8649-faec021ad12c:2136076284868952064",
+        "message": "重新生成任务已提交"
+      },
+      "stream": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "46138503-1937-4205-8649-faec021ad12c",
+              "userMessageId": "2136076284868952064",
+              "aiMessageId": "2136076286496342016",
+              "userMessage": "请给我一个测试回答",
+              "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+              "regenerate": true
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "46138503-1937-4205-8649-faec021ad12c",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "latest_after_regenerate",
+      "http": 200,
+      "code": 200,
+      "count": 2,
+      "ai_content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。"
+    },
+    {
+      "name": "validate_missing_message_id",
+      "http": 400,
+      "body": {
+        "code": 400,
+        "data": null,
+        "message": "AI消息ID不能为空"
+      }
+    },
+    {
+      "name": "validate_missing_session_uuid",
+      "http": 400,
+      "body": {
+        "code": 400,
+        "data": null,
+        "message": "会话UUID不能为空"
+      }
+    },
+    {
+      "name": "validate_bad_message_id",
+      "http": 400,
+      "body": {
+        "code": 400,
+        "data": null,
+        "message": "AI消息ID格式错误"
+      }
+    },
+    {
+      "name": "validate_session_not_found",
+      "http": 404,
+      "body": {
+        "code": 404,
+        "data": null,
+        "message": "会话不存在或无权访问"
+      }
+    },
+    {
+      "name": "validate_message_not_found",
+      "http": 404,
+      "body": {
+        "code": 404,
+        "data": null,
+        "message": "目标消息不存在或无权访问"
+      }
+    },
+    {
+      "name": "validate_target_is_user_message",
+      "http": 400,
+      "body": {
+        "code": 400,
+        "data": null,
+        "message": "只能重新生成AI回复消息"
+      }
+    },
+    {
+      "name": "validate_not_last_round",
+      "http": 400,
+      "body": {
+        "code": 400,
+        "data": null,
+        "message": "只能重新生成最后一轮回复"
+      }
+    },
+    {
+      "name": "regenerate_second_round_stream",
+      "response": {
+        "code": 200,
+        "data": "205202b5-4c7a-4c98-9712-db02b11ae741:bb8d34e7-c212-4ab2-9e72-bfbc3bb2d305:2136076298664017920",
+        "message": "重新生成任务已提交"
+      },
+      "frame_count": 2,
+      "end_received": true,
+      "error_received": false
+    },
+    {
+      "name": "busy_second_request",
+      "http": 409,
+      "body": {
+        "code": 409,
+        "data": null,
+        "message": "当前会话正在生成回复，请稍后再试"
+      }
+    },
+    {
+      "name": "model_error_stream",
+      "frame_count": 2,
+      "end_received": true,
+      "error_received": true
+    },
+    {
+      "name": "empty_stream",
+      "frame_count": 1,
+      "end_received": true,
+      "error_received": false
+    }
+  ],
+  "checks": [
+    {
+      "name": "login",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": {
+            "profile": {
+              "avatarUrl": null,
+              "bio": "AiOneTest smoke test",
+              "createTime": "2026-12-21T13:33:31",
+              "id": 1,
+              "nickname": "æµ‹è¯•ç”¨æˆ·",
+              "userId": 1001
+            },
+            "refreshTokenVO": {
+              "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsImFwcFR5cGUiOiJBSV9DSEFUIiwiaWQiOjEwMDEsInRva2VuX3R5cGUiOiJhY2Nlc3NfdG9rZW4iLCJpYXQiOjE3OTgxMTUyNDYsImV4cCI6MTc5ODExODg0Nn0.YhwQ-vvQHCwDcd5j-FUmGOr5uDTrCjZmn2u8nX4HTsA",
+              "accessTokenExpirationTime": 3600000,
+              "refreshToken": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiVVNFUiIsImFwcFR5cGUiOiJBSV9DSEFUIiwiaWQiOjEwMDEsInRva2VuX3R5cGUiOiJyZWZyZXNoX3Rva2VuIiwiaWF0IjoxNzk4MTE1MjQ2LCJleHAiOjE4MDA3MDcyNDZ9.t-FrfQ70t34kHfLD6ze9GbYDXjkiO_axqWbh0VckeGQ",
+              "refreshTokenExpirationTime": 2592000000,
+              "rememberMe": false
+            },
+            "userId": 1001
+          },
+          "message": "快速登录成功"
+        }
+      }
+    },
+    {
+      "name": "send_http_200",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": "205202b5-4c7a-4c98-9712-db02b11ae741:38f6c161-1689-4ae1-bb8d-68c8612f5ea8:2136076284868952064",
+          "message": "消息已提交"
+        }
+      }
+    },
+    {
+      "name": "normal_send_end",
+      "pass": true,
+      "detail": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+              "userMessageId": "2136076284868952064",
+              "aiMessageId": "2136076286496342016",
+              "userMessage": "请给我一个测试回答",
+              "aiReplyContent": "原始回答：这是第一轮的正常回复",
+              "regenerate": false
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "session_created",
+      "pass": true,
+      "detail": "205202b5-4c7a-4c98-9712-db02b11ae741"
+    },
+    {
+      "name": "first_round_two_messages",
+      "pass": true,
+      "detail": [
+        {
+          "message_id": "2136076284868952064",
+          "role": 1,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "请给我一个测试回答",
+          "is_temp": 0,
+          "sort_timestamp": "1798115247246"
+        },
+        {
+          "message_id": "2136076286496342016",
+          "role": 2,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "原始回答：这是第一轮的正常回复。",
+          "is_temp": 0,
+          "sort_timestamp": "1798115247947"
+        }
+      ]
+    },
+    {
+      "name": "first_reply_saved",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076286496342016",
+        "role": 2,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "原始回答：这是第一轮的正常回复。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115247947"
+      }
+    },
+    {
+      "name": "first_user_message_saved",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076284868952064",
+        "role": 1,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "请给我一个测试回答",
+        "is_temp": 0,
+        "sort_timestamp": "1798115247246"
+      }
+    },
+    {
+      "name": "first_round_same_parent",
+      "pass": true,
+      "detail": [
+        {
+          "message_id": "2136076284868952064",
+          "role": 1,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "请给我一个测试回答",
+          "is_temp": 0,
+          "sort_timestamp": "1798115247246"
+        },
+        {
+          "message_id": "2136076286496342016",
+          "role": 2,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "原始回答：这是第一轮的正常回复。",
+          "is_temp": 0,
+          "sort_timestamp": "1798115247947"
+        }
+      ]
+    },
+    {
+      "name": "regen_http_200",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": "205202b5-4c7a-4c98-9712-db02b11ae741:46138503-1937-4205-8649-faec021ad12c:2136076284868952064",
+          "message": "重新生成任务已提交"
+        }
+      }
+    },
+    {
+      "name": "regen_response_shape",
+      "pass": true,
+      "detail": "205202b5-4c7a-4c98-9712-db02b11ae741:46138503-1937-4205-8649-faec021ad12c:2136076284868952064"
+    },
+    {
+      "name": "regen_new_task_id",
+      "pass": true,
+      "detail": {
+        "new": "46138503-1937-4205-8649-faec021ad12c",
+        "old": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8"
+      }
+    },
+    {
+      "name": "regen_end_received",
+      "pass": true,
+      "detail": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "46138503-1937-4205-8649-faec021ad12c",
+              "userMessageId": "2136076284868952064",
+              "aiMessageId": "2136076286496342016",
+              "userMessage": "请给我一个测试回答",
+              "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+              "regenerate": true
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "46138503-1937-4205-8649-faec021ad12c",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "regen_no_error_frame",
+      "pass": true,
+      "detail": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "46138503-1937-4205-8649-faec021ad12c",
+              "userMessageId": "2136076284868952064",
+              "aiMessageId": "2136076286496342016",
+              "userMessage": "请给我一个测试回答",
+              "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+              "regenerate": true
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "46138503-1937-4205-8649-faec021ad12c",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "regen_first_frame_is_meta",
+      "pass": true,
+      "detail": [
+        {
+          "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+          "content": {
+            "userId": 1001,
+            "taskId": "46138503-1937-4205-8649-faec021ad12c",
+            "userMessageId": "2136076284868952064",
+            "aiMessageId": "2136076286496342016",
+            "userMessage": "请给我一个测试回答",
+            "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+            "regenerate": true
+          },
+          "isFirst": true,
+          "isEnd": false,
+          "isError": false
+        }
+      ]
+    },
+    {
+      "name": "regen_meta_task_id",
+      "pass": true,
+      "detail": {
+        "userId": 1001,
+        "taskId": "46138503-1937-4205-8649-faec021ad12c",
+        "userMessageId": "2136076284868952064",
+        "aiMessageId": "2136076286496342016",
+        "userMessage": "请给我一个测试回答",
+        "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+        "regenerate": true
+      }
+    },
+    {
+      "name": "regen_meta_ai_message_id",
+      "pass": true,
+      "detail": {
+        "userId": 1001,
+        "taskId": "46138503-1937-4205-8649-faec021ad12c",
+        "userMessageId": "2136076284868952064",
+        "aiMessageId": "2136076286496342016",
+        "userMessage": "请给我一个测试回答",
+        "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+        "regenerate": true
+      }
+    },
+    {
+      "name": "regen_meta_user_message_id",
+      "pass": true,
+      "detail": {
+        "userId": 1001,
+        "taskId": "46138503-1937-4205-8649-faec021ad12c",
+        "userMessageId": "2136076284868952064",
+        "aiMessageId": "2136076286496342016",
+        "userMessage": "请给我一个测试回答",
+        "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+        "regenerate": true
+      }
+    },
+    {
+      "name": "regen_meta_regenerate_flag",
+      "pass": true,
+      "detail": {
+        "userId": 1001,
+        "taskId": "46138503-1937-4205-8649-faec021ad12c",
+        "userMessageId": "2136076284868952064",
+        "aiMessageId": "2136076286496342016",
+        "userMessage": "请给我一个测试回答",
+        "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+        "regenerate": true
+      }
+    },
+    {
+      "name": "regen_meta_original_question",
+      "pass": true,
+      "detail": {
+        "userId": 1001,
+        "taskId": "46138503-1937-4205-8649-faec021ad12c",
+        "userMessageId": "2136076284868952064",
+        "aiMessageId": "2136076286496342016",
+        "userMessage": "请给我一个测试回答",
+        "aiReplyContent": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+        "regenerate": true
+      }
+    },
+    {
+      "name": "regen_no_new_messages",
+      "pass": true,
+      "detail": [
+        {
+          "message_id": "2136076284868952064",
+          "role": 1,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "请给我一个测试回答",
+          "is_temp": 0,
+          "sort_timestamp": "1798115247246"
+        },
+        {
+          "message_id": "2136076286496342016",
+          "role": 2,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+          "is_temp": 0,
+          "sort_timestamp": "1798115249571"
+        }
+      ]
+    },
+    {
+      "name": "regen_same_message_id",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076286496342016",
+        "role": 2,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115249571"
+      }
+    },
+    {
+      "name": "regen_same_parent",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076286496342016",
+        "role": 2,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115249571"
+      }
+    },
+    {
+      "name": "regen_same_round_task_id",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076286496342016",
+        "role": 2,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115249571"
+      }
+    },
+    {
+      "name": "regen_content_updated",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076286496342016",
+        "role": 2,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115249571"
+      }
+    },
+    {
+      "name": "regen_is_temp_zero",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076286496342016",
+        "role": 2,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115249571"
+      }
+    },
+    {
+      "name": "regen_sort_timestamp_updated",
+      "pass": true,
+      "detail": {
+        "before": "1798115247947",
+        "after": "1798115249571"
+      }
+    },
+    {
+      "name": "regen_session_last_message_updated",
+      "pass": true,
+      "detail": "重新生成的回答：内容已经更新，用于验证覆盖旧回答"
+    },
+    {
+      "name": "latest_api_only_two_messages",
+      "pass": true,
+      "detail": {
+        "code": 200,
+        "data": [
+          {
+            "content": "请给我一个测试回答",
+            "createTime": "2026-12-24T20:27:27",
+            "messageId": "2136076284868952064",
+            "role": "USER",
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "sortTimestamp": "1798115247246",
+            "splitContent": [],
+            "taskId": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+            "userId": 1001
+          },
+          {
+            "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+            "createTime": "2026-12-24T20:27:27",
+            "messageId": "2136076286496342016",
+            "role": "ASSISTANT",
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "sortTimestamp": "1798115249571",
+            "splitContent": [
+              {
+                "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+                "timestamp": 1798115249571
+              }
+            ],
+            "taskId": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+            "userId": 1001
+          }
+        ],
+        "message": "最新消息查询成功"
+      }
+    },
+    {
+      "name": "latest_api_has_new_reply",
+      "pass": true,
+      "detail": [
+        {
+          "content": "请给我一个测试回答",
+          "createTime": "2026-12-24T20:27:27",
+          "messageId": "2136076284868952064",
+          "role": "USER",
+          "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+          "sortTimestamp": "1798115247246",
+          "splitContent": [],
+          "taskId": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "userId": 1001
+        },
+        {
+          "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+          "createTime": "2026-12-24T20:27:27",
+          "messageId": "2136076286496342016",
+          "role": "ASSISTANT",
+          "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+          "sortTimestamp": "1798115249571",
+          "splitContent": [
+            {
+              "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答",
+              "timestamp": 1798115249571
+            }
+          ],
+          "taskId": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "userId": 1001
+        }
+      ]
+    },
+    {
+      "name": "prompt_excludes_old_reply",
+      "pass": true,
+      "detail": "旧回答出现在重新生成相关日志中"
+    },
+    {
+      "name": "prompt_contains_current_question",
+      "pass": true,
+      "detail": "提示词日志里未找到当前问题"
+    },
+    {
+      "name": "missing_message_id_400",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "body": {
+          "code": 400,
+          "data": null,
+          "message": "AI消息ID不能为空"
+        }
+      }
+    },
+    {
+      "name": "missing_session_uuid_400",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "body": {
+          "code": 400,
+          "data": null,
+          "message": "会话UUID不能为空"
+        }
+      }
+    },
+    {
+      "name": "bad_message_id_400",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "body": {
+          "code": 400,
+          "data": null,
+          "message": "AI消息ID格式错误"
+        }
+      }
+    },
+    {
+      "name": "session_not_found_404",
+      "pass": true,
+      "detail": {
+        "http": 404,
+        "body": {
+          "code": 404,
+          "data": null,
+          "message": "会话不存在或无权访问"
+        }
+      }
+    },
+    {
+      "name": "message_not_found_404",
+      "pass": true,
+      "detail": {
+        "http": 404,
+        "body": {
+          "code": 404,
+          "data": null,
+          "message": "目标消息不存在或无权访问"
+        }
+      }
+    },
+    {
+      "name": "target_user_message_400",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "body": {
+          "code": 400,
+          "data": null,
+          "message": "只能重新生成AI回复消息"
+        }
+      }
+    },
+    {
+      "name": "second_send_http_200",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": "205202b5-4c7a-4c98-9712-db02b11ae741:f9fad897-58bb-4891-aa62-2318441abf53:2136076298664017920",
+          "message": "消息已提交"
+        }
+      }
+    },
+    {
+      "name": "second_send_end",
+      "pass": true,
+      "detail": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "f9fad897-58bb-4891-aa62-2318441abf53",
+              "userMessageId": "2136076298664017920",
+              "aiMessageId": "2136076299049893888",
+              "userMessage": "第二个问题",
+              "aiReplyContent": "第二轮原始回答：用于验证多轮对话",
+              "regenerate": false
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "f9fad897-58bb-4891-aa62-2318441abf53",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "second_round_four_messages",
+      "pass": true,
+      "detail": [
+        {
+          "message_id": "2136076284868952064",
+          "role": 1,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "请给我一个测试回答",
+          "is_temp": 0,
+          "sort_timestamp": "1798115247246"
+        },
+        {
+          "message_id": "2136076286496342016",
+          "role": 2,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+          "is_temp": 0,
+          "sort_timestamp": "1798115249571"
+        },
+        {
+          "message_id": "2136076298664017920",
+          "role": 1,
+          "parent_msg_id": "2136076298949230592",
+          "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+          "content": "第二个问题",
+          "is_temp": 0,
+          "sort_timestamp": "1798115250624"
+        },
+        {
+          "message_id": "2136076299049893888",
+          "role": 2,
+          "parent_msg_id": "2136076298949230592",
+          "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+          "content": "第二轮原始回答：用于验证多轮对话。",
+          "is_temp": 0,
+          "sort_timestamp": "1798115250781"
+        }
+      ]
+    },
+    {
+      "name": "second_reply_saved",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076299049893888",
+        "role": 2,
+        "parent_msg_id": "2136076298949230592",
+        "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+        "content": "第二轮原始回答：用于验证多轮对话。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115250781"
+      }
+    },
+    {
+      "name": "not_last_round_400",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "body": {
+          "code": 400,
+          "data": null,
+          "message": "只能重新生成最后一轮回复"
+        }
+      }
+    },
+    {
+      "name": "regen2_http_200",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": "205202b5-4c7a-4c98-9712-db02b11ae741:bb8d34e7-c212-4ab2-9e72-bfbc3bb2d305:2136076298664017920",
+          "message": "重新生成任务已提交"
+        }
+      }
+    },
+    {
+      "name": "regen2_end",
+      "pass": true,
+      "detail": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "bb8d34e7-c212-4ab2-9e72-bfbc3bb2d305",
+              "userMessageId": "2136076298664017920",
+              "aiMessageId": "2136076299049893888",
+              "userMessage": "第二个问题",
+              "aiReplyContent": "第二轮重新生成的回答：验证最新一轮也可以重新生成",
+              "regenerate": true
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "bb8d34e7-c212-4ab2-9e72-bfbc3bb2d305",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "regen2_still_four_messages",
+      "pass": true,
+      "detail": [
+        {
+          "message_id": "2136076284868952064",
+          "role": 1,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "请给我一个测试回答",
+          "is_temp": 0,
+          "sort_timestamp": "1798115247246"
+        },
+        {
+          "message_id": "2136076286496342016",
+          "role": 2,
+          "parent_msg_id": "2136076286353735680",
+          "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+          "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+          "is_temp": 0,
+          "sort_timestamp": "1798115249571"
+        },
+        {
+          "message_id": "2136076298664017920",
+          "role": 1,
+          "parent_msg_id": "2136076298949230592",
+          "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+          "content": "第二个问题",
+          "is_temp": 0,
+          "sort_timestamp": "1798115250624"
+        },
+        {
+          "message_id": "2136076299049893888",
+          "role": 2,
+          "parent_msg_id": "2136076298949230592",
+          "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+          "content": "第二轮重新生成的回答：验证最新一轮也可以重新生成。",
+          "is_temp": 0,
+          "sort_timestamp": "1798115251509"
+        }
+      ]
+    },
+    {
+      "name": "regen2_content_updated",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076299049893888",
+        "role": 2,
+        "parent_msg_id": "2136076298949230592",
+        "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+        "content": "第二轮重新生成的回答：验证最新一轮也可以重新生成。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115251509"
+      }
+    },
+    {
+      "name": "regen2_first_round_untouched",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076286496342016",
+        "role": 2,
+        "parent_msg_id": "2136076286353735680",
+        "task_id": "38f6c161-1689-4ae1-bb8d-68c8612f5ea8",
+        "content": "重新生成的回答：内容已经更新，用于验证覆盖旧回答。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115249571"
+      }
+    },
+    {
+      "name": "prompt2_keeps_prior_round_new_answer",
+      "pass": true,
+      "detail": "第二轮重新生成上下文缺少第一轮新回答"
+    },
+    {
+      "name": "prompt2_excludes_old_second_reply",
+      "pass": true,
+      "detail": "第二轮重新生成上下文仍包含旧回答"
+    },
+    {
+      "name": "busy_first_http_200",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": "205202b5-4c7a-4c98-9712-db02b11ae741:16cc9627-b9a9-45c3-9c14-240df8ea01b3:2136076298664017920",
+          "message": "重新生成任务已提交"
+        }
+      }
+    },
+    {
+      "name": "busy_second_409",
+      "pass": true,
+      "detail": {
+        "http": 409,
+        "body": {
+          "code": 409,
+          "data": null,
+          "message": "当前会话正在生成回复，请稍后再试"
+        }
+      }
+    },
+    {
+      "name": "busy_first_completes",
+      "pass": true,
+      "detail": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "userId": 1001,
+              "taskId": "16cc9627-b9a9-45c3-9c14-240df8ea01b3",
+              "userMessageId": "2136076298664017920",
+              "aiMessageId": "2136076299049893888",
+              "userMessage": "第二个问题",
+              "aiReplyContent": "延迟重新生成回答，用于测试并发拦截",
+              "regenerate": true
+            },
+            "isFirst": true,
+            "isEnd": false,
+            "isError": false
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "16cc9627-b9a9-45c3-9c14-240df8ea01b3",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "busy_first_content_saved",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076299049893888",
+        "role": 2,
+        "parent_msg_id": "2136076298949230592",
+        "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+        "content": "延迟重新生成回答，用于测试并发拦截。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115253433"
+      }
+    },
+    {
+      "name": "error_req_http_200",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": "205202b5-4c7a-4c98-9712-db02b11ae741:2e30ce8a-5613-4ae6-8691-4b0f6bfcabec:2136076298664017920",
+          "message": "重新生成任务已提交"
+        }
+      }
+    },
+    {
+      "name": "error_frame_received",
+      "pass": true,
+      "detail": {
+        "frame_count": 2,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": {
+              "taskId": "2e30ce8a-5613-4ae6-8691-4b0f6bfcabec",
+              "errorType": "RuntimeException",
+              "errorMsg": "AI服务异常，请稍后重试"
+            },
+            "isFirst": false,
+            "isEnd": false,
+            "isError": true
+          },
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "2e30ce8a-5613-4ae6-8691-4b0f6bfcabec",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": true
+      }
+    },
+    {
+      "name": "error_keeps_old_answer",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076299049893888",
+        "role": 2,
+        "parent_msg_id": "2136076298949230592",
+        "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+        "content": "延迟重新生成回答，用于测试并发拦截。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115253433"
+      }
+    },
+    {
+      "name": "empty_req_http_200",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "data": "205202b5-4c7a-4c98-9712-db02b11ae741:1d5b4b2f-6bf9-4396-8b79-551cc3b4ed2e:2136076298664017920",
+          "message": "重新生成任务已提交"
+        }
+      }
+    },
+    {
+      "name": "empty_end_received",
+      "pass": true,
+      "detail": {
+        "frame_count": 1,
+        "frames": [
+          {
+            "sessionUuid": "205202b5-4c7a-4c98-9712-db02b11ae741",
+            "content": "1d5b4b2f-6bf9-4396-8b79-551cc3b4ed2e",
+            "isFirst": false,
+            "isEnd": true,
+            "isError": false
+          }
+        ],
+        "end_received": true,
+        "error_received": false
+      }
+    },
+    {
+      "name": "empty_keeps_old_answer",
+      "pass": true,
+      "detail": {
+        "message_id": "2136076299049893888",
+        "role": 2,
+        "parent_msg_id": "2136076298949230592",
+        "task_id": "f9fad897-58bb-4891-aa62-2318441abf53",
+        "content": "延迟重新生成回答，用于测试并发拦截。",
+        "is_temp": 0,
+        "sort_timestamp": "1798115253433"
+      }
+    }
+  ],
+  "passed": true
+}

@@ -14,9 +14,9 @@ import org.myfx.controls.aione.ServiceCommon.context.RequestContext;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
 import org.myfx.controls.aione.ServiceCommon.exception.AuthException;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.JwtTokenType;
+import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenBlacklistService;
 import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenUtil;
 import org.springframework.core.annotation.Order;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Method;
@@ -33,7 +33,7 @@ import java.util.Date;
 public class JwtCheckAspect {
 
     private final JwtTokenUtil jwtTokenUtil;
-    private final StringRedisTemplate stringRedisTemplate;
+    private final JwtTokenBlacklistService jwtTokenBlacklistService;
 
     @Pointcut("@within(org.myfx.controls.aione.ServiceCommon.annotation.CheckJwt) || @annotation(org.myfx.controls.aione.ServiceCommon.annotation.CheckJwt)")
     public void jwtPointcut() {
@@ -52,9 +52,7 @@ public class JwtCheckAspect {
         JwtTokenType requireTokenType = checkJwt.tokenType();
 
         // 3. 黑名单校验
-        String blacklistKey = "jwt:blacklist:" + token;
-        Boolean isBlacklisted = stringRedisTemplate.hasKey(blacklistKey);
-        if (Boolean.TRUE.equals(isBlacklisted)) {
+        if (jwtTokenBlacklistService.isRevoked(token)) {
             throw new AuthException(AuthException.AuthError.TOKEN_REVOKED);
         }
 

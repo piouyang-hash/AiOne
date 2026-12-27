@@ -1,0 +1,111 @@
+{
+  "identities": [
+    {
+      "userId": 1001,
+      "roleId": 1,
+      "seed": -1739605847386620571,
+      "key": "1001:1"
+    },
+    {
+      "userId": 1001,
+      "roleId": 2,
+      "seed": -7711302953570055549,
+      "key": "1001:2"
+    },
+    {
+      "userId": 1002,
+      "roleId": 1,
+      "seed": 344806094675209700,
+      "key": "1002:1"
+    },
+    {
+      "userId": 1003,
+      "roleId": 1,
+      "seed": -2014667374322410281,
+      "key": "1003:1"
+    },
+    {
+      "userId": 1004,
+      "roleId": 2,
+      "seed": 7853440103905735321,
+      "key": "1004:2"
+    }
+  ],
+  "chatResults": [
+    {
+      "key": "1001:1",
+      "ok": true
+    },
+    {
+      "key": "1001:2",
+      "ok": true
+    },
+    {
+      "key": "1002:1",
+      "ok": true
+    },
+    {
+      "key": "1003:1",
+      "ok": true
+    },
+    {
+      "key": "1004:2",
+      "ok": true
+    }
+  ],
+  "concurrentChatMs": 74.2795,
+  "tickAllMs": 209.9661,
+  "after": [
+    {
+      "key": "1001:1",
+      "seed": -1739605847386620571,
+      "mindMinutes": 1.0,
+      "chatCount": 1,
+      "togetherness": 0.525,
+      "loneliness": 0.042,
+      "dejection": 0.0,
+      "dirExists": true
+    },
+    {
+      "key": "1001:2",
+      "seed": -7711302953570055549,
+      "mindMinutes": 1.0,
+      "chatCount": 1,
+      "togetherness": 0.525,
+      "loneliness": 0.005,
+      "dejection": 0.0,
+      "dirExists": true
+    },
+    {
+      "key": "1002:1",
+      "seed": 344806094675209700,
+      "mindMinutes": 1.0,
+      "chatCount": 1,
+      "togetherness": 0.375,
+      "loneliness": 0.042,
+      "dejection": 0.244,
+      "dirExists": true
+    },
+    {
+      "key": "1003:1",
+      "seed": -2014667374322410281,
+      "mindMinutes": 1.0,
+      "chatCount": 1,
+      "togetherness": 0.525,
+      "loneliness": 0.042,
+      "dejection": 0.0,
+      "dirExists": true
+    },
+    {
+      "key": "1004:2",
+      "seed": 7853440103905735321,
+      "mindMinutes": 1.0,
+      "chatCount": 1,
+      "togetherness": 0.525,
+      "loneliness": 0.042,
+      "dejection": 0.0,
+      "dirExists": true
+    }
+  ],
+  "defaultChatCount": 0
+}

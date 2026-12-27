@@ -17,8 +17,12 @@ CREATE TABLE IF NOT EXISTS `ai_chat_session`
     `normal_unread_count`  INT                 DEFAULT 0 COMMENT '非切分模式未读消息数',
     `split_unread_count`   INT                 DEFAULT 0 COMMENT '切分模式未读消息数',
     `role_id`              INT                 DEFAULT 1 NULL COMMENT 'AI角色ID，关联角色表（默认值1）',
+    `system_user_id`       BIGINT GENERATED ALWAYS AS (CASE WHEN `is_system_session` = 1 AND `user_id` > 0 THEN `user_id` ELSE NULL END) STORED COMMENT '系统会话唯一约束辅助列（每个用户仅一条系统会话）',
+    `active_user_id`       BIGINT GENERATED ALWAYS AS (CASE WHEN `status` = 1 AND `user_id` > 0 THEN `user_id` ELSE NULL END) STORED COMMENT '活跃会话唯一约束辅助列（每个用户仅一条活跃会话）',
     PRIMARY KEY (`session_id`),
     UNIQUE INDEX idx_session_uuid (`session_uuid`),
+    UNIQUE INDEX uk_user_system_session (`system_user_id`),
+    UNIQUE INDEX uk_user_active_session (`active_user_id`),
     INDEX idx_user_id (`user_id`),
     INDEX idx_status (`status`),
     INDEX idx_is_system_session (`is_system_session`),
@@ -188,7 +192,8 @@ CREATE TABLE IF NOT EXISTS `ai_role`
 (
     `role_id`          int          NOT NULL AUTO_INCREMENT COMMENT '角色ID（主键）',
     `role_code`        varchar(50)  NOT NULL COMMENT '角色编码（唯一标识，如AFTER_SALE、BIRTHDAY_AI）',
-    `role_desc`        varchar(255) COMMENT '角色基础描述',
+    `name`             varchar(50)  NOT NULL DEFAULT '' COMMENT '角色名称（给用户看的展示名）',
+    `role_desc`        varchar(255) COMMENT '角色简介（给用户看的描述）',
     `persona_core`     text         NOT NULL COMMENT '人设核心定义',
     `persona_tone`     varchar(50)  DEFAULT 'normal' COMMENT '人设语气风格',
     `worldview_setting` TEXT        NULL COMMENT '世界观设定（允许为空）', -- 新增字段
@@ -225,6 +230,7 @@ CREATE TABLE IF NOT EXISTS `ai_config`
     `user_id`          int        NOT NULL COMMENT '用户ID（唯一对应用户）',
     `active_chat_mode` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '主动聊天模式 0-关闭(默认) 1-开启',
     `split_ai_message` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'AI消息切分 0-不切分(默认) 1-切分',
+    `show_avatar`      TINYINT(1) NOT NULL DEFAULT 1 COMMENT '聊天消息携带头像 0-不携带 1-携带(默认)',
     `create_time`      datetime   NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`      datetime   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`config_id`),
@@ -481,3 +487,9 @@ CREATE TABLE IF NOT EXISTS ai_recharge_order
     INDEX idx_status (status)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4 COMMENT '【过渡新表】AI聊天积分充值订单表';
+
+-- ====================== 默认 AI Token 类型（幂等初始化） ======================
+-- 新用户注册时 initUserTokenBalance 依赖这两个默认类型
+INSERT IGNORE INTO `ai_token_type` (`vendor`, `token_side`, `type_code`, `type_name`, `price_per_million`, `status`)
+VALUES ('DEEPSEEK', 1, 'DEEPSEEK_INPUT', 'DeepSeek输入Token', 4.00, 1),
+       ('DEEPSEEK', 2, 'DEEPSEEK_OUTPUT', 'DeepSeek输出Token', 16.00, 1);

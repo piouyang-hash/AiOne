@@ -10,7 +10,6 @@ import org.myfx.controls.aione.AiService.service.base.ai_chat_db.token.upper.AiT
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserCanceledEvent;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserCancellationCompletedEvent;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserRegisteredEvent;
-import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserRegistrationCompletedEvent;
 import org.myfx.controls.aione.ServiceCommon.event.publisher.UserEventPublisher;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.AppTypeEnum;
 import org.myfx.controls.aione.UserService.model.entity.UserProfile;
@@ -43,47 +42,27 @@ public class UserEventListener {
 
     private final UserProfileService userProfileService;
 
-    // ====================== 1. 主事务提交前：创建会话（强一致，失败全回滚） ======================
+    // ====================== 1. 主事务提交前：完成注册必需初始化（强一致，失败全回滚） ======================
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void onUserRegisteredBeforeCommit(UserRegisteredEvent event) {
         Integer userId = event.getUserId();
         AppTypeEnum appType = event.getAppType();
+        log.info("【主事务内】开始初始化用户子业务，userId={}", userId);
 
         // 仅AI_CHAT创建会话（会话失败 → 主事务回滚，用户也不创建）
         if (AppTypeEnum.AI_CHAT == appType) {
             log.info("【主事务内】创建AI聊天会话，用户ID：{}", userId);
             aiChatSessionService.initChatSessionForUserId(userId);
         }
-    }
 
-    // ====================== 2. 主事务提交后：发布注册完成事件 ======================
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onUserRegisteredAfterCommit(UserRegisteredEvent event) {
-        userEventPublisher.publishUserRegistrationCompletedEvent(
-                event.getUserId(),
-                event.getAppType()
-        );
-        log.info("主事务提交成功，发布注册完成事件，用户ID：{}", event.getUserId());
-    }
-
-    // ====================== ✅ 最终版：普通监听器 + 独立新事务（简化后） ======================
-    @EventListener
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void onUserRegistrationCompleted(UserRegistrationCompletedEvent event) {
-        Integer userId = event.getUserId();
-        AppTypeEnum appType = event.getAppType();
-        log.info("【独立子事务】开始初始化用户子业务，userId={}", userId);
-
-        // ================ 仅需一行调用：Service内部已做幂等校验 ================
+        // 这些数据是后续登录和业务功能的必需数据，必须与 user 主表同事务提交
         userProfileService.addUserProfile(userId, appType);
-
-        // ================ 原有子业务初始化 ================
         userAiRoleBindService.initUserRoleBind(userId);
         aiConfigService.initConfig(userId);
         aiTokenTransactionService.initUserTokenBalance(userId);
         aiUserPointBalanceService.initAiUserPointBalance(userId);
 
-        log.info("【独立子事务】初始化全部成功，userId={}", userId);
+        log.info("【主事务内】用户子业务初始化全部成功，userId={}", userId);
     }
 
     // ====================== 1. 主事务提交前：物理删除会话（强一致，失败全回滚） ======================

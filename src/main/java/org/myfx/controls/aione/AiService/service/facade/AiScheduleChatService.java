@@ -3,15 +3,18 @@ package org.myfx.controls.aione.AiService.service.facade;
 import org.myfx.controls.aione.AiService.dto.AiInternalChatDTO;
 
 /**
- * 内部AI对话业务服务（调度服务/定时任务专属）
- * 核心场景：非用户手动触发，由调度/定时任务调用，实现AI主动给用户发消息
+ * AI 主动消息唯一内部业务接口。
+ * <p>
+ * 系统主动触发的消息（调度、定时任务、小世界 proactive 事件等）统一走这里；
+ * 调用后提交到现有聊天主队列，复用流式生成、消息落库、WebSocket 推送链路。
  */
 public interface AiScheduleChatService {
 
     /**
-     * 处理调度/定时任务触发的AI主动对话
-     * @param aiInternalChatDTO 内部调用参数（用户ID+会话ID+系统预设消息）
-     * @return AI生成的回复内容
+     * 提交一条 AI 主动消息任务（异步执行，不等待模型回复）。
+     *
+     * @param aiInternalChatDTO 主动消息内部入参（用户、目标会话、主动消息任务书等）
+     * @return 本次提交的流式任务ID，用于日志排查和消息追踪
      */
     String triggerAiActiveMessage(AiInternalChatDTO aiInternalChatDTO);
 }

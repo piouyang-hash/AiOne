@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserCanceledEvent;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserCancellationCompletedEvent;
 import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserRegisteredEvent;
-import org.myfx.controls.aione.ServiceCommon.event.eventDTO.UserRegistrationCompletedEvent;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.AppTypeEnum;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -25,12 +24,6 @@ public class UserEventPublisher {
     // ====================== 发布【用户注册】事件（第一步） ======================
     public void publishUserRegisteredEvent(Integer userId, AppTypeEnum appType) {
         UserRegisteredEvent event = new UserRegisteredEvent(this, userId, appType);
-        eventPublisher.publishEvent(event);
-    }
-
-    // ====================== 发布【用户注册完成】事件（第二步/Saga成功后） ======================
-    public void publishUserRegistrationCompletedEvent(Integer userId, AppTypeEnum appType) {
-        UserRegistrationCompletedEvent event = new UserRegistrationCompletedEvent(this, userId, appType);
         eventPublisher.publishEvent(event);
     }
 

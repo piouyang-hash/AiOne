@@ -1,5 +1,7 @@
 package org.myfx.controls.aione.ConnectService.netty;
 
+import io.jsonwebtoken.Claims;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
@@ -11,7 +13,11 @@ import org.myfx.controls.aione.ConnectService.dto.WebSocketMessage;
 import org.myfx.controls.aione.ConnectService.service.UserStatusService;
 import org.myfx.controls.aione.ConnectService.utils.ChannelManager;
 import org.myfx.controls.aione.ConnectService.utils.UserStatusRedisUtil;
+import org.myfx.controls.aione.ServiceCommon.exception.AuthException;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.AppTypeEnum;
+import org.myfx.controls.aione.ServiceCommon.serviceEnum.JwtTokenType;
+import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenBlacklistService;
+import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenUtil;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +33,8 @@ public class ConnectHandler extends ChannelInboundHandlerAdapter {
     private final ChannelManager channelManager;
     private final UserStatusRedisUtil redisUtil;
     private final UserStatusService userStatusService;
+    private final JwtTokenUtil jwtTokenUtil;
+    private final JwtTokenBlacklistService jwtTokenBlacklistService;
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) {
@@ -34,7 +42,7 @@ public class ConnectHandler extends ChannelInboundHandlerAdapter {
         String message = parseWsMessage(msg);
         if (StringUtils.isBlank(message)) return;
 
-        // 2. 处理绑定消息（bind|userId|appName）
+        // 2. 处理绑定消息（bind|accessToken|appName）
         if (message.startsWith("bind|")) {
             handleBindMessage(ctx, message);
             return;
@@ -55,19 +63,55 @@ public class ConnectHandler extends ChannelInboundHandlerAdapter {
     }
 
     /**
-     * 简化绑定消息处理逻辑（适配appType）
+     * 绑定消息处理逻辑（复用 JwtCheckAspect 同一套 AccessToken 校验规则）
+     * 协议：bind|accessToken|appName
+     * 注意：userId 只能从已验签的 JWT 中解析，绝不信任客户端传入的 userId。
      */
     private void handleBindMessage(ChannelHandlerContext ctx, String message) {
         try {
             String[] parts = message.split(WebSocketConstants.MSG_SEPARATOR);
             if (parts.length != 3) {
-                ctx.writeAndFlush(WebSocketMessage.heartbeat("绑定失败：格式错误，正确格式：bind|用户ID|应用名称"));
-                log.error("绑定消息格式错误：{}", message);
+                rejectBind(ctx, "绑定失败：格式错误，正确格式：bind|访问令牌|应用名称", null);
                 return;
             }
 
-            Integer userId = Integer.parseInt(parts[1]);
+            String accessToken = parts[1];
             AppTypeEnum appName = AppTypeEnum.valueOf(parts[2]);
+
+            // 1. 黑名单校验（与 JwtCheckAspect 保持一致）
+            if (jwtTokenBlacklistService.isRevoked(accessToken)) {
+                throw new AuthException(AuthException.AuthError.TOKEN_REVOKED);
+            }
+
+            // 2. 验签 + 过期校验（复用 JwtTokenUtil，仅接受 AccessToken）
+            Claims claims = jwtTokenUtil.extractClaimsByTokenType(accessToken, JwtTokenType.ACCESS);
+            String actualTokenType = claims.get("token_type", String.class);
+            if (!JwtTokenType.ACCESS.getType().equals(actualTokenType)) {
+                throw new AuthException(AuthException.AuthError.REQUIRE_ACCESS_TOKEN);
+            }
+
+            // 3. 从可信 Claims 中取 userId / appType
+            Integer userId = claims.get("id", Integer.class);
+            if (userId == null) {
+                throw new AuthException(AuthException.AuthError.OTHER, "Token缺少用户ID");
+            }
+            String tokenAppType = claims.get("appType", String.class);
+            if (StringUtils.isNotBlank(tokenAppType) && !appName.name().equals(tokenAppType)) {
+                rejectBind(ctx, "绑定失败：令牌应用类型不匹配", null);
+                return;
+            }
+
+            // 4. 已绑定通道禁止改绑到另一个用户：
+            // 否则 ChannelManager 中旧用户的映射仍指向当前通道，旧用户的消息会推给新用户。
+            Integer boundUserId = ctx.channel().attr(WebSocketConstants.USER_ID_KEY).get();
+            if (boundUserId != null) {
+                if (boundUserId.equals(userId)) {
+                    ctx.writeAndFlush(WebSocketMessage.heartbeat("绑定成功"));
+                    return;
+                }
+                rejectBind(ctx, "绑定失败：当前连接已绑定其他用户", null);
+                return;
+            }
 
             ctx.channel().attr(WebSocketConstants.USER_ID_KEY).set(userId);
             ctx.channel().attr(WebSocketConstants.APP_NAME_KEY).set(String.valueOf(appName));
@@ -75,27 +119,35 @@ public class ConnectHandler extends ChannelInboundHandlerAdapter {
             channelManager.bind(userId, ctx.channel());
             redisUtil.bindChannel(userId, appName, ctx.channel().id().asLongText());
 
-            // ====================== 修复：自动获取IP + 标准UA（不报错） ======================
             String realIp = ctx.channel().remoteAddress().toString()
                     .replace("/", "").split(":")[0];
-            // ✅ 修复：使用标准PC端User-Agent，解析不抛异常
             String userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 WebSocket";
 
-            // 调用业务方法
             userStatusService.buildLoginUserStatusAndInitWsConnect(
                     userId, appName, realIp, userAgent
             );
 
             ctx.writeAndFlush(WebSocketMessage.heartbeat("绑定成功"));
-            log.info("用户{}（应用：{}）绑定WS连接成功，通道ID：{}", userId, appName, ctx.channel().id());
+            log.info("用户{}（应用：{}）WS令牌校验并绑定成功，通道ID：{}", userId, appName, ctx.channel().id());
 
-        } catch (NumberFormatException e) {
-            ctx.writeAndFlush(WebSocketMessage.heartbeat("绑定失败：用户ID必须是数字"));
-            log.error("绑定用户ID格式错误：{}", message, e);
+        } catch (AuthException e) {
+            rejectBind(ctx, "绑定失败：登录凭证无效或已过期，请重新登录", e);
         } catch (Exception e) {
-            ctx.writeAndFlush(WebSocketMessage.heartbeat("绑定失败：" + e.getMessage()));
-            log.error("绑定WS连接失败：{}", message, e);
+            rejectBind(ctx, "绑定失败：" + e.getMessage(), e);
         }
+    }
+
+    /**
+     * 绑定失败统一处理：返回错误提示后关闭连接，避免未认证连接继续占用资源。
+     */
+    private void rejectBind(ChannelHandlerContext ctx, String clientMsg, Exception e) {
+        if (e != null) {
+            log.warn("WS绑定失败：{}", clientMsg, e);
+        } else {
+            log.warn("WS绑定失败：{}", clientMsg);
+        }
+        ctx.writeAndFlush(WebSocketMessage.heartbeat(clientMsg))
+                .addListener(ChannelFutureListener.CLOSE);
     }
 
     /**

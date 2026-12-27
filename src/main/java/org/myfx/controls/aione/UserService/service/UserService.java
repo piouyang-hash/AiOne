@@ -77,10 +77,10 @@ public interface UserService {
     boolean logicRecoverForCancelFail(UserOperateDTO userOperateDTO);
 
     /**
-     * 退出登录：无需参数，内部自动获取当前JWT令牌并使其失效
-     * 核心逻辑：将当前请求的JWT加入黑名单，使其无法再使用
+     * 退出登录：将当前 AccessToken 加入黑名单，并可选地同步拉黑当前会话的 RefreshToken
+     * @param refreshToken 当前会话的 RefreshToken（可为空；非空且属于当前用户时一并吊销）
      */
-    void logout();
+    void logout(String refreshToken);
 
     /**
      * 未登录状态下重置密码（适配找回密码场景）

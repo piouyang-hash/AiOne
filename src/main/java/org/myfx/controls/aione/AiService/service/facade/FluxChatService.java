@@ -1,10 +1,9 @@
 package org.myfx.controls.aione.AiService.service.facade;
 
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamFlowController;
 import org.myfx.controls.aione.AiService.dto.AiChatDTO;
 import org.myfx.controls.aione.AiService.dto.ChatChunkDTO;
 import reactor.core.publisher.Flux;
-
-import java.util.function.Predicate;
 
 /**
  * 流式聊天服务核心接口（Flux Chat Service）
@@ -48,10 +47,10 @@ public interface FluxChatService {
     Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO);
 
     /**
-     * 【取消闸门版】在写入 Redis 与推送 WebSocket 之前先经过 frameGate 判断。
-     * 被 frameGate 拦下的帧不会被推送、也不会写入 Redis，从而避免“上游已推送、下游才拦截”的偏移。
+     * 【取消流控版】在写入 Redis 与推送 WebSocket 之前判断帧是否放行；
+     * 取消后的第 2 个收尾分片下发后，通过 takeUntil 立即取消上游模型订阅，真正停止继续生成。
      */
-    Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO, Predicate<ChatChunkDTO> frameGate);
+    Flux<String> newStreamChatWithStorageAndPushAndTelegram(AiChatDTO aiChatDTO, StreamFlowController flowController);
 
     /**
      * 总结型滑动窗口流式聊天（Summary Sliding Window Flux Chat）

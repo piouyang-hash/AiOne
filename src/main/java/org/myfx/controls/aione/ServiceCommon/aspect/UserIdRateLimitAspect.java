@@ -10,20 +10,19 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.myfx.controls.aione.ServiceCommon.annotation.UserIdRateLimit;
 import org.myfx.controls.aione.ServiceCommon.context.RequestContext;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.utils.RedisRateLimiter;
 import org.springframework.core.annotation.Order;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.reflect.Method;
-import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 用户ID限流切面
  * 核心：登录用户用 userId 精准限流 | 未登录用户用 IP 兜底
- * 执行顺序：在 JwtCheckAspect(Order=1) 之后执行
+ * 执行顺序：在 JwtCheckAspect(Order=30) 之后执行
+ * 底层使用 Redis 滑动窗口：任意连续 N 秒内最多允许 maxCount 次请求。
  */
 @Slf4j
 @Aspect
@@ -32,60 +31,49 @@ import java.util.concurrent.TimeUnit;
 @Order(40)
 public class UserIdRateLimitAspect {
 
-    private final StringRedisTemplate stringRedisTemplate;
+    private final RedisRateLimiter redisRateLimiter;
 
-    // ==================== 🔥 最终修改版：切点匹配【专属用户ID限流注解】 ====================
     @Pointcut("@annotation(org.myfx.controls.aione.ServiceCommon.annotation.UserIdRateLimit)")
     public void userIdRateLimitPointcut() {
     }
 
-    // ==================== 环绕通知：核心限流逻辑（完全不变） ====================
     @Around("userIdRateLimitPointcut()")
     public Object rateLimitAround(ProceedingJoinPoint joinPoint) throws Throwable {
         // 1. 获取目标方法 + 限流注解
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Method method = signature.getMethod();
-        // 替换为新注解
         UserIdRateLimit rateLimit = method.getAnnotation(UserIdRateLimit.class);
 
-        // 2. 获取注解参数
-        int seconds = rateLimit.seconds();
-        int maxCount = rateLimit.maxCount();
+        // 2. 核心：登录用户按 userId 限流，未登录用户降级为 IP
+        Integer userId = UserContext.getUserId();
+        String limitKey = userId != null
+                ? "user:" + userId
+                : "user:ip:" + RequestContext.getIp();
 
-        // 3. 核心：获取限流标识（userId/IP）
-        String limitKey = getRateLimitKey();
+        // 3. Redis Key（类名 + 方法名，避免不同接口同名方法互相影响）
+        String methodKey = signature.getDeclaringType().getSimpleName() + "." + method.getName();
+        String redisKey = String.format("rateLimit:%s:%s", limitKey, methodKey);
 
-        // 4. 接口方法名
-        String methodName = RequestContext.getMethodName();
-
-        // 5. Redis Key（替换STR）
-        String redisKey = String.format("rateLimit:user:%s:%s", limitKey, methodName);
-
-        // 6. Redis计数+限流判断
+        // 4. 滑动窗口限流；Redis 异常时放行，避免限流组件拖垮业务
+        RedisRateLimiter.Result result;
         try {
-            Long count = stringRedisTemplate.opsForValue().increment(redisKey);
-            if (count != null && count == 1) {
-                stringRedisTemplate.expire(redisKey, seconds, TimeUnit.SECONDS);
-            }
-            if (count != null && count > maxCount) {
-                log.warn("用户ID限流触发！标识：{}，接口：{}，限制：{}秒内最多{}次",
-                        limitKey, methodName, seconds, maxCount);
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                        // 替换STR
-                        String.format("访问频繁！%d秒内最多访问%d次", seconds, maxCount));
-            }
+            result = redisRateLimiter.tryAcquire(redisKey, rateLimit.maxCount(), rateLimit.seconds());
         } catch (Exception e) {
-            log.error("用户ID限流Redis异常，自动放行", e);
+            log.error("用户ID限流 Redis 异常，本次请求放行，key={}", redisKey, e);
+            return joinPoint.proceed();
+        }
+
+        // 5. 超限抛 429，由全局异常处理器转成统一 JSON
+        if (!result.allowed()) {
+            long retryAfter = Math.max(1, result.retryAfterSeconds());
+            log.warn("用户ID限流触发！标识：{}，接口：{}，限制：{}秒内最多{}次",
+                    limitKey, methodKey, rateLimit.seconds(), redisRateLimiter.effectiveMaxCount(rateLimit.maxCount()));
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    String.format("访问太频繁！请%d秒后再试", retryAfter)
+            );
         }
 
         return joinPoint.proceed();
-    }
-
-    // ==================== 工具方法：获取限流标识 ====================
-    private String getRateLimitKey() {
-        Integer userId = UserContext.getUserId();
-        return Optional.ofNullable(userId)
-                .map(String::valueOf)
-                .orElseGet(RequestContext::getIp);
     }
 }

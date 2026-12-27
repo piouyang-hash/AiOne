@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-import org.myfx.controls.aione.AiService.aiClient.tracking.StreamDeliveryTracker;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamFlowController;
 
 @Data
 public class AiChatDTO {
@@ -56,8 +56,20 @@ public class AiChatDTO {
     private Boolean isActiveMessage;
 
     /**
-     * 流式任务内部使用：记录真正放行推送给前端的可见内容，不接收前端参数
+     * 重新生成标记：仅后端内部/重新生成入口使用，/send 会被强制清空
      */
     @Schema(hidden = true)
-    private StreamDeliveryTracker deliveryTracker;
+    private Boolean regenerate;
+
+    @Schema(hidden = true)
+    private Long regenerateAssistantMessageId;
+
+    @Schema(hidden = true)
+    private Long regenerateParentMsgId;
+
+    /**
+     * 流式任务内部使用：取消收尾状态 + 实际放行给前端的交付账本，不接收前端参数
+     */
+    @Schema(hidden = true)
+    private StreamFlowController flowController;
 }

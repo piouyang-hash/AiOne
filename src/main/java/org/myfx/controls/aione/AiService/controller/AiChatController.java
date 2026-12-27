@@ -6,7 +6,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.dto.AiChatDTO;
-import org.myfx.controls.aione.AiService.dto.StopAiChatDTO;
+import org.myfx.controls.aione.AiService.dto.RegenerateChatDTO;
 import org.myfx.controls.aione.AiService.service.facade.ChatTaskService;
 import org.myfx.controls.aione.ServiceCommon.AppResponse;
 import org.myfx.controls.aione.ServiceCommon.SwaggerResponseConstants;
@@ -25,12 +25,12 @@ import java.util.UUID;
 
 /**
  * AI 对话正式接口。
- * 仅保留当前前端使用的“提交异步流式任务 + 停止任务”这一条回复链路，
+ * 仅保留当前前端使用的“提交异步流式任务”这一条回复链路，
  * 业务逻辑全部交给 ChatTaskService / FluxChatService。
  */
 @RestController
 @RequestMapping("/ai/chat")
-@Tag(name = "AI对话接口", description = "发送AI对话消息、停止AI流式回复")
+@Tag(name = "AI对话接口", description = "发送AI对话消息")
 @AiAppCors
 @Slf4j
 @RequiredArgsConstructor
@@ -58,6 +58,10 @@ public class AiChatController {
         }
         aiChatDTO.setUserId(UserContext.getUserId());
         aiChatDTO.setIsActiveMessage(Boolean.FALSE);
+        // 重新生成只能走 /regenerate，普通 /send 强制清理内部标记，防止客户端伪造
+        aiChatDTO.setRegenerate(Boolean.FALSE);
+        aiChatDTO.setRegenerateAssistantMessageId(null);
+        aiChatDTO.setRegenerateParentMsgId(null);
 
         chatTaskService.addAiChatTaskToQueue(aiChatDTO);
 
@@ -66,15 +70,15 @@ public class AiChatController {
                 "消息已提交"));
     }
 
-    @Operation(summary = "停止AI流式对话")
-    @PostMapping("/stop")
+    @Operation(summary = "重新生成最后一轮AI回复")
+    @PostMapping("/regenerate")
     @CheckJwt
-    @RateLimit(seconds = 10, maxCount = 5)
+    @RateLimit(seconds = 60, maxCount = 10)
     @SwaggerResponseConstants.Api500
     @SwaggerResponseConstants.Api400
     @SwaggerResponseConstants.Api401
-    public AppResponse<String> stopChatMessage(@Valid @RequestBody StopAiChatDTO dto) {
-        chatTaskService.stopAiStreamChatTask(dto.getSessionUuid(), dto.getTaskId());
-        return AppResponse.success(null, "AI流式对话已停止");
+    public Mono<AppResponse<String>> regenerateChatMessage(@RequestBody RegenerateChatDTO regenerateChatDTO) {
+        String data = chatTaskService.addRegenerateTaskToQueue(regenerateChatDTO, UserContext.getUserId());
+        return Mono.just(AppResponse.success(data, "重新生成任务已提交"));
     }
 }

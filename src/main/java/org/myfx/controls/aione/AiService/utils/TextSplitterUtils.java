@@ -3,8 +3,10 @@ package org.myfx.controls.aione.AiService.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.reactivestreams.Subscription;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.util.FileCopyUtils;
+import reactor.core.publisher.BaseSubscriber;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -176,9 +178,49 @@ public class TextSplitterUtils {
             // 【状态安全】原buffer保留，仅作用域不变，线程安全
             StringBuilder buffer = new StringBuilder();
 
-            return inputFlux
-                    .flatMap(chunk -> handleTextChunk(buffer, chunk, minLength))
-                    .concatWith(handleRemainingBuffer(buffer));
+            // 不再使用 flatMap/concatWith：它们在“下游于 onNext 内同步取消”时会把上游取消推迟到
+            // drain 循环结束（例如下游收尾落库阻塞 30ms，模型就会继续多生成 30 个字符）。
+            // 这里用显式订阅桥接，下游取消时通过 sink.onDispose 立即取消上游模型订阅。
+            return Flux.create(sink -> inputFlux.subscribe(new BaseSubscriber<String>() {
+                @Override
+                protected void hookOnSubscribe(Subscription subscription) {
+                    sink.onDispose(subscription::cancel);
+                    subscription.request(Long.MAX_VALUE);
+                }
+
+                @Override
+                protected void hookOnNext(String chunk) {
+                    if (chunk == null || chunk.isEmpty()) {
+                        return;
+                    }
+                    buffer.append(chunk);
+                    List<String> sentences = new ArrayList<>();
+                    processBufferLoop(buffer, sentences, minLength);
+                    for (String sentence : sentences) {
+                        if (sink.isCancelled()) {
+                            return;
+                        }
+                        sink.next(sentence);
+                    }
+                }
+
+                @Override
+                protected void hookOnComplete() {
+                    if (!buffer.isEmpty()) {
+                        String last = cleanSingleSentence(buffer.toString());
+                        if (!last.isEmpty() && !sink.isCancelled()) {
+                            sink.next(last);
+                        }
+                        buffer.setLength(0);
+                    }
+                    sink.complete();
+                }
+
+                @Override
+                protected void hookOnError(Throwable throwable) {
+                    sink.error(throwable);
+                }
+            }));
         });
     }
 

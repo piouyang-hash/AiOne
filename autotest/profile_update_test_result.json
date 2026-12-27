@@ -1,0 +1,411 @@
+{
+  "started_at": "2026-12-24 19:55:04",
+  "steps": [
+    {
+      "name": "login",
+      "http": 200,
+      "code": 200,
+      "message": "登录成功",
+      "data": null
+    },
+    {
+      "name": "get_profile_baseline",
+      "http": 200,
+      "code": 200,
+      "message": "获取用户资料成功",
+      "data": {
+        "avatarUrl": null,
+        "bio": "AiOneTest smoke test",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "æµ‹è¯•ç”¨æˆ·",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "update_basic",
+      "http": 200,
+      "code": 200,
+      "message": "资料更新成功",
+      "data": {
+        "avatarUrl": null,
+        "bio": "资料测试简介",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "资料测试昵称",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "db_after_basic",
+      "http": 0,
+      "code": 0,
+      "message": "db",
+      "data": {
+        "id": 1,
+        "user_id": 1001,
+        "app_type": 2,
+        "nickname": "资料测试昵称",
+        "bio": "资料测试简介",
+        "avatar_url": null,
+        "nickname_hex": "E8B584E69699E6B58BE8AF95E698B5E7A7B0",
+        "bio_hex": "E8B584E69699E6B58BE8AF95E7AE80E4BB8B",
+        "avatar_url_hex": "NULL"
+      }
+    },
+    {
+      "name": "get_profile_after_basic",
+      "http": 200,
+      "code": 200,
+      "message": "获取用户资料成功",
+      "data": {
+        "avatarUrl": null,
+        "bio": "资料测试简介",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "资料测试昵称",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "update_bio_empty",
+      "http": 200,
+      "code": 200,
+      "message": "资料更新成功",
+      "data": {
+        "avatarUrl": null,
+        "bio": "",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "资料测试昵称",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "db_after_bio_empty",
+      "http": 0,
+      "code": 0,
+      "message": "db",
+      "data": {
+        "id": 1,
+        "user_id": 1001,
+        "app_type": 2,
+        "nickname": "资料测试昵称",
+        "bio": "",
+        "avatar_url": null,
+        "nickname_hex": "E8B584E69699E6B58BE8AF95E698B5E7A7B0",
+        "bio_hex": "",
+        "avatar_url_hex": "NULL"
+      }
+    },
+    {
+      "name": "update_nickname_empty_string",
+      "http": 200,
+      "code": 200,
+      "message": "资料更新成功",
+      "data": {
+        "avatarUrl": null,
+        "bio": "",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "资料测试昵称",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "db_after_nickname_empty",
+      "http": 0,
+      "code": 0,
+      "message": "db",
+      "data": {
+        "id": 1,
+        "user_id": 1001,
+        "app_type": 2,
+        "nickname": "资料测试昵称",
+        "bio": "",
+        "avatar_url": null,
+        "nickname_hex": "E8B584E69699E6B58BE8AF95E698B5E7A7B0",
+        "bio_hex": "",
+        "avatar_url_hex": "NULL"
+      }
+    },
+    {
+      "name": "update_nickname_spaces",
+      "http": 200,
+      "code": 200,
+      "message": "资料更新成功",
+      "data": {
+        "avatarUrl": null,
+        "bio": "",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "   ",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "db_after_nickname_spaces",
+      "http": 0,
+      "code": 0,
+      "message": "db",
+      "data": {
+        "id": 1,
+        "user_id": 1001,
+        "app_type": 2,
+        "nickname": "   ",
+        "bio": "",
+        "avatar_url": null,
+        "nickname_hex": "202020",
+        "bio_hex": "",
+        "avatar_url_hex": "NULL"
+      }
+    },
+    {
+      "name": "reset_before_avatar",
+      "http": 200,
+      "code": 200,
+      "message": "资料更新成功",
+      "data": {
+        "avatarUrl": null,
+        "bio": "资料测试简介",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "资料测试昵称",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "update_other_user_forbidden",
+      "http": 403,
+      "code": 403,
+      "message": "无权修改他人资料",
+      "data": null
+    },
+    {
+      "name": "db_other_after_forbidden",
+      "http": 0,
+      "code": 0,
+      "message": "db",
+      "data": {
+        "id": 2,
+        "user_id": 2,
+        "app_type": 2,
+        "nickname": "用户",
+        "bio": "空简介",
+        "avatar_url": "/default_avatar.png",
+        "nickname_hex": "E794A8E688B7",
+        "bio_hex": "E7A9BAE7AE80E4BB8B",
+        "avatar_url_hex": "2F64656661756C745F6176617461722E706E67"
+      }
+    },
+    {
+      "name": "update_missing_user_id",
+      "http": 200,
+      "code": 500,
+      "message": "系统繁忙，请稍后再试",
+      "data": null
+    },
+    {
+      "name": "update_with_valid_png",
+      "http": 200,
+      "code": 200,
+      "message": "资料更新成功",
+      "data": {
+        "avatarUrl": "/api/resources/user-avatarsD:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+        "bio": "头像测试简介",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "头像测试昵称",
+        "userId": 1001
+      }
+    },
+    {
+      "name": "db_after_valid_png",
+      "http": 0,
+      "code": 0,
+      "message": "db",
+      "data": {
+        "id": 1,
+        "user_id": 1001,
+        "app_type": 2,
+        "nickname": "头像测试昵称",
+        "bio": "头像测试简介",
+        "avatar_url": "D:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+        "nickname_hex": "E5A4B4E5838FE6B58BE8AF95E698B5E7A7B0",
+        "bio_hex": "E5A4B4E5838FE6B58BE8AF95E7AE80E4BB8B",
+        "avatar_url_hex": "443A5C6D792D757365722D64625C617661746172735C313030312D343331636564363931366132613231613135366533383730316166653535626264376638383936396662626663353664376665303939643437663236353436302D313739383131333330363937302E706E67"
+      }
+    },
+    {
+      "name": "files_after_valid_png",
+      "http": 0,
+      "code": 0,
+      "message": "files",
+      "data": {
+        "new_files_old_dir": [
+          "1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png"
+        ],
+        "new_files_new_dir": [],
+        "old_dir_total": 7,
+        "new_dir_total": 1
+      }
+    },
+    {
+      "name": "static_avatar_url_checks",
+      "http": 0,
+      "code": 0,
+      "message": "static",
+      "data": {
+        "avatarUrl": "/api/resources/user-avatarsD:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+        "checks": [
+          {
+            "label": "raw",
+            "path": "/api/resources/user-avatarsD:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+            "http": 400,
+            "content_type": "text/html;charset=utf-8",
+            "bytes": 435,
+            "body_head": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 400 – Bad Request</title><style type=\"text/css\">body {font-fam"
+          },
+          {
+            "label": "quoted",
+            "path": "/api/resources/user-avatarsD:%5Cmy-user-db%5Cavatars%5C1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+            "http": 400,
+            "content_type": "text/html;charset=utf-8",
+            "bytes": 435,
+            "body_head": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 400 – Bad Request</title><style type=\"text/css\">body {font-fam"
+          }
+        ]
+      }
+    },
+    {
+      "name": "update_with_invalid_file",
+      "http": 200,
+      "code": 500,
+      "message": "系统繁忙，请稍后再试",
+      "data": null
+    },
+    {
+      "name": "db_after_invalid_file",
+      "http": 0,
+      "code": 0,
+      "message": "db",
+      "data": {
+        "id": 1,
+        "user_id": 1001,
+        "app_type": 2,
+        "nickname": "头像测试昵称",
+        "bio": "头像测试简介",
+        "avatar_url": "D:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+        "nickname_hex": "E5A4B4E5838FE6B58BE8AF95E698B5E7A7B0",
+        "bio_hex": "E5A4B4E5838FE6B58BE8AF95E7AE80E4BB8B",
+        "avatar_url_hex": "443A5C6D792D757365722D64625C617661746172735C313030312D343331636564363931366132613231613135366533383730316166653535626264376638383936396662626663353664376665303939643437663236353436302D313739383131333330363937302E706E67"
+      }
+    },
+    {
+      "name": "avatar_list",
+      "http": 200,
+      "code": 200,
+      "message": "获取所有头像文件名成功",
+      "data": {
+        "count": 1,
+        "all_absolute": true,
+        "sample": [
+          "D:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png"
+        ]
+      }
+    },
+    {
+      "name": "old_avatar_by_filename",
+      "http": 403,
+      "code": 403,
+      "message": "raw",
+      "data": {
+        "fileName": "1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+        "content_type": "application/json",
+        "bytes": 109,
+        "body_head": "{\"code\":403,\"data\":null,\"message\":\"无权访问该头像文件（文件不存在或不属于当前用户）\"}"
+      }
+    },
+    {
+      "name": "get_profile_final_before_restore",
+      "http": 200,
+      "code": 200,
+      "message": "获取用户资料成功",
+      "data": {
+        "avatarUrl": "/api/resources/user-avatarsD:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png",
+        "bio": "头像测试简介",
+        "createTime": "2026-12-21T13:33:31",
+        "id": 1,
+        "nickname": "头像测试昵称",
+        "userId": 1001
+      }
+    }
+  ],
+  "restore": {
+    "profile": "ok",
+    "after": {
+      "id": 1,
+      "user_id": 1001,
+      "app_type": 2,
+      "nickname": "æµ‹è¯•ç”¨æˆ·",
+      "bio": "AiOneTest smoke test",
+      "avatar_url": null,
+      "nickname_hex": "C3A6C2B5E280B9C3A8C2AFE280A2C3A7E2809DC2A8C3A6CB86C2B7",
+      "bio_hex": "41694F6E655465737420736D6F6B652074657374",
+      "avatar_url_hex": "NULL"
+    },
+    "other_equal_baseline": true,
+    "files_after": {
+      "old": [
+        "1-3267295b28f33608aa9f75e1f8f00a7fa5240e6cac364b0353835dbc9b008e72-1764841165583.jpg",
+        "1-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de-1764850251683.png",
+        "1-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de-1766032907554.png",
+        "1-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de.png",
+        "2-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de-1768885621820.png",
+        "default_avatar.png"
+      ],
+      "new": [
+        "default_avatar.png"
+      ]
+    }
+  },
+  "baseline": {
+    "id": 1,
+    "user_id": 1001,
+    "app_type": 2,
+    "nickname": "æµ‹è¯•ç”¨æˆ·",
+    "bio": "AiOneTest smoke test",
+    "avatar_url": null,
+    "nickname_hex": "C3A6C2B5E280B9C3A8C2AFE280A2C3A7E2809DC2A8C3A6CB86C2B7",
+    "bio_hex": "41694F6E655465737420736D6F6B652074657374",
+    "avatar_url_hex": "NULL"
+  },
+  "other_baseline": {
+    "id": 2,
+    "user_id": 2,
+    "app_type": 2,
+    "nickname": "用户",
+    "bio": "空简介",
+    "avatar_url": "/default_avatar.png",
+    "nickname_hex": "E794A8E688B7",
+    "bio_hex": "E7A9BAE7AE80E4BB8B",
+    "avatar_url_hex": "2F64656661756C745F6176617461722E706E67"
+  },
+  "files_before": {
+    "old": [
+      "1-3267295b28f33608aa9f75e1f8f00a7fa5240e6cac364b0353835dbc9b008e72-1764841165583.jpg",
+      "1-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de-1764850251683.png",
+      "1-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de-1766032907554.png",
+      "1-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de.png",
+      "2-6c6b3a9a1ade4d7ab6c690889dbdb7715855facdbd30324423bd7dce5a8239de-1768885621820.png",
+      "default_avatar.png"
+    ],
+    "new": [
+      "default_avatar.png"
+    ]
+  },
+  "cleanup": [
+    "deleted D:\\my-user-db\\avatars\\1001-431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460-1798113306970.png"
+  ],
+  "finished_at": "2026-12-24 19:55:08"
+}

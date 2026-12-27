@@ -79,7 +79,7 @@ async function main() {
 
   await new Promise((resolve, reject) => {
     ws.addEventListener('open', () => {
-      ws.send(`bind|${USER_ID}|AI_CHAT`);
+      ws.send(`bind|${token}|AI_CHAT`);
       resolve();
     });
     ws.addEventListener('error', reject, { once: true });

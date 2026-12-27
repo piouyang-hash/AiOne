@@ -1,0 +1,94 @@
+{
+  "baseline_count": 21,
+  "step0_login_clear_active": {
+    "http": 200,
+    "code": 200,
+    "data": 21,
+    "total_before": 21,
+    "total_after": 21,
+    "active_count": 0,
+    "system_count": 1,
+    "returned_session": false
+  },
+  "step1_get_system_is_query": {
+    "http": 200,
+    "code": 200,
+    "returned_uuid": "1b218b32-51f2-48ee-8ae7-5b43f82103e7",
+    "matches_existing_system": true,
+    "returned_status": 0,
+    "active_count": 0,
+    "system_count": 1
+  },
+  "step2_send_creates_A": {
+    "send": {
+      "send_status": 200,
+      "send_code": 200,
+      "end": true,
+      "error": false,
+      "frames": 6
+    },
+    "new_session": {
+      "uuid": "130e708a-e659-479b-b9a5-6e5f5bea5c7c",
+      "session_id": 2136036610569928704,
+      "status": 1,
+      "is_system": 0,
+      "title": "新对话",
+      "last": "想测试流式输出、切句、消息落库或者前端气泡样式，都可以在这里写多长就写多长"
+    },
+    "old_system_status_after": 0,
+    "active_uuids": [
+      "130e708a-e659-479b-b9a5-6e5f5bea5c7c"
+    ],
+    "active_count": 1,
+    "system_session_count": 1
+  },
+  "step3_get_system_does_not_switch": {
+    "http": 200,
+    "code": 200,
+    "returned_uuid": "1b218b32-51f2-48ee-8ae7-5b43f82103e7",
+    "returned_is_same_system": true,
+    "A_status_after": 1,
+    "active_count": 1,
+    "system_session_count": 1
+  },
+  "step4_next_login_clear": {
+    "http": 200,
+    "code": 200,
+    "A_status_after": 0,
+    "active_count": 0,
+    "system_session_count": 1,
+    "total_count": 22
+  },
+  "step5_send_creates_B": {
+    "send": {
+      "send_status": 200,
+      "send_code": 200,
+      "end": true,
+      "error": false,
+      "frames": 6
+    },
+    "B_status": 1,
+    "A_status_after_B": 0,
+    "active_count": 1,
+    "active_uuids": [
+      "9f3e995d-432e-41d3-93e9-7a0a3b26fca6"
+    ],
+    "system_session_count": 1
+  },
+  "step6_enter_history_A": {
+    "http": 200,
+    "code": 200,
+    "A_status": 1,
+    "B_status_after": 0,
+    "active_count": 1,
+    "system_session_count": 1
+  },
+  "step7_enter_system_history": {
+    "http": 200,
+    "code": 200,
+    "system_status": 1,
+    "A_status_after": 0,
+    "active_count": 1,
+    "system_session_count": 1
+  }
+}

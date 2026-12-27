@@ -12,6 +12,7 @@ import org.myfx.controls.aione.AiService.mapper.key_word_db.AiChatKeywordMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
 import org.myfx.controls.aione.AiService.utils.UUIDUtils;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,13 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
     public AiChatSession getChatSessionBySessionId(Long sessionId) {
         Integer userId = UserContext.getUserId();
         // 调用Mapper层按会话ID查询方法
+        return aiChatSessionMapper.selectBySessionIdAndUserId(sessionId, userId);
+    }
+
+    @Override
+    public AiChatSession getChatSessionBySessionId(Long sessionId, Integer userId) {
+        Assert.notNull(sessionId, "会话ID不能为空");
+        Assert.notNull(userId, "用户ID不能为空");
         return aiChatSessionMapper.selectBySessionIdAndUserId(sessionId, userId);
     }
 
@@ -295,7 +303,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
     public Long getInitializedSessionId(Integer userId) {
         log.debug("获取用户系统级别AI聊天会话ID，用户ID: {}", userId);
 
-        // 1. 调用Mapper获取用户的系统级别会话（已过滤status=1、is_system_session=1等条件，且仅返回1条）
+        // 1. 调用Mapper获取用户的系统级别会话（不区分活跃/关闭，同一用户仅一条）
         AiChatSession systemSession = aiChatSessionMapper.selectSystemSessionByUser(userId);
 
         // 2. 基础校验：系统会话是否存在
@@ -338,9 +346,56 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         return session;
     }
 
-    /**
-     * 获取当前登录用户的所有未回收对话
-     */
+    @Override
+    public AiChatSession getSystemSession() {
+        Integer userId = UserContext.getUserId();
+        if (userId == null) {
+            throw new BusinessException(401, "获取系统级会话失败：用户未登录");
+        }
+        AiChatSession systemSession = aiChatSessionMapper.selectSystemSessionByUser(userId);
+        if (systemSession == null) {
+            throw new BusinessException(404, "系统会话不存在");
+        }
+        return systemSession;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int clearActiveSessions() {
+        Integer userId = UserContext.getUserId();
+        if (userId == null) {
+            throw new BusinessException(401, "清空活跃会话失败：用户未登录");
+        }
+        int affectedRows = closeAllSessionsByUserId(userId);
+        log.info("登录进入空白对话页，清空用户{}的所有活跃会话，影响行数：{}", userId, affectedRows);
+        return affectedRows;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public AiChatSession activateSessionByUuid(String sessionUuid) {
+        Integer userId = UserContext.getUserId();
+        if (userId == null) {
+            throw new BusinessException(401, "切换会话失败：用户未登录");
+        }
+        if (sessionUuid == null || sessionUuid.isBlank()) {
+            throw new BusinessException(400, "会话UUID不能为空");
+        }
+
+        AiChatSession session = aiChatSessionMapper.selectBySessionUuidAndUserId(sessionUuid, userId);
+        if (session == null) {
+            throw new BusinessException(404, "会话不存在或无操作权限");
+        }
+
+        boolean activated = activateSessionByUserAndSession(userId, session.getSessionId());
+        if (!activated) {
+            throw new BusinessException(500, "会话激活失败");
+        }
+
+        AiChatSession latest = aiChatSessionMapper.selectBySessionIdAndUserId(session.getSessionId(), userId);
+        return latest != null ? latest : session;
+    }
+
     @Override
     public List<AiChatSession> listUserAllNormalSessions() {
         // 从上下文获取用户ID
@@ -378,7 +433,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         // 2. 查询会话（确认会话存在且有权限）
         AiChatSession session = aiChatSessionMapper.selectBySessionIdAndUserId(sessionId, userId);
         if (session == null) {
-            throw new RuntimeException("会话不存在或无操作权限");
+            throw new BusinessException(404, "会话不存在或无操作权限");
         }
 
         // 3. 仅当当前未置顶时，执行置顶操作（0=未置顶）
@@ -389,7 +444,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
                     sessionId, userId, 0, System.currentTimeMillis()
             );
             if (updateCount == 0) {
-                throw new RuntimeException("会话置顶失败，请重试");
+                throw new BusinessException(409, "会话置顶失败，请重试");
             }
             log.info("用户{}将会话{}置顶成功", userId, sessionId);
         } else {
@@ -410,7 +465,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         // 2. 查询会话（确认会话存在且有权限）
         AiChatSession session = aiChatSessionMapper.selectBySessionIdAndUserId(sessionId, userId);
         if (session == null) {
-            throw new RuntimeException("会话不存在或无操作权限");
+            throw new BusinessException(404, "会话不存在或无操作权限");
         }
 
         // 3. 仅当当前已置顶时，执行取消置顶操作（1=已置顶）
@@ -420,7 +475,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
                     sessionId, userId, 1, null
             );
             if (updateCount == 0) {
-                throw new RuntimeException("会话取消置顶失败，请重试");
+                throw new BusinessException(409, "会话取消置顶失败，请重试");
             }
             log.info("用户{}将会话{}取消置顶成功", userId, sessionId);
         } else {
@@ -463,21 +518,15 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         Assert.notNull(userId, "用户ID不能为空");
         Assert.notNull(sessionId, "会话ID不能为空");
 
-        // 2. 核心校验：检查该用户是否有任意活跃会话（语义更清晰）
-        int activeCount = aiChatSessionMapper.checkUserHasActiveSession(userId);
-        if (activeCount > 0) {
-            log.warn("用户{}已有活跃会话，禁止激活新会话：{}", userId, sessionId);
-            return false; // 已有活跃会话，返回失败
-        }
-
-        // 3. 补充校验：当前会话是否已激活（可选，防止重复激活同一会话）
-        int sessionActive = aiChatSessionMapper.checkSessionIsActive(userId, sessionId);
-        if (sessionActive > 0) {
-            log.warn("用户{}的会话{}已处于激活状态，无需重复激活", userId, sessionId);
+        // 2. 校验会话存在且属于当前用户
+        AiChatSession session = aiChatSessionMapper.selectBySessionIdAndUserId(sessionId, userId);
+        if (session == null) {
+            log.warn("用户{}的会话{}不存在或不属于该用户，无法激活", userId, sessionId);
             return false;
         }
 
-        // 4. 校验通过：激活指定会话
+        // 3. 先关闭该用户其他活跃会话，再激活目标会话，保证同一用户只有一个 ACTIVE
+        closeAllSessionsByUserId(userId);
         int affectedRows = aiChatSessionMapper.updateStatusToActiveByUserAndSession(userId, sessionId);
         if (affectedRows > 0) {
             log.info("用户{}的会话{}激活成功", userId, sessionId);
@@ -575,7 +624,7 @@ public class AiChatSessionServiceImpl implements AiChatSessionService {
         // 2. 物理删除会话及关联消息、系统提示词、关键词
         int deleted = deleteSessionCascade(sessionId, userId);
         if (deleted == 0) {
-            throw new RuntimeException("会话不存在或无操作权限");
+            throw new BusinessException(404, "会话不存在或无操作权限");
         }
         log.info("用户{}物理删除会话{}成功", userId, sessionId);
     }

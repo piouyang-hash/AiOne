@@ -10,6 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const CORPUS_FILE = path.join(__dirname, 'test-data', 'ai-reply-corpus.json');
 const MOCK_FILE = path.join(ROOT, 'mock-ai-reply.txt');
+const MOCK_METRICS_FILE = path.join(ROOT, 'mock-ai-metrics.log');
 const BASE = 'http://localhost:8080';
 const WS_URL = 'ws://localhost:8094/ws';
 const USER_ID = 1001;
@@ -48,6 +49,30 @@ function querySessionMessages(sessionUuid) {
         taskId: taskId || '',
         content: Buffer.from(hex || '', 'hex').toString('utf8'),
         splitContent: Buffer.from(splitHex || '', 'hex').toString('utf8')
+      };
+    });
+}
+
+function querySessionSummaries(sessionUuid) {
+  const sql = `
+    SELECT COALESCE(p.serial_number, 0), COALESCE(HEX(p.system_prompt), '')
+    FROM ai_chat_session_system_prompt p
+    JOIN ai_chat_session s ON p.session_id = s.session_id
+    WHERE s.session_uuid = '${sqlEscape(sessionUuid)}'
+      AND p.user_id = ${USER_ID}
+    ORDER BY p.serial_number;`;
+  const out = execFileSync(
+    'docker',
+    ['exec', MYSQL_CONTAINER, 'mysql', '-uroot', '-p' + (process.env.MYSQL_ROOT_PASSWORD || ''), '--default-character-set=utf8mb4', '-N', '-B', '-e', `USE ${MYSQL_DB}; ${sql}`],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+  return out.split(/\r?\n/)
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const [serial, hex] = line.split('\t');
+      return {
+        serial: Number(serial),
+        content: Buffer.from(hex || '', 'hex').toString('utf8')
       };
     });
 }
@@ -93,6 +118,32 @@ async function sendMessage(token, sessionUuid, message) {
   return { raw: json.data, taskId: parts.length >= 2 ? parts[1] : undefined };
 }
 
+async function setQueueHooks(exitDelayMs, unlockDelayMs) {
+  const res = await fetch(`${BASE}/test/queue-hooks`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ exitDelayMs, unlockDelayMs })
+  });
+  if (!res.ok) throw new Error(`set queue hooks failed: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function getQueueHooks() {
+  const res = await fetch(`${BASE}/test/queue-hooks`);
+  if (!res.ok) throw new Error(`get queue hooks failed: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function waitQueueHookActive(field, timeoutMs = 5000) {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    const state = await getQueueHooks();
+    if (state[field]) return state;
+    await sleep(20);
+  }
+  throw new Error(`队列测试钩子未进入目标窗口: ${field}`);
+}
+
 function parseFrame(raw) {
   let outer;
   try { outer = JSON.parse(raw); } catch { return null; }
@@ -135,7 +186,7 @@ async function main() {
 
   await new Promise((resolve, reject) => {
     ws.addEventListener('open', () => {
-      ws.send(`bind|${USER_ID}|AI_CHAT`);
+      ws.send(`bind|${token}|AI_CHAT`);
       resolve();
     });
     ws.addEventListener('error', reject, { once: true });
@@ -223,6 +274,88 @@ async function main() {
     return { sessionUuid: s, taskId: res.taskId, frames: frames.length, ends: ends.length, dbRows: rows.length };
   });
 
+  const runQueueLostWakeupCase = async (name, hookField, hookDelays) => {
+    fs.writeFileSync(MOCK_FILE, simpleText, 'utf8');
+    await setQueueHooks(hookDelays.exitDelayMs, hookDelays.unlockDelayMs);
+    const s = crypto.randomUUID();
+    try {
+      const a = await sendMessage(token, s, `${name}-第一条消息`);
+      await waitUntil(() => getFrames(s).some((f) => f.isEnd && f.taskId === a.taskId), 8000, `${name} first end`);
+      // 等旧消费者真正走进“最后一次检查队列为空之后、彻底退出之前”的窗口
+      await waitQueueHookActive(hookField, 5000);
+      const b = await sendMessage(token, s, `${name}-第二条消息`);
+      await waitUntil(() => getFrames(s).some((f) => f.isEnd && f.taskId === b.taskId), 4500, `${name} second end`);
+      const rows = await waitPlaceholderClean(s);
+      const users = rows.filter((r) => r.role === 1);
+      const assistants = rows.filter((r) => r.role === 2);
+      if (users.length !== 2 || assistants.length !== 2) {
+        throw new Error(`${name}: 期望 2 user + 2 assistant，实际 ${JSON.stringify(rows)}`);
+      }
+      const secondAssistant = assistants.find((r) => r.taskId === b.taskId);
+      if (!secondAssistant || secondAssistant.content !== simpleText) {
+        throw new Error(`${name}: 第二条消息的 AI 回复落库异常 ${JSON.stringify(assistants)}`);
+      }
+      const ends = getFrames(s).filter((f) => f.isEnd);
+      if (ends.length !== 2) throw new Error(`${name}: 期望 2 个 END，实际 ${ends.length}`);
+      return { sessionUuid: s, firstTask: a.taskId, secondTask: b.taskId, frames: getFrames(s).length, dbRows: rows.length };
+    } finally {
+      await setQueueHooks(0, 0).catch(() => {});
+    }
+  };
+
+  // 1.1 队列尾部丢唤醒窗口 A：消费者最后一次 getQueueSize=0 后、清理状态前，新消息入队
+  await run('queueLostWakeupAtExit', () => runQueueLostWakeupCase(
+    'queueLostWakeupAtExit', 'exitDelayActive', { exitDelayMs: 1200, unlockDelayMs: 0 }
+  ));
+
+  // 1.2 队列尾部丢唤醒窗口 B（内存版：最终清空 draining 标记前的 unlockDelay 窗口）
+  await run('queueLostWakeupBeforeUnlock', () => runQueueLostWakeupCase(
+    'queueLostWakeupBeforeUnlock', 'unlockDelayActive', { exitDelayMs: 0, unlockDelayMs: 1200 }
+  ));
+
+  // 1.3 滑动窗口总结：超过 20 条消息后用 SUMMARY 路由真正生成摘要并写入摘要表
+  await run('slidingWindowSummary', async () => {
+    const summaryReply = '滑动窗口测试回复。';
+    fs.writeFileSync(MOCK_FILE, summaryReply, 'utf8');
+    const s = crypto.randomUUID();
+    const sendAndWaitDb = async (i) => {
+      const res = await sendMessage(token, s, `摘要窗口第${i}轮`);
+      await waitUntil(() => getFrames(s).some((f) => f.isEnd && f.taskId === res.taskId), 8000, `summary turn ${i} end`);
+      await waitUntil(() => querySessionMessages(s).length === i * 2, 4000, `summary turn ${i} db`);
+    };
+    for (let i = 1; i <= 11; i++) {
+      await sendAndWaitDb(i);
+    }
+    await waitUntil(() => querySessionSummaries(s).length >= 1, 4000, 'sliding summary serial 1');
+    let summaries = querySessionSummaries(s);
+    if (summaries.length !== 1 || summaries[0].serial !== 1) {
+      throw new Error(`sliding summary expected only serial 1, got ${JSON.stringify(summaries)}`);
+    }
+    if (summaries[0].content === '总结完毕' || summaries[0].content !== summaryReply) {
+      throw new Error(`sliding summary content not from summary model: ${JSON.stringify(summaries)}`);
+    }
+    // 总数 24 时仍只应序列 1，不应重复总结
+    await sendAndWaitDb(12);
+    await sleep(300);
+    summaries = querySessionSummaries(s);
+    if (summaries.length !== 1) {
+      throw new Error(`sliding summary duplicated at total=24: ${JSON.stringify(summaries)}`);
+    }
+    // 总数到 32 时触发第二次总结，序列号递增到 2
+    for (let i = 13; i <= 16; i++) {
+      await sendAndWaitDb(i);
+    }
+    await waitUntil(() => querySessionSummaries(s).length >= 2, 4000, 'sliding summary serial 2');
+    summaries = querySessionSummaries(s);
+    if (summaries.length !== 2 || summaries[0].serial !== 1 || summaries[1].serial !== 2) {
+      throw new Error(`sliding summary expected serials [1,2], got ${JSON.stringify(summaries)}`);
+    }
+    if (summaries.some((x) => x.content === '总结完毕' || x.content !== summaryReply)) {
+      throw new Error(`sliding summary content invalid: ${JSON.stringify(summaries)}`);
+    }
+    return { sessionUuid: s, serials: summaries.map((x) => x.serial), dbRows: querySessionMessages(s).length };
+  });
+
   // 2. 句中取消：旧任务最多再推 2 个内容分片 + 恰好 1 个 END
   await run('rapidCancelMidSentence', async () => {
     fs.writeFileSync(MOCK_FILE, midCancelText, 'utf8');
@@ -275,6 +408,105 @@ async function main() {
       throw new Error(`old task splitContent contains unseen 4th sentence: ${JSON.stringify(oldAssistantRows[0].splitContent)}`);
     }
     return { sessionUuid: s, aEnds: aEnds.length, bEnds: bEnds.length, aFramesAfterCancel: aContentAfterSplit.length, dbRows: rows.length, persistedMatchesVisible: true };
+  });
+
+  // 2.1 取消后模型流必须真正停止产出，而不是只在下游停止推送
+  await run('rapidCancelStopsModelUpstream', async () => {
+    const modelStopText =
+      '第一句话已经完整说完并且长度足够触发切分。' +
+      '第二句话正在慢慢说，用户发了新消息以后，这一句应该完整说完再停。' +
+      '第三句话是取消后允许额外推送的第二个内容分片，说完这句就应该停止。' +
+      '第四句话是模型停止后的内容，绝对不应该被生成出来。' +
+      '第五句话同样不应该出现。' +
+      '第六句话用于拉长总输出，证明取消不是等全文生成完才结束。' +
+      '第七句话继续拉长文本，验证上游订阅确实被取消。' +
+      '第八句话继续补充内容，确保模型若未停止会持续输出很久。' +
+      '第九句话仍然不应该被生成。' +
+      '第十句话继续验证取消后的生成量上限。' +
+      '第十一句话用来拉开总量差距。' +
+      '第十二句话确认模型流在收尾后已经终止。' +
+      '第十三句话不会被前端看到。' +
+      '第十四句话也不会被数据库保存。' +
+      '第十五句话说明取消必须在上游生效。' +
+      '第十六句话是全文的最后一句，正常情况下耗时接近全文长度。';
+    const fourthStart = modelStopText.indexOf('第四句话');
+    const totalChars = [...modelStopText].length;
+    const maxInFlightChars = 32; // 模型/反应式链路取消传播允许的少量在途字符上限
+    fs.writeFileSync(MOCK_FILE, '__REPORT__ ' + modelStopText, 'utf8');
+    if (fs.existsSync(MOCK_METRICS_FILE)) fs.unlinkSync(MOCK_METRICS_FILE);
+
+    const s = crypto.randomUUID();
+    let aTask, bTask;
+    let triggered = false;
+    const oldHandler = (ev) => {
+      const f = parseFrame(ev.data);
+      if (!f || f.sessionUuid !== s) return;
+      if (!triggered && f.isFirst && aTask) {
+        triggered = true;
+        sendMessage(token, s, '新消息：打断后验证模型已停止').then((r) => { bTask = r.taskId; });
+      }
+    };
+    ws.addEventListener('message', oldHandler);
+    const a = await sendMessage(token, s, '旧问题：验证取消会真正停止模型');
+    aTask = a.taskId;
+    await waitUntil(() => bTask, 5000, 'model stop second task submitted');
+    await waitUntil(() => {
+      const fsx = getFrames(s);
+      return fsx.some((f) => f.isEnd && f.taskId === aTask) && fsx.some((f) => f.isEnd && f.taskId === bTask);
+    }, 12000, 'model stop both tasks end');
+    ws.removeEventListener('message', oldHandler);
+
+    const frames = getFrames(s);
+    const aFrames = frames.filter((f) => f.taskId === aTask);
+    const bFrames = frames.filter((f) => f.taskId === bTask);
+    const aEnds = aFrames.filter((f) => f.isEnd);
+    const bEnds = bFrames.filter((f) => f.isEnd);
+    if (aEnds.length !== 1) throw new Error(`old task expected 1 END, got ${aEnds.length}`);
+    if (bEnds.length !== 1) throw new Error(`new task expected 1 END, got ${bEnds.length}`);
+    if (aFrames.some((f) => f.isError) || bFrames.some((f) => f.isError)) throw new Error('unexpected error frame');
+    if (aFrames.some((f) => f.text && f.text.includes('第四句话'))) throw new Error('old task pushed 4th sentence');
+
+    const rows = await waitPlaceholderClean(s);
+    const oldAssistantRows = rows.filter((r) => r.role === 2 && r.taskId === aTask);
+    if (oldAssistantRows.length !== 1) throw new Error(`old task expected 1 assistant row, got ${JSON.stringify(oldAssistantRows)}`);
+    const oldVisibleText = aFrames.filter((f) => !f.isEnd && !f.isError && f.text).map((f) => f.text).join('');
+    if (oldAssistantRows[0].content !== oldVisibleText) {
+      throw new Error(`old task persisted content mismatch visible frames: db=${JSON.stringify(oldAssistantRows[0].content)} visible=${JSON.stringify(oldVisibleText)}`);
+    }
+    if (oldAssistantRows[0].content.includes('第四句话') || oldAssistantRows[0].splitContent.includes('第四句话')) {
+      throw new Error(`old task persisted unseen 4th sentence: content=${JSON.stringify(oldAssistantRows[0].content)} split=${oldAssistantRows[0].splitContent}`);
+    }
+
+    if (!fs.existsSync(MOCK_METRICS_FILE)) throw new Error('mock model metrics file missing');
+    const metricLines = fs.readFileSync(MOCK_METRICS_FILE, 'utf8')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.toLowerCase().startsWith('signal=cancel'));
+    if (metricLines.length !== 1) {
+      throw new Error(`expected exactly 1 ON_CANCEL model metric, got ${JSON.stringify(metricLines)}`);
+    }
+    const metric = Object.fromEntries(metricLines[0].split(/\s+/).map((kv) => kv.split('=')));
+    const emitted = Number(metric.emitted);
+    if (!Number.isFinite(emitted)) throw new Error(`invalid emitted metric: ${metricLines[0]}`);
+    if (emitted >= totalChars) {
+      throw new Error(`model was not stopped by cancel: emitted=${emitted} total=${totalChars}`);
+    }
+    if (emitted > fourthStart + maxInFlightChars) {
+      throw new Error(`model did not stop promptly after cancel: emitted=${emitted} fourthStart=${fourthStart} inFlightAllowance=${maxInFlightChars} full=${JSON.stringify(modelStopText)}`);
+    }
+    if (emitted > totalChars * 0.35) {
+      throw new Error(`model generated too much after cancel: emitted=${emitted} total=${totalChars}`);
+    }
+    return {
+      sessionUuid: s,
+      aEnds: aEnds.length,
+      bEnds: bEnds.length,
+      modelSignal: metric.signal,
+      modelEmitted: emitted,
+      fourthStart,
+      totalChars,
+      persistedMatchesVisible: true
+    };
   });
 
   // 3. 末尾边界：旧回复只剩 END 时打断，不出现双 END

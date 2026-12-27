@@ -12,7 +12,10 @@ import org.springframework.web.multipart.MultipartFile;
 @Schema(description = "AI角色新增请求参数")
 public class AiRoleAddDTO {
 
-    @Schema(description = "角色基础描述（如：售后客服AI、生日祝福AI）", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "角色名称（给用户看的展示名，如：售后客服AI、生日祝福AI）", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String name;
+
+    @Schema(description = "角色简介（给用户看的描述）", requiredMode = Schema.RequiredMode.REQUIRED)
     private String roleDesc;
 
     @Schema(description = "人设核心定义（AI性格/身份描述）", requiredMode = Schema.RequiredMode.REQUIRED)

@@ -2,6 +2,7 @@ package org.myfx.controls.aione.AiService.service.base.my_memory_db.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.myfx.controls.aione.AiService.common.my_memory_db.HobbyEnum;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.myfx.controls.aione.AiService.entity.my_memory_db.BaseHobby;
 import org.myfx.controls.aione.AiService.mapper.my_memory_db.BaseHobbyMapper;
 import org.myfx.controls.aione.AiService.service.base.my_memory_db.BaseHobbyService;
@@ -32,7 +33,7 @@ public class BaseHobbyServiceImpl implements BaseHobbyService {
         BaseHobby existHobby = baseHobbyMapper.selectByName(hobbyName);
         if (existHobby != null) {
             // 抛运行时错误，简单实现幂等（避免重复插入）
-            throw new RuntimeException("运行时错误：爱好【" + hobbyName.getDesc() + "】已存在，禁止重复新增");
+            throw new BusinessException(409, "爱好【" + hobbyName.getDesc() + "】已存在，禁止重复新增");
         }
 
         // 组装BaseHobby实体（仅填写核心字段hobbyName）

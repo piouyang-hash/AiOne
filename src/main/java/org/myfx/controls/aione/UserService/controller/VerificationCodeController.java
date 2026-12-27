@@ -14,6 +14,7 @@ import org.myfx.controls.aione.ServiceCommon.SwaggerResponseConstants;
 import org.myfx.controls.aione.ServiceCommon.annotation.*;
 import org.myfx.controls.aione.UserService.service.VerificationService;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -127,7 +128,7 @@ public class VerificationCodeController {
         // ---------------------- 测试版验证码校验逻辑（测试阶段使用） ----------------------
         String testCode = "111111";
         if (!testCode.equals(code)) {
-            throw new RuntimeException("测试阶段仅支持验证码：111111");
+            throw new BusinessException(400, "测试阶段仅支持验证码：111111");
         }
 
         // ---------------------- 正式版验证码校验逻辑（测试完可恢复，当前注释掉） ----------------------

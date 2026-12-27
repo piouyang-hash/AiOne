@@ -71,6 +71,13 @@ public class RequestContextAspect {
             } catch (Throwable e) {
                 // 现在可以安全使用final变量methodName
                 log.error("[RequestContextAspect] 请求执行异常（目标方法：{}）", methodName, e);
+                // 保留原始运行时异常，避免鉴权/限流等自定义异常被包成 RuntimeException 后统一变成 500
+                if (e instanceof RuntimeException runtimeException) {
+                    throw runtimeException;
+                }
+                if (e instanceof Error error) {
+                    throw error;
+                }
                 throw new RuntimeException(e);
             }
         });

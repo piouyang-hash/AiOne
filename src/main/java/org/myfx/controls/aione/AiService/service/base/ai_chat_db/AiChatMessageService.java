@@ -142,6 +142,21 @@ public interface AiChatMessageService {
     AiChatMessage getUniqueParentAssociatedMessage(Long parentMsgId, Long sessionId);
 
     /**
+     * 按消息ID+会话ID+用户ID查询单条消息（防越权）
+     */
+    AiChatMessage getMessageById(Long messageId, Long sessionId, Integer userId);
+
+    /**
+     * 查询会话最后一条可见消息（role=用户/AI，且 is_temp=0）
+     */
+    AiChatMessage getLatestVisibleMessage(Long sessionId, Integer userId);
+
+    /**
+     * 按父消息ID+会话ID+用户ID查询对应的用户消息（role=USER）
+     */
+    AiChatMessage getUserMessageByParentMsgId(Long parentMsgId, Long sessionId, Integer userId);
+
+    /**
      * 【事务版】合并插入用户消息+AI回复消息
      * 两个操作在同一个事务中，要么都成功，要么都回滚
      *

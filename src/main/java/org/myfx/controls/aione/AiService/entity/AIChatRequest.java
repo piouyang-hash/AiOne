@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import org.myfx.controls.aione.AiService.aiClient.SpringAiPromptConvertUtil;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatMessage;
 import org.myfx.controls.aione.AiService.utils.ConversationIdUtil;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -121,7 +122,7 @@ public class AIChatRequest {
         String newSystemPromptText;
         if (this.systemPrompt == null || !StringUtils.hasText(this.systemPrompt.getText())) {
             // 场景1：原有 systemPrompt 为空，直接使用历史摘要作为新内容
-            throw new RuntimeException("系统提示词不能为空！");
+            throw new BusinessException(400, "系统提示词不能为空！");
         } else {
             // 场景2：原有 systemPrompt 有内容，拼接（原有内容 + 历史摘要）
             newSystemPromptText = this.systemPrompt.getText() + historySummaryStr;

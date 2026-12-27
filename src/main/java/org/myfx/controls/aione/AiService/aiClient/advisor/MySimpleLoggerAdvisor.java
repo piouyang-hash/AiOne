@@ -12,14 +12,15 @@ import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.model.ModelOptionsUtils;
+import org.springframework.ai.util.JacksonUtils;
 import org.springframework.lang.Nullable;
 import reactor.core.publisher.Flux;
 
 // 注意：请确保引入了所有必要的依赖类（如ChatClientRequest、ChatResponse等）
 public class MySimpleLoggerAdvisor implements CallAdvisor, StreamAdvisor {
     public static final Function<ChatClientRequest, String> DEFAULT_REQUEST_TO_STRING = ChatClientRequest::toString;
-    public static final Function<ChatResponse, String> DEFAULT_RESPONSE_TO_STRING = ModelOptionsUtils::toJsonStringPrettyPrinter;
+    public static final Function<ChatResponse, String> DEFAULT_RESPONSE_TO_STRING =
+            response -> JacksonUtils.getDefaultJsonMapper().writerWithDefaultPrettyPrinter().writeValueAsString(response);
     private static final Logger logger = LoggerFactory.getLogger(MySimpleLoggerAdvisor.class);
     private final Function<ChatClientRequest, String> requestToString;
     private final Function<ChatResponse, String> responseToString;

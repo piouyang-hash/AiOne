@@ -37,7 +37,10 @@ public class ChannelManager {
     public void unbind(Channel channel) {
         Integer userId = channel.attr(USER_ID_KEY).get();
         if (userId != null) {
-            USER_CHANNEL_MAP.remove(userId);
+            // 只移除当前通道自己的映射：
+            // 同一用户重连时 bind 会把 map 指向新通道，旧通道异步 close 触发的 unbind
+            // 不能把刚刚绑定的新通道误删掉，否则后续推送全部报“用户不在线”。
+            USER_CHANNEL_MAP.remove(userId, channel);
         }
     }
 

@@ -1,0 +1,2559 @@
+{
+  "scenario": "dense_chat",
+  "seed": 2026,
+  "days": 7,
+  "proactive": [
+    {
+      "id": "evt-0009",
+      "simMinute": 405.0,
+      "clock": "06:45",
+      "reason": "longing",
+      "motive": "想找他说话：已经 166 小时 39 分钟 没有互动，孤独值 0.612 超过阈值 0.43（安全感 0.62 / 委屈 0）",
+      "meta": {
+        "sinceUserMin": 9999,
+        "sinceOutMin": 9999,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.107,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.107,
+      "activityId": null
+    },
+    {
+      "id": "evt-0021",
+      "simMinute": 710.0,
+      "clock": "11:50",
+      "reason": "deferred_reply",
+      "motive": "之前 11:00 用户来过消息，当时正在上午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 302,
+        "unansweredBefore": 0,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.111,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.111,
+      "activityId": null
+    },
+    {
+      "id": "evt-0029",
+      "simMinute": 794.0,
+      "clock": "13:14",
+      "reason": "deferred_reply",
+      "motive": "之前 13:00 用户来过消息，当时正在回家午休，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 74,
+        "unansweredBefore": 0,
+        "proactiveToday": 3,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.038,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.038,
+      "activityId": null
+    },
+    {
+      "id": "evt-0043",
+      "simMinute": 1042.0,
+      "clock": "17:22",
+      "reason": "deferred_reply",
+      "motive": "之前 17:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 245,
+        "unansweredBefore": 0,
+        "proactiveToday": 4,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.126,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.126,
+      "activityId": null
+    },
+    {
+      "id": "evt-0052",
+      "simMinute": 1157.0,
+      "clock": "19:17",
+      "reason": "deferred_reply",
+      "motive": "之前 19:00 用户来过消息，当时正在在家写作业，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 77,
+        "unansweredBefore": 0,
+        "proactiveToday": 5,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.677,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.677,
+      "activityId": null
+    },
+    {
+      "id": "evt-0061",
+      "simMinute": 1234.0,
+      "clock": "20:34",
+      "reason": "deferred_reply",
+      "motive": "之前 20:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 74,
+        "unansweredBefore": 0,
+        "proactiveToday": 6,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.207,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.207,
+      "activityId": null
+    },
+    {
+      "id": "evt-0070",
+      "simMinute": 1347.0,
+      "clock": "22:27",
+      "reason": "deferred_reply",
+      "motive": "之前 22:00 用户来过消息，当时正在网吧打游戏，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 87,
+        "unansweredBefore": 0,
+        "proactiveToday": 7,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.647,
+        "night": null
+      },
+      "dateKey": "2026-12-21",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.647,
+      "activityId": null
+    },
+    {
+      "id": "evt-0081",
+      "simMinute": 1848.0,
+      "clock": "06:48",
+      "reason": "longing",
+      "motive": "想找他说话：已经 8 小时 18 分钟 没有互动，孤独值 0.648 超过阈值 0.43（安全感 0.834 / 委屈 0）",
+      "meta": {
+        "sinceUserMin": 498,
+        "sinceOutMin": 498,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.219,
+        "night": null
+      },
+      "dateKey": "2026-12-22",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.219,
+      "activityId": null
+    },
+    {
+      "id": "evt-0093",
+      "simMinute": 2150.0,
+      "clock": "11:50",
+      "reason": "deferred_reply",
+      "motive": "之前 11:00 用户来过消息，当时正在上午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 299,
+        "unansweredBefore": 0,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.201,
+        "night": null
+      },
+      "dateKey": "2026-12-22",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.201,
+      "activityId": null
+    },
+    {
+      "id": "evt-0101",
+      "simMinute": 2248.0,
+      "clock": "13:28",
+      "reason": "deferred_reply",
+      "motive": "之前 13:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 88,
+        "unansweredBefore": 0,
+        "proactiveToday": 3,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.082,
+        "night": null
+      },
+      "dateKey": "2026-12-22",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.082,
+      "activityId": null
+    },
+    {
+      "id": "evt-0113",
+      "simMinute": 2440.0,
+      "clock": "16:40",
+      "reason": "deferred_reply",
+      "motive": "之前 16:00 用户来过消息，当时正在下午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 189,
+        "unansweredBefore": 0,
+        "proactiveToday": 4,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.187,
+        "night": null
+      },
+      "dateKey": "2026-12-22",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.187,
+      "activityId": null
+    },
+    {
+      "id": "evt-0130",
+      "simMinute": 2645.0,
+      "clock": "20:05",
+      "reason": "deferred_reply",
+      "motive": "之前 20:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 125,
+        "unansweredBefore": 0,
+        "proactiveToday": 5,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.35,
+        "night": null
+      },
+      "dateKey": "2026-12-22",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.35,
+      "activityId": null
+    },
+    {
+      "id": "evt-0139",
+      "simMinute": 2741.0,
+      "clock": "21:41",
+      "reason": "deferred_reply",
+      "motive": "之前 21:00 用户来过消息，当时正在网吧打游戏，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 93,
+        "unansweredBefore": 0,
+        "proactiveToday": 6,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.263,
+        "night": null
+      },
+      "dateKey": "2026-12-22",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.263,
+      "activityId": null
+    },
+    {
+      "id": "evt-0152",
+      "simMinute": 3086.0,
+      "clock": "03:26",
+      "reason": "night_wake",
+      "motive": "做噩梦惊醒了（「教室空无一人，灯一盏一盏灭掉」），心里发慌、缓不过来；看了一眼时间（03:26），犹豫了 14 分钟，怕吵醒他，最后还是没忍住想发条消息",
+      "meta": {
+        "sinceUserMin": 326,
+        "sinceOutMin": 326,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.072,
+        "night": {
+          "cause": "nightmare",
+          "severity": 0.523,
+          "drive": 0.712,
+          "deliberationMin": 14.0,
+          "awakeMin": 18,
+          "clock": "03:26",
+          "scene": "教室空无一人，灯一盏一盏灭掉"
+        }
+      },
+      "dateKey": "2026-12-23",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.072,
+      "activityId": null
+    },
+    {
+      "id": "evt-0163",
+      "simMinute": 3323.0,
+      "clock": "07:23",
+      "reason": "bored",
+      "motive": "有点无聊：正在去学校路上（已经 13 分钟），手头这事没什么意思，想找他随便说两句（无聊值 0.33938882596096775）",
+      "meta": {
+        "sinceUserMin": 234,
+        "sinceOutMin": 234,
+        "unansweredBefore": 0,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.316,
+        "night": null
+      },
+      "dateKey": "2026-12-23",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.316,
+      "activityId": null
+    },
+    {
+      "id": "evt-0173",
+      "simMinute": 3590.0,
+      "clock": "11:50",
+      "reason": "deferred_reply",
+      "motive": "之前 11:00 用户来过消息，当时正在上午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 264,
+        "unansweredBefore": 0,
+        "proactiveToday": 3,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.267,
+        "night": null
+      },
+      "dateKey": "2026-12-23",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.267,
+      "activityId": null
+    },
+    {
+      "id": "evt-0181",
+      "simMinute": 3661.0,
+      "clock": "13:01",
+      "reason": "deferred_reply",
+      "motive": "之前 13:00 用户来过消息，当时正在回家午休，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 61,
+        "unansweredBefore": 0,
+        "proactiveToday": 4,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.197,
+        "night": null
+      },
+      "dateKey": "2026-12-23",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.197,
+      "activityId": null
+    },
+    {
+      "id": "evt-0198",
+      "simMinute": 3923.0,
+      "clock": "17:23",
+      "reason": "deferred_reply",
+      "motive": "之前 17:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 259,
+        "unansweredBefore": 0,
+        "proactiveToday": 5,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.322,
+        "night": null
+      },
+      "dateKey": "2026-12-23",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.322,
+      "activityId": null
+    },
+    {
+      "id": "evt-0211",
+      "simMinute": 4116.0,
+      "clock": "20:36",
+      "reason": "deferred_reply",
+      "motive": "之前 20:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 156,
+        "unansweredBefore": 0,
+        "proactiveToday": 6,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.756,
+        "night": null
+      },
+      "dateKey": "2026-12-23",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.756,
+      "activityId": null
+    },
+    {
+      "id": "evt-0238",
+      "simMinute": 4721.0,
+      "clock": "06:41",
+      "reason": "longing",
+      "motive": "想找他说话：已经 8 小时 41 分钟 没有互动，孤独值 0.713 超过阈值 0.43（安全感 0.771 / 委屈 0）",
+      "meta": {
+        "sinceUserMin": 521,
+        "sinceOutMin": 521,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.042,
+        "night": null
+      },
+      "dateKey": "2026-12-24",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.042,
+      "activityId": null
+    },
+    {
+      "id": "evt-0254",
+      "simMinute": 5030.0,
+      "clock": "11:50",
+      "reason": "deferred_reply",
+      "motive": "之前 11:00 用户来过消息，当时正在上午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 306,
+        "unansweredBefore": 0,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.257,
+        "night": null
+      },
+      "dateKey": "2026-12-24",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.257,
+      "activityId": null
+    },
+    {
+      "id": "evt-0277",
+      "simMinute": 5320.0,
+      "clock": "16:40",
+      "reason": "deferred_reply",
+      "motive": "之前 16:00 用户来过消息，当时正在下午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 220,
+        "unansweredBefore": 0,
+        "proactiveToday": 3,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.22,
+        "night": null
+      },
+      "dateKey": "2026-12-24",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.22,
+      "activityId": null
+    },
+    {
+      "id": "evt-0295",
+      "simMinute": 5597.0,
+      "clock": "21:17",
+      "reason": "deferred_reply",
+      "motive": "之前 21:00 用户来过消息，当时正在在家写作业，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 77,
+        "unansweredBefore": 0,
+        "proactiveToday": 4,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.306,
+        "night": null
+      },
+      "dateKey": "2026-12-24",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.306,
+      "activityId": null
+    },
+    {
+      "id": "evt-0328",
+      "simMinute": 6164.0,
+      "clock": "06:44",
+      "reason": "share_state",
+      "motive": "想把此刻的状态分享出去：感冒了（流鼻涕、打喷嚏、咳嗽、低烧 37.9℃、没力气、没胃口，病程第 2 天，最难受的时候），人昏昏沉沉的，想跟他说说难受",
+      "meta": {
+        "sinceUserMin": 524,
+        "sinceOutMin": 524,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.097,
+        "night": null
+      },
+      "dateKey": "2026-12-25",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.097,
+      "activityId": null
+    },
+    {
+      "id": "evt-0344",
+      "simMinute": 6470.0,
+      "clock": "11:50",
+      "reason": "deferred_reply",
+      "motive": "之前 11:00 用户来过消息，当时正在上午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 303,
+        "unansweredBefore": 0,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.187,
+        "night": null
+      },
+      "dateKey": "2026-12-25",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.187,
+      "activityId": null
+    },
+    {
+      "id": "evt-0360",
+      "simMinute": 6760.0,
+      "clock": "16:40",
+      "reason": "deferred_reply",
+      "motive": "之前 16:00 用户来过消息，当时正在下午上课，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 220,
+        "unansweredBefore": 0,
+        "proactiveToday": 3,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.068,
+        "night": null
+      },
+      "dateKey": "2026-12-25",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.068,
+      "activityId": null
+    },
+    {
+      "id": "evt-0380",
+      "simMinute": 7073.0,
+      "clock": "21:53",
+      "reason": "deferred_reply",
+      "motive": "之前 21:00 用户来过消息，当时正在在家写作业，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 113,
+        "unansweredBefore": 0,
+        "proactiveToday": 4,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.591,
+        "night": null
+      },
+      "dateKey": "2026-12-25",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.591,
+      "activityId": null
+    },
+    {
+      "id": "evt-0396",
+      "simMinute": 7603.0,
+      "clock": "06:43",
+      "reason": "longing",
+      "motive": "想找他说话：已经 8 小时 43 分钟 没有互动，孤独值 0.68 超过阈值 0.43（安全感 0.807 / 委屈 0.026）",
+      "meta": {
+        "sinceUserMin": 523,
+        "sinceOutMin": 523,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.08,
+        "night": null
+      },
+      "dateKey": "2026-12-26",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.08,
+      "activityId": null
+    },
+    {
+      "id": "evt-0400",
+      "simMinute": 7678.0,
+      "clock": "07:58",
+      "reason": "bored",
+      "motive": "有点无聊：正在在家养病（已经 49 分钟），手头这事没什么意思，想找他随便说两句（无聊值 0.6519660706972021）",
+      "meta": {
+        "sinceUserMin": 72,
+        "sinceOutMin": 72,
+        "unansweredBefore": 0,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.142,
+        "night": null
+      },
+      "dateKey": "2026-12-26",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.142,
+      "activityId": null
+    },
+    {
+      "id": "evt-0413",
+      "simMinute": 7806.0,
+      "clock": "10:06",
+      "reason": "deferred_reply",
+      "motive": "之前 10:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 66,
+        "unansweredBefore": 0,
+        "proactiveToday": 3,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.185,
+        "night": null
+      },
+      "dateKey": "2026-12-26",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.185,
+      "activityId": null
+    },
+    {
+      "id": "evt-0432",
+      "simMinute": 8002.0,
+      "clock": "13:22",
+      "reason": "deferred_reply",
+      "motive": "之前 13:00 用户来过消息，当时正在回家午休，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 82,
+        "unansweredBefore": 0,
+        "proactiveToday": 4,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.566,
+        "night": null
+      },
+      "dateKey": "2026-12-26",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.566,
+      "activityId": null
+    },
+    {
+      "id": "evt-0459",
+      "simMinute": 8453.0,
+      "clock": "20:53",
+      "reason": "deferred_reply",
+      "motive": "之前 20:00 用户来过消息，当时正在网吧打游戏，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 173,
+        "unansweredBefore": 0,
+        "proactiveToday": 5,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.217,
+        "night": null
+      },
+      "dateKey": "2026-12-26",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.217,
+      "activityId": null
+    },
+    {
+      "id": "evt-0479",
+      "simMinute": 9042.0,
+      "clock": "06:42",
+      "reason": "longing",
+      "motive": "想找他说话：已经 8 小时 42 分钟 没有互动，孤独值 0.693 超过阈值 0.43（安全感 0.88 / 委屈 0.007）",
+      "meta": {
+        "sinceUserMin": 522,
+        "sinceOutMin": 522,
+        "unansweredBefore": 0,
+        "proactiveToday": 1,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.038,
+        "night": null
+      },
+      "dateKey": "2026-12-27",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.038,
+      "activityId": null
+    },
+    {
+      "id": "evt-0489",
+      "simMinute": 9197.0,
+      "clock": "09:17",
+      "reason": "deferred_reply",
+      "motive": "之前 09:00 用户来过消息，当时正在图书馆自习，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 152,
+        "unansweredBefore": 0,
+        "proactiveToday": 2,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.188,
+        "night": null
+      },
+      "dateKey": "2026-12-27",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.188,
+      "activityId": null
+    },
+    {
+      "id": "evt-0499",
+      "simMinute": 9323.0,
+      "clock": "11:23",
+      "reason": "deferred_reply",
+      "motive": "之前 11:00 用户来过消息，当时正在网吧打游戏，没法回；现在结束了，想回他",
+      "meta": {
+        "sinceUserMin": 0,
+        "sinceOutMin": 83,
+        "unansweredBefore": 0,
+        "proactiveToday": 3,
+        "minGapMin": 70.0,
+        "dailyCap": 5.0,
+        "persona": "extrovert",
+        "ignoreDamp": 1.0,
+        "shareDrive": 0.498,
+        "night": null
+      },
+      "dateKey": "2026-12-27",
+      "unansweredAfter": null,
+      "proactiveToday": null,
+      "awaitingReply": null,
+      "shareDrive": 0.498,
+      "activityId": null
+    }
+  ],
+  "interactions": [
+    {
+      "at": 408,
+      "day": 1,
+      "clock": "06:48",
+      "tag": "reply:evt-0009",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 540,
+      "day": 1,
+      "clock": "09:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），09:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 600,
+      "day": 1,
+      "clock": "10:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），10:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 660,
+      "day": 1,
+      "clock": "11:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），11:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 713,
+      "day": 1,
+      "clock": "11:53",
+      "tag": "reply:evt-0021",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 720,
+      "day": 1,
+      "clock": "12:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 780,
+      "day": 1,
+      "clock": "13:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "nap",
+        "detail": "正在回家午休（家），13:00–13:14：午休中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 797,
+      "day": 1,
+      "clock": "13:17",
+      "tag": "reply:evt-0029",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 840,
+      "day": 1,
+      "clock": "14:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），14:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 900,
+      "day": 1,
+      "clock": "15:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），15:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 960,
+      "day": 1,
+      "clock": "16:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），16:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 1020,
+      "day": 1,
+      "clock": "17:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），17:00–17:22：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 1045,
+      "day": 1,
+      "clock": "17:25",
+      "tag": "reply:evt-0043",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 1080,
+      "day": 1,
+      "clock": "18:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 1140,
+      "day": 1,
+      "clock": "19:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "homework",
+        "detail": "正在在家写作业（家），19:00–19:17：写作业中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 1160,
+      "day": 1,
+      "clock": "19:20",
+      "tag": "reply:evt-0052",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 1200,
+      "day": 1,
+      "clock": "20:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），20:00–20:34：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 1237,
+      "day": 1,
+      "clock": "20:37",
+      "tag": "reply:evt-0061",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 1260,
+      "day": 1,
+      "clock": "21:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 1320,
+      "day": 1,
+      "clock": "22:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "gaming",
+        "detail": "正在网吧打游戏（网吧），22:00–22:27：开黑中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 1350,
+      "day": 1,
+      "clock": "22:30",
+      "tag": "reply:evt-0070",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 1851,
+      "day": 2,
+      "clock": "06:51",
+      "tag": "reply:evt-0081",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 1980,
+      "day": 2,
+      "clock": "09:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），09:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2040,
+      "day": 2,
+      "clock": "10:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），10:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2100,
+      "day": 2,
+      "clock": "11:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），11:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2153,
+      "day": 2,
+      "clock": "11:53",
+      "tag": "reply:evt-0093",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2160,
+      "day": 2,
+      "clock": "12:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2220,
+      "day": 2,
+      "clock": "13:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），13:00–13:28：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2251,
+      "day": 2,
+      "clock": "13:31",
+      "tag": "reply:evt-0101",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2280,
+      "day": 2,
+      "clock": "14:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），14:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2340,
+      "day": 2,
+      "clock": "15:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），15:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2400,
+      "day": 2,
+      "clock": "16:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），16:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2443,
+      "day": 2,
+      "clock": "16:43",
+      "tag": "reply:evt-0113",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2460,
+      "day": 2,
+      "clock": "17:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2520,
+      "day": 2,
+      "clock": "18:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2580,
+      "day": 2,
+      "clock": "19:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "homework",
+        "detail": "正在在家写作业（家），19:00–19:14：写作业中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2640,
+      "day": 2,
+      "clock": "20:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），20:00–20:05：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2648,
+      "day": 2,
+      "clock": "20:08",
+      "tag": "reply:evt-0130",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2700,
+      "day": 2,
+      "clock": "21:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "gaming",
+        "detail": "正在网吧打游戏（网吧），21:00–21:41：开黑中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 2744,
+      "day": 2,
+      "clock": "21:44",
+      "tag": "reply:evt-0139",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 2760,
+      "day": 2,
+      "clock": "22:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 3089,
+      "day": 3,
+      "clock": "03:29",
+      "tag": "reply:evt-0152",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 3326,
+      "day": 3,
+      "clock": "07:26",
+      "tag": "reply:evt-0163",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 3420,
+      "day": 3,
+      "clock": "09:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），09:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3480,
+      "day": 3,
+      "clock": "10:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），10:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3540,
+      "day": 3,
+      "clock": "11:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），11:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3593,
+      "day": 3,
+      "clock": "11:53",
+      "tag": "reply:evt-0173",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 3600,
+      "day": 3,
+      "clock": "12:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 3660,
+      "day": 3,
+      "clock": "13:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "nap",
+        "detail": "正在回家午休（家），13:00–13:01：午休中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3664,
+      "day": 3,
+      "clock": "13:04",
+      "tag": "reply:evt-0181",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 3720,
+      "day": 3,
+      "clock": "14:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），14:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3780,
+      "day": 3,
+      "clock": "15:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），15:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3840,
+      "day": 3,
+      "clock": "16:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），16:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3900,
+      "day": 3,
+      "clock": "17:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），17:00–17:23：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 3926,
+      "day": 3,
+      "clock": "17:26",
+      "tag": "reply:evt-0198",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 3960,
+      "day": 3,
+      "clock": "18:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 4020,
+      "day": 3,
+      "clock": "19:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "homework",
+        "detail": "正在在家写作业（家），19:00–19:18：写作业中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 4080,
+      "day": 3,
+      "clock": "20:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），20:00–20:36：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 4119,
+      "day": 3,
+      "clock": "20:39",
+      "tag": "reply:evt-0211",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 4140,
+      "day": 3,
+      "clock": "21:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 4200,
+      "day": 3,
+      "clock": "22:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 4724,
+      "day": 4,
+      "clock": "06:44",
+      "tag": "reply:evt-0238",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 4860,
+      "day": 4,
+      "clock": "09:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），09:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 4920,
+      "day": 4,
+      "clock": "10:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），10:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 4980,
+      "day": 4,
+      "clock": "11:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），11:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 5033,
+      "day": 4,
+      "clock": "11:53",
+      "tag": "reply:evt-0254",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5040,
+      "day": 4,
+      "clock": "12:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5100,
+      "day": 4,
+      "clock": "13:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5160,
+      "day": 4,
+      "clock": "14:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），14:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 5220,
+      "day": 4,
+      "clock": "15:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），15:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 5280,
+      "day": 4,
+      "clock": "16:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），16:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 5323,
+      "day": 4,
+      "clock": "16:43",
+      "tag": "reply:evt-0277",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5340,
+      "day": 4,
+      "clock": "17:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5400,
+      "day": 4,
+      "clock": "18:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5460,
+      "day": 4,
+      "clock": "19:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5520,
+      "day": 4,
+      "clock": "20:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5580,
+      "day": 4,
+      "clock": "21:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "homework",
+        "detail": "正在在家写作业（家），21:00–21:17：写作业中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 5600,
+      "day": 4,
+      "clock": "21:20",
+      "tag": "reply:evt-0295",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 5640,
+      "day": 4,
+      "clock": "22:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6167,
+      "day": 5,
+      "clock": "06:47",
+      "tag": "reply:evt-0328",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6300,
+      "day": 5,
+      "clock": "09:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），09:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 6360,
+      "day": 5,
+      "clock": "10:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），10:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 6420,
+      "day": 5,
+      "clock": "11:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_am",
+        "detail": "正在上午上课（学校），11:00–11:50：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 6473,
+      "day": 5,
+      "clock": "11:53",
+      "tag": "reply:evt-0344",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6480,
+      "day": 5,
+      "clock": "12:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6540,
+      "day": 5,
+      "clock": "13:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6600,
+      "day": 5,
+      "clock": "14:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），14:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 6660,
+      "day": 5,
+      "clock": "15:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），15:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 6720,
+      "day": 5,
+      "clock": "16:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "class_pm",
+        "detail": "正在下午上课（学校），16:00–16:40：上课中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 6763,
+      "day": 5,
+      "clock": "16:43",
+      "tag": "reply:evt-0360",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6780,
+      "day": 5,
+      "clock": "17:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6840,
+      "day": 5,
+      "clock": "18:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6900,
+      "day": 5,
+      "clock": "19:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 6960,
+      "day": 5,
+      "clock": "20:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7020,
+      "day": 5,
+      "clock": "21:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "homework",
+        "detail": "正在在家写作业（家），21:00–21:53：写作业中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 7076,
+      "day": 5,
+      "clock": "21:56",
+      "tag": "reply:evt-0380",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7080,
+      "day": 5,
+      "clock": "22:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7606,
+      "day": 6,
+      "clock": "06:46",
+      "tag": "reply:evt-0396",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7681,
+      "day": 6,
+      "clock": "08:01",
+      "tag": "reply:evt-0400",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7740,
+      "day": 6,
+      "clock": "09:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7800,
+      "day": 6,
+      "clock": "10:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），10:00–10:06：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 7809,
+      "day": 6,
+      "clock": "10:09",
+      "tag": "reply:evt-0413",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7860,
+      "day": 6,
+      "clock": "11:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7920,
+      "day": 6,
+      "clock": "12:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 7980,
+      "day": 6,
+      "clock": "13:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "nap",
+        "detail": "正在回家午休（家），13:00–13:22：午休中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 8005,
+      "day": 6,
+      "clock": "13:25",
+      "tag": "reply:evt-0432",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8040,
+      "day": 6,
+      "clock": "14:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8100,
+      "day": 6,
+      "clock": "15:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8160,
+      "day": 6,
+      "clock": "16:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8220,
+      "day": 6,
+      "clock": "17:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8280,
+      "day": 6,
+      "clock": "18:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8340,
+      "day": 6,
+      "clock": "19:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "exercise",
+        "detail": "正在操场锻炼（操场），19:00–19:28：锻炼中（手机放包里）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 8400,
+      "day": 6,
+      "clock": "20:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "gaming",
+        "detail": "正在网吧打游戏（网吧），20:00–20:53：开黑中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 8456,
+      "day": 6,
+      "clock": "20:56",
+      "tag": "reply:evt-0459",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8460,
+      "day": 6,
+      "clock": "21:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 8520,
+      "day": 6,
+      "clock": "22:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9045,
+      "day": 7,
+      "clock": "06:45",
+      "tag": "reply:evt-0479",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9180,
+      "day": 7,
+      "clock": "09:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "study",
+        "detail": "正在图书馆自习（图书馆），09:00–09:17：自习中（手机静音）：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 9200,
+      "day": 7,
+      "clock": "09:20",
+      "tag": "reply:evt-0489",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9240,
+      "day": 7,
+      "clock": "10:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9300,
+      "day": 7,
+      "clock": "11:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": false,
+      "queued": true,
+      "error": null,
+      "replyBlock": {
+        "code": "gaming",
+        "detail": "正在网吧打游戏（网吧），11:00–11:23：开黑中：不能回消息、不会主动发；先记下，结束后补回"
+      }
+    },
+    {
+      "at": 9326,
+      "day": 7,
+      "clock": "11:26",
+      "tag": "reply:evt-0499",
+      "text": "收到你的消息啦",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9360,
+      "day": 7,
+      "clock": "12:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9420,
+      "day": 7,
+      "clock": "13:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9480,
+      "day": 7,
+      "clock": "14:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9540,
+      "day": 7,
+      "clock": "15:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9600,
+      "day": 7,
+      "clock": "16:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9660,
+      "day": 7,
+      "clock": "17:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9720,
+      "day": 7,
+      "clock": "18:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9780,
+      "day": 7,
+      "clock": "19:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9840,
+      "day": 7,
+      "clock": "20:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9900,
+      "day": 7,
+      "clock": "21:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    },
+    {
+      "at": 9960,
+      "day": 7,
+      "clock": "22:00",
+      "tag": "user",
+      "text": "在忙吗，聊会儿",
+      "ok": true,
+      "canReply": true,
+      "queued": null,
+      "error": null
+    }
+  ]
+}

@@ -3,7 +3,7 @@ package org.myfx.controls.aione.AiService.aiClient.advisor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.AiService.aiClient.advisor.dto.ChatInformationDTO;
-import org.myfx.controls.aione.AiService.aiClient.tracking.StreamDeliveryTracker;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamFlowController;
 import org.myfx.controls.aione.AiService.service.upper.ChatMessageStoreService;
 import org.myfx.controls.aione.AiService.utils.SplitContentUtils;
 import org.springframework.ai.chat.client.ChatClientRequest;
@@ -19,6 +19,7 @@ import reactor.core.publisher.Flux;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 对话存储Advisor（简化版：仅打印用户消息和AI回复）
@@ -41,8 +42,16 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
         ChatInformationDTO chatInfoDTO = ChatInformationDTO.getFromContext(chatClientRequest.context());
         Assert.notNull(chatInfoDTO, "ChatInformationDTO 不能为空");
 
-        // 2. 执行【前置存储】：保存用户消息 + 创建AI流式占位符
-        chatMessageStoreService.saveUserMessageAndCreateAiPlaceholder(chatInfoDTO);
+        // 2. 执行【前置存储】：普通消息保存用户消息 + 创建AI流式占位符；重新生成复用原消息，不插入新记录
+        if (Boolean.TRUE.equals(chatInfoDTO.getRegenerate())) {
+            Assert.notNull(chatInfoDTO.getAiMessageId(), "重新生成时目标AI消息ID不能为空");
+            Assert.notNull(chatInfoDTO.getUserMessageId(), "重新生成时原用户消息ID不能为空");
+            Assert.notNull(chatInfoDTO.getParentMsgId(), "重新生成时父消息ID不能为空");
+            log.info("【ConversationStoreAdvisor】重新生成前置：跳过插入用户消息和AI占位消息 | 复用 userMessageId={} aiMessageId={} parentMsgId={}",
+                    chatInfoDTO.getUserMessageId(), chatInfoDTO.getAiMessageId(), chatInfoDTO.getParentMsgId());
+        } else {
+            chatMessageStoreService.saveUserMessageAndCreateAiPlaceholder(chatInfoDTO);
+        }
 
         return chatClientRequest;
     }
@@ -75,7 +84,9 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
         ChatInformationDTO chatInfoDTO = ChatInformationDTO.getFromContext(processedRequest.context());
         Assert.notNull(chatInfoDTO, "ChatInformationDTO 不能为空");
 
+        AtomicBoolean streamError = new AtomicBoolean(false);
         return chain.nextStream(processedRequest)
+                .doOnError(e -> streamError.set(true))
                 .doOnNext(response -> {
                     // 收到第一个字符 → 记录开始时间戳
                     if (chatInfoDTO.getAiReplyStartTimestamp() == null) {
@@ -89,16 +100,23 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
                         fallbackBuffer.append(text);
                     }
                 })
-                .doOnTerminate(() -> handleFinalLogic(processedRequest, fallbackBuffer))
-                .doOnCancel(() -> handleFinalLogic(processedRequest, fallbackBuffer));
+                .doOnTerminate(() -> handleFinalLogic(processedRequest, fallbackBuffer, streamError.get()))
+                .doOnCancel(() -> handleFinalLogic(processedRequest, fallbackBuffer, false));
     }
 
     /**
      * 流式统一收尾（空指针安全版）
      */
-    private void handleFinalLogic(ChatClientRequest request, StringBuilder fallbackBuffer) {
+    private void handleFinalLogic(ChatClientRequest request, StringBuilder fallbackBuffer, boolean streamError) {
         // 从DTO获取完整原文（优先）
         ChatInformationDTO chatInfoDTO = ChatInformationDTO.getFromContext(request.context());
+
+        // 重新生成失败（模型/系统异常）时保留原AI消息，不把异常前的半截内容覆盖旧回答
+        if (streamError && chatInfoDTO != null && Boolean.TRUE.equals(chatInfoDTO.getRegenerate())) {
+            log.warn("【ConversationStoreAdvisor】重新生成流异常，保留原AI回复不落库 | aiMessageId={}",
+                    chatInfoDTO.getAiMessageId());
+            return;
+        }
 
         String dtoAiReply = "";
         if (chatInfoDTO != null) {
@@ -113,18 +131,22 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
             finalAiReply = fallbackBuffer.toString();
         }
 
-        // 取消闸门拦截了后续分片时，数据库只保存前端实际收到的内容，避免把未展示的完整回复写进历史上下文
-        StreamDeliveryTracker deliveryTracker = chatInfoDTO == null ? null : chatInfoDTO.getDeliveryTracker();
-        if (deliveryTracker != null && deliveryTracker.isTruncated()) {
-            String deliveredContent = deliveryTracker.getDeliveredContent();
-            log.info("【ConversationStoreAdvisor】检测到取消截断，按实际交付内容落库 | 原回复长度={} | 实际交付长度={}",
-                    dtoAiReply.length(), deliveredContent.length());
+        // 取消场景下上游模型流已被 takeUntil 真正取消，数据库只保存实际交付给前端的收尾内容
+        StreamFlowController flowController = chatInfoDTO == null ? null : chatInfoDTO.getFlowController();
+        if (flowController != null && flowController.isCancelled()) {
+            String deliveredContent = flowController.getDeliveredContent();
+            log.info("【ConversationStoreAdvisor】检测到取消收尾，按实际交付内容落库 | 生成缓冲长度={} | 实际交付长度={} | 达到收尾上限={}",
+                    dtoAiReply.length(), deliveredContent.length(), flowController.isTruncated());
             finalAiReply = deliveredContent;
         }
 
         // ==================== 【核心修复2】安全判断：只有非空内容才执行保存 ====================
         if (StringUtils.hasText(finalAiReply)) {
             executeSave(request.context(), finalAiReply);
+        } else if (chatInfoDTO != null && Boolean.TRUE.equals(chatInfoDTO.getRegenerate())) {
+            // 重新生成没有产出任何内容（空回复/取消且无交付）时保留原AI回答，不做占位清理
+            log.warn("【ConversationStoreAdvisor】重新生成未产出有效内容，保留原AI回复 | aiMessageId={}",
+                    chatInfoDTO.getAiMessageId());
         } else {
             // 无有效 AI 内容（空回复/异常/取消且未产出句子）时清理占位消息，避免留下 is_temp=1 的僵尸记录
             log.warn("【ConversationStoreAdvisor】AI未输出任何有效回复，清理AI占位消息（触发场景：空回复/异常/提前取消）| aiMessageId={}",
@@ -160,10 +182,10 @@ public class ConversationStoreAdvisor implements BaseAdvisor {
             // 2. 赋值AI回复相关字段
             chatInfoDTO.setAiReplyContent(aiReply);
 
-            // 截断场景下用实际交付的分片重建 splitContentJson，避免切分数据里仍包含未展示的句子
-            StreamDeliveryTracker deliveryTracker = chatInfoDTO.getDeliveryTracker();
-            if (deliveryTracker != null && deliveryTracker.isTruncated()) {
-                chatInfoDTO.setSplitContentJson(deliveryTracker.getDeliveredSplitContentJson());
+            // 取消场景下用实际交付的分片重建 splitContentJson，避免切分数据里仍包含未展示的句子
+            StreamFlowController flowController = chatInfoDTO.getFlowController();
+            if (flowController != null && flowController.isCancelled()) {
+                chatInfoDTO.setSplitContentJson(flowController.getDeliveredSplitContentJson());
             }
 
             // ========== 新增调试打印：排查最后一段为空问题 ==========

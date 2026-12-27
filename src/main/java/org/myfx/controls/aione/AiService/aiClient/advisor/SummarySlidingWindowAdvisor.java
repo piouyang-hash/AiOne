@@ -79,6 +79,13 @@ public class SummarySlidingWindowAdvisor implements BaseAdvisor {
         if (userId != null && sessionId != null) {
             // 1. 加载历史对话消息 → 直接赋值 List<Message> 类型字段
             List<AiChatMessage> aiChatMessageList = summarySlidingWindowAopEnhanceService.preLoadConversationHistory(userId, sessionId);
+            // 重新生成：历史窗口里排除当前这一轮的旧用户消息和旧AI回答，避免模型看到旧回答 + 重复的原问题
+            if (Boolean.TRUE.equals(chatInfoDTO.getRegenerate()) && chatInfoDTO.getRegenerateParentMsgId() != null) {
+                Long excludeParentMsgId = chatInfoDTO.getRegenerateParentMsgId();
+                aiChatMessageList = aiChatMessageList == null ? null : aiChatMessageList.stream()
+                        .filter(msg -> msg != null && !excludeParentMsgId.equals(msg.getParentMsgId()))
+                        .toList();
+            }
             List<Message> historyMessagesFormatted = null;
             if (!CollectionUtils.isEmpty(aiChatMessageList)) {
                 // 直接转换为 List<Message>，不再转字符串，完全匹配字段类型
@@ -89,8 +96,8 @@ public class SummarySlidingWindowAdvisor implements BaseAdvisor {
 
             // 2. 加载历史对话摘要 → 直接赋值 String 类型字段
             String historySummary = summarySlidingWindowAopEnhanceService.preGetLatestHistorySummary(userId, sessionId);
-            // 空值处理：无摘要则赋值null
-            chatInfoDTO.setHistorySummary(StringUtils.hasText(historySummary) ? null : historySummary);
+            // 空值处理：有摘要则原样放入模板，无摘要则赋值null
+            chatInfoDTO.setHistorySummary(StringUtils.hasText(historySummary) ? historySummary : null);
             log.debug("已加载历史对话背景摘要");
         }
 
@@ -106,7 +113,12 @@ public class SummarySlidingWindowAdvisor implements BaseAdvisor {
         Integer userId = chatInfoDTO.getUserId();
         Long sessionId = chatInfoDTO.getSessionId();
 
-        // 核心后置业务逻辑（不变）
+        // 重新生成不新增消息，无需触发滑动窗口总结
+        if (Boolean.TRUE.equals(chatInfoDTO.getRegenerate())) {
+            log.debug("[SummaryAdvisor] 重新生成任务跳过滑动窗口总结 | userId={}, sessionId={}", userId, sessionId);
+            return;
+        }
+
         if (userId != null && sessionId != null) {
             summarySlidingWindowAopEnhanceService.postSummaryConversationContext(userId, sessionId);
         } else {

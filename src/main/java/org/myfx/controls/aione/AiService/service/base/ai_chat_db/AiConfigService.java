@@ -34,6 +34,13 @@ public interface AiConfigService {
     AiConfig toggleSplitAiMessage(Integer userId);
 
     /**
+     * 切换聊天消息携带头像开关（翻转0/1）
+     * @param userId 用户ID
+     * @return 最新配置
+     */
+    AiConfig toggleShowAvatar(Integer userId);
+
+    /**
      * 根据用户ID查询AI配置
      * @param userId 用户ID
      * @return AI配置

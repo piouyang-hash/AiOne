@@ -11,6 +11,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
@@ -64,7 +65,8 @@ public class DefaultLlmGateway implements LlmGateway {
 
         log.info("================ LLM 路由表 ================");
         properties.getModels().forEach((id, spec) ->
-                log.info("模型档案 [{}] 通道={} 模型={}", id, LlmChannelType.parse(spec.getType()), spec.getModel()));
+                log.info("模型档案 [{}] 通道={} 模型={} extraBody={}", id,
+                        LlmChannelType.parse(spec.getType()), spec.getModel(), spec.getExtraBody()));
         for (Purpose purpose : Purpose.values()) {
             AiModelClient client = routes.get(purpose);
             log.info("用途 [{}] -> {}", purpose.alias(), client == null ? "（未配置，调用会报错）" : client.getModelName());
@@ -91,24 +93,40 @@ public class DefaultLlmGateway implements LlmGateway {
                     .defaultOptions(ChatOptions.builder().model(modelName))
                     .build();
             case LOCAL -> aiClientHelper.buildChatClient(requireOllama(), modelName);
-            case API_KEY -> aiClientHelper.buildChatClient(requireOpenAi(), modelName);
+            case API_KEY -> buildApiKeyChatClient(modelName, spec);
             case MOCK -> aiClientHelper.buildChatClient(new MockChatModel(spec.getReplyFile()), modelName);
         };
         return new AiModelClient(chatClient, id, spec.getInputTypeId(), spec.getOutputTypeId());
     }
 
-    private OllamaChatModel requireOllama() {
-        OllamaChatModel model = ollamaChatModelProvider.getIfAvailable();
-        if (model == null) {
-            throw new IllegalStateException("LOCAL 通道依赖 OllamaChatModel（请检查 spring.ai.ollama.* 配置）");
+    /**
+     * API_KEY 通道使用 Spring AI 自带的 OpenAiChatModel（2.0.4 已修复 M7 整段流缓冲问题），
+     * 模型档案里的 extraBody 仍按调用透传。
+     */
+    private ChatClient buildApiKeyChatClient(String modelName, LlmModelSpec spec) {
+        OpenAiChatModel chatModel = requireOpenAi();
+        OpenAiChatOptions.Builder optionsBuilder = OpenAiChatOptions.builder()
+                .model(modelName);
+        if (spec.getExtraBody() != null && !spec.getExtraBody().isEmpty()) {
+            optionsBuilder.extraBody(new LinkedHashMap<>(spec.getExtraBody()));
         }
-        return model;
+        return ChatClient.builder(chatModel)
+                .defaultOptions(optionsBuilder)
+                .build();
     }
 
     private OpenAiChatModel requireOpenAi() {
         OpenAiChatModel model = openAiChatModelProvider.getIfAvailable();
         if (model == null) {
             throw new IllegalStateException("API_KEY 通道依赖 OpenAiChatModel（请检查 spring.ai.openai.* 配置）");
+        }
+        return model;
+    }
+
+    private OllamaChatModel requireOllama() {
+        OllamaChatModel model = ollamaChatModelProvider.getIfAvailable();
+        if (model == null) {
+            throw new IllegalStateException("LOCAL 通道依赖 OllamaChatModel（请检查 spring.ai.ollama.* 配置）");
         }
         return model;
     }

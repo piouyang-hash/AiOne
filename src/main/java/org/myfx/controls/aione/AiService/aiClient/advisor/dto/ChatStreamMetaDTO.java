@@ -35,6 +35,9 @@ public class ChatStreamMetaDTO {
     @Schema(description = "AI完整原始输出文本（流式拼接）", example = "AI完整回复内容")
     private String aiReplyContent;
 
+    @Schema(description = "是否为重新生成任务", example = "false")
+    private Boolean regenerate;
+
     // ==================== 【工具类专用】Long → String 赋值Setter ====================
     /**
      * 工具类专用：传入Long类型的用户消息ID，自动转为String赋值

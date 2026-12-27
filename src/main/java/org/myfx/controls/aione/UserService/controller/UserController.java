@@ -1,5 +1,6 @@
 package org.myfx.controls.aione.UserService.controller;
 
+import io.jsonwebtoken.Claims;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.myfx.controls.aione.UserService.common.annotation.ValidEmailCode;
 import org.myfx.controls.aione.UserService.model.dto.ChangePasswordDTO;
 import org.myfx.controls.aione.UserService.model.dto.LoginDTO;
+import org.myfx.controls.aione.UserService.model.dto.LogoutDTO;
 import org.myfx.controls.aione.UserService.model.dto.RefreshTokenDTO;
 import org.myfx.controls.aione.UserService.model.vo.LoginResultVO;
 import org.myfx.controls.aione.UserService.model.dto.LoginUserProfileDTO;
@@ -25,17 +27,16 @@ import org.myfx.controls.aione.UserService.util.EmailDesensitizeUtil;
 import org.myfx.controls.aione.ServiceCommon.AppResponse;
 import org.myfx.controls.aione.ServiceCommon.SwaggerResponseConstants;
 import org.myfx.controls.aione.ServiceCommon.annotation.*;
+import org.myfx.controls.aione.ServiceCommon.context.JwtExpireTimeContext;
 import org.myfx.controls.aione.ServiceCommon.context.RequestContext;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.AppTypeEnum;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.JwtTokenType;
 import org.myfx.controls.aione.ServiceCommon.serviceEnum.RoleEnum;
+import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenBlacklistService;
 import org.myfx.controls.aione.ServiceCommon.utils.JwtTokenUtil;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 @RestController
@@ -52,7 +53,7 @@ public class UserController {
     private final UserProfileService userProfileService;
 
     private final JwtTokenUtil jwtTokenUtil;
-    private final StringRedisTemplate stringRedisTemplate;
+    private final JwtTokenBlacklistService jwtTokenBlacklistService;
 
     @Operation(
             summary = "注册新用户（需验证码）",
@@ -300,21 +301,29 @@ public class UserController {
         // 2. 从DTO获取参数（替换原RequestParam）
         Boolean rememberMe = dto.getRememberMe();
         String oldAccessToken = dto.getOldAccessToken();
-        Long expireTimeMs = dto.getExpireTime();
 
         // 3. 生成全新双Token（不变）
         String newAccessToken = jwtTokenUtil.generateAccessToken(userId, role, appType);
         String newRefreshToken = jwtTokenUtil.generateRefreshToken(userId, role, appType, rememberMe);
 
-        // 4. 安全加固：旧RefreshToken加入黑名单（不变）
+        // 4. 安全加固：旧 RefreshToken 加入黑名单（统一使用 jwt:blacklist:<token>）
         String oldRefreshToken = RequestContext.getToken();
-        String refreshBlackKey = "jwt:blacklist:refresh:" + oldRefreshToken;
-        stringRedisTemplate.opsForValue().set(refreshBlackKey, "disabled", 30, TimeUnit.DAYS);
+        jwtTokenBlacklistService.revokeUntil(oldRefreshToken, JwtExpireTimeContext.getExpireDate());
 
         // ===================== 【新增】旧AccessToken加入黑名单 =====================
-        // 过期时间 = DTO传递的毫秒值，严格按要求实现
-        String accessBlackKey = "jwt:blacklist:access:" + oldAccessToken;
-        stringRedisTemplate.opsForValue().set(accessBlackKey, "disabled", expireTimeMs, TimeUnit.MILLISECONDS);
+        // 旧 AccessToken 可能已被替换，但为了兼容旧客户端仍然尝试拉黑；
+        // 拉黑时长精确到旧 AccessToken 自身的剩余有效期。
+        if (oldAccessToken != null && !oldAccessToken.isBlank()) {
+            try {
+                Claims oldAccessClaims = jwtTokenUtil.extractClaimsByTokenType(oldAccessToken, JwtTokenType.ACCESS);
+                Integer oldAccessUserId = oldAccessClaims.get("id", Integer.class);
+                if (userId.equals(oldAccessUserId)) {
+                    jwtTokenBlacklistService.revokeUntil(oldAccessToken, oldAccessClaims.getExpiration());
+                }
+            } catch (Exception e) {
+                log.warn("刷新令牌：旧AccessToken无效或已过期，跳过拉黑：{}", e.getMessage());
+            }
+        }
 
         // 5. 封装返回VO（不变）
         RefreshTokenVO vo = new RefreshTokenVO();
@@ -338,6 +347,7 @@ public class UserController {
     )
     @CheckJwt // 仅校验登录态，无前端参数
     @RateLimit(seconds = 30, maxCount = 5) // 和auto-login示例限流规则一致
+    @UserIdRateLimit(seconds = 30, maxCount = 3) // 登录用户按 userId 限流，比 IP 层更严
     @SwaggerResponseConstants.Api500
     @SwaggerResponseConstants.Api400
     @SwaggerResponseConstants.Api401
@@ -402,8 +412,8 @@ public class UserController {
     @SwaggerResponseConstants.Api400
     @SwaggerResponseConstants.Api401
     @SwaggerResponseConstants.Api404
-    public AppResponse<Void> logout() {
-        userService.logout(); // 调用接口方法，无参数
+    public AppResponse<Void> logout(@RequestBody(required = false) LogoutDTO dto) {
+        userService.logout(dto != null ? dto.getRefreshToken() : null); // 同步吊销 AccessToken 与 RefreshToken
         return AppResponse.success(null, "退出登录成功");
     }
 

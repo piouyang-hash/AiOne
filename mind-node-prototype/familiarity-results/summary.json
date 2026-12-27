@@ -1,0 +1,396 @@
+{
+  "experiments": [
+    {
+      "name": "7d_daily_free",
+      "rows": [
+        {
+          "experiment": "7d_daily_free",
+          "label": "baseline(effect=off, f=0.2)",
+          "f0": 0.2,
+          "effect": false,
+          "runs": 10,
+          "days": 7,
+          "avg_total": 3.33,
+          "avg_spontaneous": 3.0,
+          "avg_deferred": 0.33,
+          "total_day_min": 3,
+          "total_day_max": 4,
+          "spontaneous_day_min": 3,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "longing": 105,
+            "bored": 64,
+            "night_wake": 10,
+            "deferred_reply": 23,
+            "share_state": 31
+          },
+          "familiarity_final_avg": 0.305
+        },
+        {
+          "experiment": "7d_daily_free",
+          "label": "f=0.1",
+          "f0": 0.1,
+          "effect": true,
+          "runs": 10,
+          "days": 7,
+          "avg_total": 2.39,
+          "avg_spontaneous": 2.1,
+          "avg_deferred": 0.29,
+          "total_day_min": 0,
+          "total_day_max": 4,
+          "spontaneous_day_min": 0,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "longing": 52,
+            "share_state": 38,
+            "night_wake": 10,
+            "bored": 47,
+            "deferred_reply": 20
+          },
+          "familiarity_final_avg": 0.216
+        },
+        {
+          "experiment": "7d_daily_free",
+          "label": "f=0.3",
+          "f0": 0.3,
+          "effect": true,
+          "runs": 10,
+          "days": 7,
+          "avg_total": 2.9,
+          "avg_spontaneous": 2.59,
+          "avg_deferred": 0.31,
+          "total_day_min": 0,
+          "total_day_max": 4,
+          "spontaneous_day_min": 0,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "longing": 61,
+            "night_wake": 9,
+            "share_state": 51,
+            "bored": 60,
+            "deferred_reply": 22
+          },
+          "familiarity_final_avg": 0.392
+        },
+        {
+          "experiment": "7d_daily_free",
+          "label": "f=0.5",
+          "f0": 0.5,
+          "effect": true,
+          "runs": 10,
+          "days": 7,
+          "avg_total": 3.23,
+          "avg_spontaneous": 2.86,
+          "avg_deferred": 0.37,
+          "total_day_min": 1,
+          "total_day_max": 4,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "bored": 59,
+            "share_state": 46,
+            "longing": 85,
+            "night_wake": 10,
+            "deferred_reply": 26
+          },
+          "familiarity_final_avg": 0.566
+        },
+        {
+          "experiment": "7d_daily_free",
+          "label": "f=0.8",
+          "f0": 0.8,
+          "effect": true,
+          "runs": 10,
+          "days": 7,
+          "avg_total": 3.31,
+          "avg_spontaneous": 2.99,
+          "avg_deferred": 0.33,
+          "total_day_min": 3,
+          "total_day_max": 4,
+          "spontaneous_day_min": 2,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "share_state": 32,
+            "bored": 61,
+            "longing": 106,
+            "night_wake": 10,
+            "deferred_reply": 23
+          },
+          "familiarity_final_avg": 0.826
+        }
+      ]
+    },
+    {
+      "name": "7d_daily_reply",
+      "rows": [
+        {
+          "experiment": "7d_daily_reply",
+          "label": "baseline(effect=off, f=0.2)",
+          "f0": 0.2,
+          "effect": false,
+          "runs": 8,
+          "days": 7,
+          "avg_total": 3.55,
+          "avg_spontaneous": 1.84,
+          "avg_deferred": 1.71,
+          "total_day_min": 3,
+          "total_day_max": 4,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "share_state": 12,
+            "deferred_reply": 96,
+            "longing": 67,
+            "night_wake": 8,
+            "bored": 16
+          },
+          "familiarity_final_avg": 0.305
+        },
+        {
+          "experiment": "7d_daily_reply",
+          "label": "f=0.1",
+          "f0": 0.1,
+          "effect": true,
+          "runs": 8,
+          "days": 7,
+          "avg_total": 3.25,
+          "avg_spontaneous": 1.43,
+          "avg_deferred": 1.82,
+          "total_day_min": 2,
+          "total_day_max": 4,
+          "spontaneous_day_min": 0,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "deferred_reply": 102,
+            "share_state": 32,
+            "longing": 24,
+            "night_wake": 7,
+            "bored": 17
+          },
+          "familiarity_final_avg": 0.218
+        },
+        {
+          "experiment": "7d_daily_reply",
+          "label": "f=0.3",
+          "f0": 0.3,
+          "effect": true,
+          "runs": 8,
+          "days": 7,
+          "avg_total": 3.18,
+          "avg_spontaneous": 1.46,
+          "avg_deferred": 1.71,
+          "total_day_min": 3,
+          "total_day_max": 4,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 2,
+          "reasons_per_run": {
+            "share_state": 21,
+            "deferred_reply": 96,
+            "night_wake": 8,
+            "longing": 37,
+            "bored": 16
+          },
+          "familiarity_final_avg": 0.392
+        },
+        {
+          "experiment": "7d_daily_reply",
+          "label": "f=0.5",
+          "f0": 0.5,
+          "effect": true,
+          "runs": 8,
+          "days": 7,
+          "avg_total": 3.34,
+          "avg_spontaneous": 1.62,
+          "avg_deferred": 1.71,
+          "total_day_min": 3,
+          "total_day_max": 4,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "share_state": 28,
+            "deferred_reply": 96,
+            "longing": 46,
+            "night_wake": 8,
+            "bored": 9
+          },
+          "familiarity_final_avg": 0.566
+        },
+        {
+          "experiment": "7d_daily_reply",
+          "label": "f=0.8",
+          "f0": 0.8,
+          "effect": true,
+          "runs": 8,
+          "days": 7,
+          "avg_total": 3.48,
+          "avg_spontaneous": 1.77,
+          "avg_deferred": 1.71,
+          "total_day_min": 3,
+          "total_day_max": 4,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "longing": 54,
+            "deferred_reply": 96,
+            "night_wake": 8,
+            "share_state": 25,
+            "bored": 12
+          },
+          "familiarity_final_avg": 0.826
+        }
+      ]
+    },
+    {
+      "name": "7d_daily_greetings",
+      "rows": [
+        {
+          "experiment": "7d_daily_greetings",
+          "label": "baseline(effect=off, f=0.2)",
+          "f0": 0.2,
+          "effect": false,
+          "runs": 6,
+          "days": 7,
+          "avg_total": 3.45,
+          "avg_spontaneous": 1.6,
+          "avg_deferred": 1.86,
+          "total_day_min": 3,
+          "total_day_max": 5,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "longing": 29,
+            "deferred_reply": 78,
+            "night_wake": 6,
+            "unanswered_followup": 20,
+            "bored": 6,
+            "share_state": 6
+          },
+          "familiarity_final_avg": 0.297
+        },
+        {
+          "experiment": "7d_daily_greetings",
+          "label": "f=0.1",
+          "f0": 0.1,
+          "effect": true,
+          "runs": 6,
+          "days": 7,
+          "avg_total": 3.02,
+          "avg_spontaneous": 1.17,
+          "avg_deferred": 1.86,
+          "total_day_min": 2,
+          "total_day_max": 4,
+          "spontaneous_day_min": 0,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "deferred_reply": 78,
+            "longing": 13,
+            "share_state": 14,
+            "night_wake": 6,
+            "bored": 16
+          },
+          "familiarity_final_avg": 0.209
+        },
+        {
+          "experiment": "7d_daily_greetings",
+          "label": "f=0.5",
+          "f0": 0.5,
+          "effect": true,
+          "runs": 6,
+          "days": 7,
+          "avg_total": 3.43,
+          "avg_spontaneous": 1.57,
+          "avg_deferred": 1.86,
+          "total_day_min": 3,
+          "total_day_max": 5,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "longing": 19,
+            "deferred_reply": 78,
+            "night_wake": 6,
+            "unanswered_followup": 23,
+            "share_state": 9,
+            "bored": 9
+          },
+          "familiarity_final_avg": 0.56
+        },
+        {
+          "experiment": "7d_daily_greetings",
+          "label": "f=0.8",
+          "f0": 0.8,
+          "effect": true,
+          "runs": 6,
+          "days": 7,
+          "avg_total": 3.43,
+          "avg_spontaneous": 1.57,
+          "avg_deferred": 1.86,
+          "total_day_min": 3,
+          "total_day_max": 5,
+          "spontaneous_day_min": 1,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "share_state": 10,
+            "deferred_reply": 78,
+            "longing": 22,
+            "night_wake": 6,
+            "unanswered_followup": 23,
+            "bored": 5
+          },
+          "familiarity_final_avg": 0.824
+        }
+      ]
+    },
+    {
+      "name": "30d_daily_reply",
+      "rows": [
+        {
+          "experiment": "30d_daily_reply",
+          "label": "f0=0.2",
+          "f0": 0.2,
+          "effect": true,
+          "runs": 5,
+          "days": 30,
+          "avg_total": 3.23,
+          "avg_spontaneous": 1.26,
+          "avg_deferred": 1.97,
+          "total_day_min": 0,
+          "total_day_max": 4,
+          "spontaneous_day_min": 0,
+          "spontaneous_day_max": 2,
+          "reasons_per_run": {
+            "share_state": 52,
+            "deferred_reply": 296,
+            "longing": 111,
+            "night_wake": 5,
+            "bored": 21
+          },
+          "familiarity_final_avg": 0.563
+        },
+        {
+          "experiment": "30d_daily_reply",
+          "label": "f0=0.8",
+          "f0": 0.8,
+          "effect": true,
+          "runs": 5,
+          "days": 30,
+          "avg_total": 3.43,
+          "avg_spontaneous": 1.46,
+          "avg_deferred": 1.97,
+          "total_day_min": 0,
+          "total_day_max": 5,
+          "spontaneous_day_min": 0,
+          "spontaneous_day_max": 3,
+          "reasons_per_run": {
+            "longing": 152,
+            "deferred_reply": 296,
+            "night_wake": 5,
+            "share_state": 42,
+            "bored": 20
+          },
+          "familiarity_final_avg": 0.891
+        }
+      ]
+    }
+  ],
+  "elapsed_sec": 63.5
+}

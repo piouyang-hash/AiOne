@@ -3,6 +3,7 @@ package org.myfx.controls.aione.AiService.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSessionStatusEnum;
+import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSystemSessionEnum;
 
 import java.time.LocalDateTime;
 
@@ -54,6 +55,12 @@ public class AiChatSessionVO {
      */
     @Schema(description = "会话状态（ACTIVE=活跃，CLOSED=关闭）", example = "ACTIVE")
     private AiChatSessionStatusEnum status;
+
+    /**
+     * 是否是系统会话（NON_SYSTEM=非系统会话，SYSTEM=系统会话）
+     */
+    @Schema(description = "是否是系统会话（NON_SYSTEM=非系统会话，SYSTEM=系统会话）", example = "NON_SYSTEM")
+    private AiChatSystemSessionEnum isSystemSession;
 
     // ====================== 置顶字段 ======================
     @Schema(description = "是否置顶 0-否 1-是", example = "0")

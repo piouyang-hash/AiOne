@@ -11,6 +11,7 @@ import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatMessage;
 import org.myfx.controls.aione.AiService.mapper.ai_chat_db.AiChatMessageMapper;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatMessageService;
 import org.myfx.controls.aione.ServiceCommon.context.UserContext;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.myfx.controls.aione.ServiceCommon.utils.SnowflakeGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -344,7 +345,7 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         int deleteCount = aiChatMessageMapper.deleteByParentMsgIdAndSessionIdAndUserId(parentMsgId, sessionId, userId);
         if (deleteCount == 0) {
             log.warn("用户{}删除消息失败：父消息ID={}，会话ID={}（消息不存在或无权限）", userId, parentMsgId, sessionId);
-            throw new RuntimeException("消息删除失败（消息不存在或无操作权限）");
+            throw new BusinessException(404, "消息删除失败（消息不存在或无操作权限）");
         }
         log.info("用户{}成功删除消息：父消息ID={}，会话ID={}", userId, parentMsgId, sessionId);
     }
@@ -397,5 +398,28 @@ public class AiChatMessageServiceImpl implements AiChatMessageService {
         }
         // 2. 复用核心方法（语义化+代码复用）
         return this.getUniqueParentAssociatedMessage(parentMsgId, sessionId, userId);
+    }
+
+    @Override
+    public AiChatMessage getMessageById(Long messageId, Long sessionId, Integer userId) {
+        Assert.notNull(messageId, "消息ID不能为空");
+        Assert.notNull(sessionId, "会话ID不能为空");
+        Assert.notNull(userId, "用户ID不能为空");
+        return aiChatMessageMapper.selectByMessageIdAndSessionIdAndUserId(messageId, sessionId, userId);
+    }
+
+    @Override
+    public AiChatMessage getLatestVisibleMessage(Long sessionId, Integer userId) {
+        Assert.notNull(sessionId, "会话ID不能为空");
+        Assert.notNull(userId, "用户ID不能为空");
+        return aiChatMessageMapper.selectLatestVisibleMessageBySessionIdAndUserId(sessionId, userId);
+    }
+
+    @Override
+    public AiChatMessage getUserMessageByParentMsgId(Long parentMsgId, Long sessionId, Integer userId) {
+        Assert.notNull(parentMsgId, "父消息ID不能为空");
+        Assert.notNull(sessionId, "会话ID不能为空");
+        Assert.notNull(userId, "用户ID不能为空");
+        return aiChatMessageMapper.selectUserMessageByParentMsgIdAndSessionIdAndUserId(parentMsgId, sessionId, userId);
     }
 }

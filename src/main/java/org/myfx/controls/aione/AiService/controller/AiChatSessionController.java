@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.myfx.controls.aione.AiService.common.ai_chat_db.AiChatSystemSessionEnum;
 import org.myfx.controls.aione.AiService.entity.ai_chat_db.AiChatSession;
 import org.myfx.controls.aione.AiService.service.base.ai_chat_db.AiChatSessionService;
 import org.myfx.controls.aione.AiService.vo.AiChatSessionVO;
@@ -32,6 +33,86 @@ import java.util.List;
 public class AiChatSessionController {
 
     private final AiChatSessionService aiChatSessionService;
+
+    /**
+     * 查询当前登录用户的系统级会话（纯查询，不创建、不切换活跃会话）
+     */
+    @Operation(
+            summary = "查询系统级会话",
+            description = """
+                    查询当前登录用户的系统级会话：
+                    1. 登录态接口，需携带有效的JWT Token；
+                    2. 自动从登录上下文获取用户ID，无需传入；
+                    3. 只查询该用户唯一的系统会话，不区分其当前是否活跃；
+                    4. 不新建系统会话，也不修改当前活跃会话。
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @GetMapping("/system")
+    @CheckJwt
+    @RateLimit(seconds = 60, maxCount = 20)
+    @SwaggerResponseConstants.Api500
+    @SwaggerResponseConstants.Api400
+    @SwaggerResponseConstants.Api401
+    public AppResponse<AiChatSessionVO> getSystemSession() {
+        AiChatSession systemSession = aiChatSessionService.getSystemSession();
+        AiChatSessionVO vo = BeanUtil.copyProperties(systemSession, AiChatSessionVO.class);
+        return AppResponse.success(vo, "系统级会话查询成功");
+    }
+
+    /**
+     * 清空当前登录用户的活跃会话状态（登录后进入空白新对话页使用）
+     */
+    @Operation(
+            summary = "清空当前活跃会话",
+            description = """
+                    登录后进入空白新对话页时调用：
+                    1. 登录态接口，需携带有效的JWT Token；
+                    2. 将当前用户所有会话置为 CLOSED；
+                    3. 不创建新会话，不选中任何会话；
+                    4. 用户发送第一条消息时再由消息链路创建并激活新会话。
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @PostMapping("/active/clear")
+    @CheckJwt
+    @RateLimit(seconds = 60, maxCount = 20)
+    @SwaggerResponseConstants.Api500
+    @SwaggerResponseConstants.Api400
+    @SwaggerResponseConstants.Api401
+    public AppResponse<Integer> clearActiveSessions() {
+        int affectedRows = aiChatSessionService.clearActiveSessions();
+        return AppResponse.success(affectedRows, "活跃会话状态已清空");
+    }
+
+    /**
+     * 切换当前活跃会话（按会话UUID）
+     */
+    @Operation(
+            summary = "切换当前活跃会话",
+            description = """
+                    将指定会话切换为当前唯一活跃会话：
+                    1. 登录态接口，需携带有效的JWT Token；
+                    2. 会话UUID通过路径参数传入；
+                    3. 自动关联当前登录用户，仅能操作自己的会话；
+                    4. 切换后其他会话关闭，仅保留目标会话 ACTIVE。
+                    """,
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @PostMapping("/{sessionUuid}/activate")
+    @CheckJwt
+    @RateLimit(seconds = 60, maxCount = 20)
+    @SwaggerResponseConstants.Api500
+    @SwaggerResponseConstants.Api400
+    @SwaggerResponseConstants.Api401
+    public AppResponse<AiChatSessionVO> activateSession(
+            @Parameter(description = "对话会话UUID", required = true, example = "550e8400-e29b-41d4-a716-446655440000")
+            @PathVariable String sessionUuid
+    ) {
+        AiChatSession activeSession = aiChatSessionService.activateSessionByUuid(sessionUuid);
+        AiChatSessionVO vo = BeanUtil.copyProperties(activeSession, AiChatSessionVO.class);
+        return AppResponse.success(vo, "会话激活成功");
+    }
 
     /**
      * 查询当前登录用户的所有未删除对话（正常会话列表）
@@ -163,6 +244,11 @@ public class AiChatSessionController {
         // 校验响应码：非200直接返回错误
         if (!sessionIdResp.getCode().equals(200)) {
             return AppResponse.error(sessionIdResp.getCode(), sessionIdResp.getMessage(), null);
+        }
+        AiChatSession targetSession = aiChatSessionService.getChatSessionBySessionId(sessionIdResp.getData());
+        if (targetSession != null
+                && AiChatSystemSessionEnum.SYSTEM.equals(targetSession.getIsSystemSession())) {
+            return AppResponse.error(400, "系统会话不可删除", null);
         }
         aiChatSessionService.deleteSession(sessionIdResp.getData());
         return AppResponse.success(null, "会话删除成功");

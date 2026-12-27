@@ -87,25 +87,27 @@ public class SummaryConversationHistoryQueryServiceImpl implements SummaryConver
             return null;
         }
 
-        // 7. 调用工具类计算最终的查询limitNum
-        Integer queryLimitNum = SummarySlidingSpringAiPromptBuildUtil.calculateSlidingWindowLimitNum(
-                totalMessageNum, summaryMessageNum, maxWindowLimit
-        );
+        // 7. 计算本次待总结的消息区间：从全量历史中按“已生成摘要数”顺序取下一批，
+        //    也就是刚被滑动窗口淘汰/尚未纳入摘要的最早 summaryMessageNum 条消息。
+        int summaryLimitNum = summaryRound * 2;
+        int startIndex = (serialNumber == null ? 0 : serialNumber) * summaryLimitNum;
 
-        // 8. 调用方法获取指定数量的最新聊天消息
-        List<AiChatMessage> allMessages = aiChatMessageService.listLatestChatMessages(userId, sessionId, queryLimitNum);
+        // 8. 查询全部历史消息（正序：最早→最新）
+        List<AiChatMessage> allMessages = aiChatMessageService.listChatMessagesBySessionId(userId, sessionId);
 
-        // 9. 计算需要截取的待总结消息数
-        int summaryLimitNum = summarySlidingWindowConfig.getSummaryRound() * 2;
-
-        // 10. 截取消息（处理列表长度不足的情况）
+        // 9. 截取消息（处理列表长度不足的情况）
         if (allMessages == null || allMessages.isEmpty()) {
             return List.of();
         }
-        int endIndex = Math.min(summaryLimitNum, allMessages.size());
+        if (startIndex >= allMessages.size()) {
+            log.warn("【滑动窗口总结】待总结起点超出消息总数，跳过本次总结 → userId:{}, sessionId:{}, startIndex:{}, total:{}",
+                    userId, sessionId, startIndex, allMessages.size());
+            return null;
+        }
+        int endIndex = Math.min(startIndex + summaryLimitNum, allMessages.size());
 
-        // 11. 返回待总结的消息列表
-        return allMessages.subList(0, endIndex);
+        // 10. 返回待总结的消息列表
+        return allMessages.subList(startIndex, endIndex);
     }
 
 }

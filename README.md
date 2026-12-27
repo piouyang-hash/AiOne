@@ -143,3 +143,52 @@ SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊�
 
 ## 📄 许可证
 本项目采用 **MIT License** 开源，可自由使用、修改、商用，保留原作者版权信息即可。
+
+---
+
+## 📚 项目文档索引
+
+### 项目核心（最重要，先看这个）
+- [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) —— 项目整体上下文与核心设计
+
+### ServiceCommon（公共基础模块）
+- [ServiceCommon总述.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/ServiceCommon总述.md)
+- [切面说明.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/切面说明.md)
+- [上下文与ScopedValue说明.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/上下文与ScopedValue说明.md)
+- [RuntimeException排查与业务错误转化清单.md](src/main/java/org/myfx/controls/aione/ServiceCommon/中文说明文档/RuntimeException排查与业务错误转化清单.md)
+- [aspect 包切面配置说明.md](<src/main/java/org/myfx/controls/aione/ServiceCommon/aspect/aspect 包切面配置说明.md>)
+
+### UserService（用户模块）
+- [注册登录流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/注册登录流程.md)
+- [jwt分发和黑名单机制.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/jwt分发和黑名单机制.md)
+- [修改密码和找回密码流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/修改密码和找回密码流程.md)
+- [修改个人资料头像流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/修改个人资料头像流程.md)
+- [用户反馈流程.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/用户反馈流程.md)
+- [TODO和杂项.md](src/main/java/org/myfx/controls/aione/UserService/中文说明文档/TODO和杂项.md)
+- [用户反馈链路测试.md](src/main/java/org/myfx/controls/aione/UserService/测试文档/用户反馈链路测试.md)
+
+### AiService（AI 核心模块）
+- [AI对话消息流程.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI对话消息流程.md)
+- [AI会话请求流程.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI会话请求流程.md)
+- [AI任务队列与取消机制说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI任务队列与取消机制说明.md)
+- [AI提示词构建机制说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI提示词构建机制说明.md)
+- [AI选择机制与底层AI配置说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI选择机制与底层AI配置说明.md)
+- [AI角色机制说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/AI角色机制说明.md)
+- [用户层交互与提示词模拟.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/用户层交互与提示词模拟.md)
+- [长连接配置与实现说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/长连接配置与实现说明.md)
+- [积分与Token计算机制.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/积分与Token计算机制.md)
+- [支付接口说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/支付接口说明.md)
+- [RAG检索完善待办说明.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/RAG检索完善待办说明.md)
+- [项目方案与目标.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/项目方案与目标.md)
+- [总结滑动窗口假AI测试报告.md](src/main/java/org/myfx/controls/aione/AiService/中文说明文档/总结滑动窗口假AI测试报告.md)
+- [上下文窗口Token展示与上限配置待办.md](src/main/java/org/myfx/controls/aione/AiService/项目待做/上下文窗口Token展示与上限配置待办.md)
+
+### SimulatorGameService（小世界模块）
+- [说明.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/说明.md)
+- [主动消息测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/主动消息测试报告.md)
+- [用户消息状态测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/用户消息状态测试报告.md)
+- [小世界多角色种子测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/小世界多角色种子测试报告.md)
+- [小世界五实例并发测试报告.md](src/main/java/org/myfx/controls/aione/SimulatorGameService/测试/小世界五实例并发测试报告.md)
+
+### ExternalService（外部服务模块）
+- [README.md](src/main/java/org/myfx/controls/aione/ExternalService/README.md)

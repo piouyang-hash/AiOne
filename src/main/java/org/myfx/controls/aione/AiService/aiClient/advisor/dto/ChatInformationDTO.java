@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.myfx.controls.aione.AiService.aiClient.tracking.StreamDeliveryTracker;
+import org.myfx.controls.aione.AiService.aiClient.tracking.StreamFlowController;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 
@@ -92,6 +92,15 @@ public class ChatInformationDTO {
     @Schema(description = "是否为AI主动消息", example = "true")
     private Boolean isActiveMessage;
 
+    @Schema(description = "是否为重新生成任务", example = "false")
+    private Boolean regenerate;
+
+    @Schema(description = "重新生成的目标AI消息ID", example = "1789234567890123457")
+    private Long regenerateAssistantMessageId;
+
+    @Schema(description = "重新生成目标轮次的父消息ID", example = "1789234567890123456")
+    private Long regenerateParentMsgId;
+
     // ==================== 5. Token 统计 ====================
     @Schema(description = "输入Token类型ID（关联ai_token_type表，用于计费统计）", example = "1")
     private Long inputTypeId;
@@ -113,10 +122,10 @@ public class ChatInformationDTO {
     private String aiReplyContent;
 
     /**
-     * 真实交付内容追踪器（仅流式任务内部使用，不序列化给前端）
+     * 流式任务取消/收尾控制器与实际交付账本（仅流式任务内部使用，不序列化给前端）
      */
     @Schema(hidden = true)
-    private StreamDeliveryTracker deliveryTracker;
+    private StreamFlowController flowController;
 
     // 新增：模板对应字段
     @Schema(description = "历史对话背景摘要", example = "用户之前咨询过Java编程相关问题")

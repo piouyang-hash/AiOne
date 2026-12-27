@@ -1,6 +1,7 @@
 package org.myfx.controls.aione.AiService.service.facade;
 
 import org.myfx.controls.aione.AiService.dto.AiChatDTO;
+import org.myfx.controls.aione.AiService.dto.RegenerateChatDTO;
 import reactor.core.publisher.Mono;
 
 /**
@@ -9,10 +10,19 @@ import reactor.core.publisher.Mono;
 public interface ChatTaskService {
 
     /**
-     * 新增方法：添加AI聊天队列任务（存入Redis）
+     * 添加AI聊天任务到会话内存队列
      * @param aiChatDTO 聊天请求参数
      */
     void addAiChatTaskToQueue(AiChatDTO aiChatDTO);
+
+    /**
+     * 提交“重新生成最后一轮 AI 回复”任务
+     *
+     * @param dto    前端请求：会话UUID + 目标 AI 消息ID
+     * @param userId 当前登录用户ID
+     * @return "{sessionUuid}:{taskId}:{userMessageId}"
+     */
+    String addRegenerateTaskToQueue(RegenerateChatDTO dto, Integer userId);
 
     /**
      * 仅通过消息内容，自动组装AiChatDTO并提交任务到队列
@@ -25,20 +35,5 @@ public interface ChatTaskService {
      * @param aiChatDTO AI聊天请求参数
      */
     Mono<Void> startAiStreamChatTask(AiChatDTO aiChatDTO);
-
-    /**
-     * 停止AI流式对话（核心：取消订阅 + 清理Redis资源）
-     * @param sessionUuid 会话唯一标识
-     * @param taskId 流式任务ID
-     */
-    void stopAiStreamChatTask(String sessionUuid, String taskId);
-
-    // ====================== 【新增】AI主动消息专用流式任务 ======================
-    /**
-     * 【AI主动消息专用】开启流式输出对话任务
-     * 无UserContext上下文依赖，调用主动消息专用聊天接口
-     * @param aiChatDTO AI聊天请求参数（必须预填充userId）
-     */
-    void startAiStreamChatTaskForAiActive(AiChatDTO aiChatDTO);
 
 }

@@ -6,6 +6,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.myfx.controls.aione.ServiceCommon.exception.BusinessException;
 import org.myfx.controls.aione.UserService.common.annotation.ValidEmailCode;
 import org.myfx.controls.aione.UserService.service.VerificationService;
 import org.springframework.stereotype.Component;
@@ -56,7 +57,7 @@ public class EmailCodeValidateAspect {
         // 硬编码校验：仅允许 111111 作为验证码通过（测试专用）
         String testCode = "111111";
         if (!testCode.equals(code)) {
-            throw new RuntimeException("测试阶段仅支持验证码：111111");
+            throw new BusinessException(400, "测试阶段仅支持验证码：111111");
         }
     }
 
@@ -114,10 +115,10 @@ public class EmailCodeValidateAspect {
      */
     private void validateParams(String email, String code) {
         if (email == null || email.trim().isEmpty()) {
-            throw new RuntimeException("邮箱不能为空");
+            throw new BusinessException(400, "邮箱不能为空");
         }
         if (code == null || code.trim().isEmpty()) {
-            throw new RuntimeException("验证码不能为空");
+            throw new BusinessException(400, "验证码不能为空");
         }
     }
 }

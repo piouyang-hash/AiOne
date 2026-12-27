@@ -128,4 +128,30 @@ public interface AiChatMessageMapper {
             @Param("sessionId") Long sessionId,
             @Param("userId") Integer userId
     );
+
+    /**
+     * 按消息ID+会话ID+用户ID查询单条消息（防越权）
+     */
+    AiChatMessage selectByMessageIdAndSessionIdAndUserId(
+            @Param("messageId") Long messageId,
+            @Param("sessionId") Long sessionId,
+            @Param("userId") Integer userId
+    );
+
+    /**
+     * 查询会话最后一条可见消息（role=1/2，且非临时占位消息）
+     */
+    AiChatMessage selectLatestVisibleMessageBySessionIdAndUserId(
+            @Param("sessionId") Long sessionId,
+            @Param("userId") Integer userId
+    );
+
+    /**
+     * 按父消息ID+会话ID+用户ID查询对应的用户消息（role=1）
+     */
+    AiChatMessage selectUserMessageByParentMsgIdAndSessionIdAndUserId(
+            @Param("parentMsgId") Long parentMsgId,
+            @Param("sessionId") Long sessionId,
+            @Param("userId") Integer userId
+    );
 }

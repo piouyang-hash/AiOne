@@ -186,4 +186,38 @@
         limit 1
     </select>
 
+    <!-- 按消息ID+会话ID+用户ID查询单条消息（防越权） -->
+    <select id="selectByMessageIdAndSessionIdAndUserId" resultMap="AiChatMessageResultMap">
+        select *
+        from ai_chat_message
+        where message_id = #{messageId}
+          and session_id = #{sessionId}
+          and user_id = #{userId}
+        limit 1
+    </select>
+
+    <!-- 查询会话最后一条可见消息（排除系统消息与临时占位消息） -->
+    <select id="selectLatestVisibleMessageBySessionIdAndUserId" resultMap="AiChatMessageResultMap">
+        select *
+        from ai_chat_message
+        where session_id = #{sessionId}
+          and user_id = #{userId}
+          and role in (1, 2)
+          and is_temp = 0
+        order by message_id desc
+        limit 1
+    </select>
+
+    <!-- 查询某一轮对话中的用户消息（按parentMsgId关联，防越权） -->
+    <select id="selectUserMessageByParentMsgIdAndSessionIdAndUserId" resultMap="AiChatMessageResultMap">
+        select *
+        from ai_chat_message
+        where parent_msg_id = #{parentMsgId}
+          and session_id = #{sessionId}
+          and user_id = #{userId}
+          and role = 1
+          and is_temp = 0
+        limit 1
+    </select>
+
 </mapper>

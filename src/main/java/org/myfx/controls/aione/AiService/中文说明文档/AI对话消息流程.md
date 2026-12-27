@@ -17,7 +17,7 @@
 3. **两份内容**：`content` 保存模型原始全文；`split_content` 保存切句后的 JSON（`{"total":N,"segments":{"1":{"content":"...","timestamp":...}}}`）。
 4. **切分永远开启**：主链路固定使用 `new MySmartSplitterAdvisor(20)`；`ai_config.split_ai_message` 开关没有被消息链路读取。
 5. **先存用户消息 + 占位消息，再调模型**：`ConversationStoreAdvisor` 的 `before()` 负责保存；`SummarySlidingWindowAdvisor` 的历史上下文在外层先读取，因此本次用户消息不会重复出现在历史里。
-6. **历史窗口上限约 20 条消息**（10 轮），每多出 10 条消息（5 轮）触发一次“总结”；当前总结实现只返回固定字符串 `"总结完毕"`，且读取摘要后的赋值三目写反，实际摘要不会进入模型提示词。
+6. **历史窗口上限约 20 条消息**（10 轮），每多出 10 条消息（5 轮）触发一次“总结”；总结通过 `SummaryLlmClient`（`SUMMARY` 用途）调用总结小模型，摘要会拼接到下一轮模型提示词。
 7. **查询排序按 `message_id`**，不是 `create_time`；前端展示层再按 `sortTimestamp` 排序。
 8. **历史 API 过滤 `is_temp=1`，但模型上下文查询不过滤**：落库失败残留的占位消息对聊天历史接口隐藏，却可能进入模型上下文并被计入总结窗口。
 9. **`is_temp` 只在消息 Controller 转 VO 时过滤**，`AiChatMessageMapper.xml` 的查询、计数、最新消息、滑动窗口查询都没有 `is_temp != 1` 条件。
@@ -225,7 +225,7 @@ AiChatDTO
 
 ### 6. 两个容易忽略的点
 
-- `startAiStreamChatTaskForAiActive()` 目前整个方法体被注释掉，只剩一行日志，AI 主动消息流式任务实际不可用；
+- AI 主动消息统一走唯一内部入口 `AiScheduleChatService.triggerAiActiveMessage(AiInternalChatDTO)`，提交后复用同一条聊天队列与流式链路；
 - `createAndSubmitAiChatTask(String message)` 是测试/内部方法：硬编码用户 ID `2`、会话 UUID `f8b12087-...`、角色 `1`、时间戳当前时间，正常请求不经过它。
 
 ---
@@ -384,15 +384,16 @@ sliding.window.summary.summary-round    = 5    // 每次总结的轮数（×2 = 
    - 即每超过窗口 10 条消息（5 轮）触发一次。
 4. 仅当 `subtractCount > (serialNumber 为空 ? 0 : serialNumber)` 才准备总结；
 5. `querySummaryTargetConversationHistory()`：
-   - 再计算一次“最新不超过 20 条”的 `queryLimitNum`（`calculateSlidingWindowLimitNum`）；
-   - 调 `listLatestChatMessages(userId, sessionId, queryLimitNum)` 取最新窗口（正序）；
-   - `endIndex = min(summaryLimitNum, allMessages.size())`，其中 `summaryLimitNum = summaryRound × 2 = 10`；
-   - `allMessages.subList(0, endIndex)` 取最新窗口中的**最老 10 条**做总结材料（不是从全量历史最老处取被淘汰的 10 条）；
-6. `generateSummaryConversationModel(userId, sessionId)`：当前实现是占位方法——`SparkSummarySlidingWindowBusinessService` 中真正调用总结模型的代码被注释掉，直接返回字符串 `"总结完毕"`；
-7. `saveConversationSummary`：把摘要文本写入 `ai_chat_session_system_prompt`，`serial_number` 按次数递增；
-8. 读取摘要时 `preGetLatestHistorySummary` 会查最新一条并拼成 `<聊天历史摘要>：{内容}\n`，但回到 Advisor 后被 `StringUtils.hasText(historySummary) ? null : historySummary` 覆盖成 null，实际不进入提示词。
+   - 计算本次待总结区间：`summaryLimitNum = summaryRound × 2 = 10`，`startIndex = serialNumber × summaryLimitNum`；
+   - 查询全部历史消息（正序），取 `subList(startIndex, min(startIndex + 10, size))`，即按摘要序号依次取下一批被淘汰的历史消息（首次取第 1～10 条，第二次取第 11～20 条）；
+6. `generateSummaryConversationModel(userId, sessionId)`：
+   - 用 `SpringAiPromptConvertUtil.convertToMessageList` 转换待总结消息；
+   - 若已有旧摘要，则连同旧摘要一起交给总结模型做合并更新；
+   - 通过 `SummaryLlmClient.getClient()` 走 `SUMMARY` 用途路由调用总结小模型；异常或空返回时返回 null，不写入摘要表；
+7. `saveConversationSummary`：把有效摘要文本写入 `ai_chat_session_system_prompt`，`serial_number` 按次数递增；
+8. 读取摘要时 `preGetLatestHistorySummary` 会查最新一条并拼成 `<聊天历史摘要>：{内容}\n`，`SummarySlidingWindowAdvisor` 用 `StringUtils.hasText(historySummary) ? historySummary : null` 放入 `ChatInformationDTO`，由提示词模板注入后续请求。
 
-小结：滑动窗口确实把历史上下文限制在约 20 条消息；但“总结”没有真实总结，存储的 `"总结完毕"` 也没有真正参与后续提示词。
+小结：滑动窗口把历史上下文限制在约 20 条消息；被窗口淘汰的历史消息由总结小模型分批生成摘要（后续批次会合并旧摘要），摘要会真实进入后续提示词。
 
 ### 4. Token 计数与积分扣减（消息的副作用）
 
@@ -845,9 +846,9 @@ Controller:
 以下均按当前后端代码实际行为记录，方便后续决定是否修，不代表已经修改：
 
 1. **`isError` 序列化成 `error`**：WebSocket 错误帧字段名和前端读取不一致；前端按 `isError` 判断会漏掉错误帧，可能把错误 VO 对象当作正文文本传给 `updateAiReplyMessage`。需要统一字段名（后端注解 `@JsonProperty("isError")` 或改字段/前端适配，但前端只能在你明确要求时动）。
-2. **滑动窗口摘要不会进提示词**：`SummarySlidingWindowAdvisor.handleBeforeLogic` 写了 `StringUtils.hasText(historySummary) ? null : historySummary`，有摘要时反而返回 null。
-3. **摘要生成是占位**：`SparkSummarySlidingWindowBusinessService.generateSummaryConversationModel` 直接返回 `"总结完毕"`，没有调用模型；因此数据库里存的摘要没有实际语义。
-4. **摘要取样位置可疑**：取的是“最新窗口的最老 10 条”，而不是被移出窗口的历史 10 条；结合上面两点，目前只影响计数和写库，不影响模型输入。
+2. ~~滑动窗口摘要不会进提示词~~（已修复：`StringUtils.hasText(historySummary) ? historySummary : null`）。
+3. ~~摘要生成是占位~~（已修复：`SparkSummarySlidingWindowBusinessService` 通过 `SummaryLlmClient` 调用 `SUMMARY` 路由模型；异常/空返回不落库）。
+4. ~~摘要取样位置可疑~~（已修复：按 `serialNumber × 10` 从全量历史正序取下一批被淘汰的 10 条，已有摘要时合并更新）。
 5. **`split_ai_message` 开关是摆设**：没有任何消息链路读取，切分始终开启。
 6. **首帧与数据库清洗口径不一致**：首帧 `meta.aiReplyContent` 是未清洗的 `rawBuffer` 快照，且承载第一句文本；后续帧是 `MarkdownClean` 清洗后的句子；数据库 `content` 是原始全文、`split_content` 只做切句基础清洗。实时拼接结果可能和历史分段结果存在标点/符号差异。
 7. **取消时尾部可能对不齐**：已有句子后取消，尾部未成句的文本保留在 `content`，不补进 `split_content`；`lastSegment` 仍取旧 `split_content` 最后一句，导致预览/分段与全文略有差异。
@@ -927,7 +928,7 @@ Controller:
       TokenCounting.doOnTerminate：
         用 DTO.aiReplyContent（原始全文）统计输出 token 并扣减
       SummarySlidingWindow.doOnTerminate：
-        计算并保存摘要（当前固定 "总结完毕"）
+        计算并保存摘要（调用 SUMMARY 路由总结小模型）
       ChatTaskServiceImpl.doFinally：
         清理取消/完成信号 Map
       队列 removeFirstTask，继续消费下一个任务直到队列空，释放 Redis 锁
