@@ -2,15 +2,15 @@
 **移动端AI聊天应用生产级后端服务 | 基于SpringBoot 4.x + SpringAI 2.0全新架构**
 ![Java](https://img.shields.io/badge/Java-21-blue.svg)
 ![SpringBoot](https://img.shields.io/badge/SpringBoot-4.0.6-green.svg)
-![SpringAI](https://img.shields.io/badge/SpringAI-2.0.0--M7-orange.svg)
+![SpringAI](https://img.shields.io/badge/SpringAI-2.0.4-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
 ---
 
 ## 📖 项目概述
-SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊天软件专属后端系统，专为移动端AI交互场景深度设计。项目采用最新的企业级技术栈构建，基于 **JDK21 + SpringBoot 4.0.6 + SpringAI 2.0.0-M7** 实现AI能力集成，使用 MyBatis-Plus 实现高效数据持久化，以MySQL作为唯一数据库支撑所有业务与AI核心功能。
+SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊天软件专属后端系统，专为移动端AI交互场景深度设计。项目采用最新的企业级技术栈构建，基于 **JDK21 + SpringBoot 4.0.6 + SpringAI 2.0.4** 实现AI能力集成，使用 MyBatis-Plus 实现高效数据持久化，以 MySQL 统一持久化业务数据与向量数据，配合 Redis 承载在线心跳 TTL、Token 黑名单与接口限流缓存。
 
-系统实现了从**用户注册登录、AI智能对话、RAG检索增强、自定义智能体、积分计费**到**智能上下文管理**的全闭环功能，所有模块高度解耦、逻辑自洽，无需依赖第三方中间件即可独立运行，可直接对接移动端APP、小程序等前端产品，快速搭建具备商业化能力的AI聊天平台。
+系统实现了从**用户注册登录、AI智能对话、RAG检索增强、自定义智能体、积分计费**到**智能上下文管理**的全闭环功能，各业务模块高度解耦，主体功能基于单体 Spring Boot 应用与 MySQL 即可运行，Redis 仅作为轻量缓存与限流中间件辅助，可直接对接移动端APP、Web 前端等产品。
 
 区别于通用AI后端项目，本项目聚焦**移动端交互体验**，针对前端断开连接、消息打断、流式输出、上下文压缩等实际场景做了深度优化，是一款面向生产环境的专业化AI聊天后端解决方案。
 
@@ -25,9 +25,10 @@ SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊�
 |----------------|-------------------------|-----------------|------------------------------|
 | 基础环境       | JDK                     | 21              | 项目运行环境                 |
 | 核心框架       | Spring Boot             | 4.0.6           | 后端服务基础架构             |
-| AI核心引擎     | Spring AI               | 2.0.0-M7        | 大模型对接、AI会话核心实现   |
+| AI核心引擎     | Spring AI               | 2.0.4        | 大模型对接、AI会话核心实现   |
 | 持久层框架     | MyBatis-Plus            | 3.5.16      | MySQL数据操作、ORM映射       |
 | 数据库         | MySQL                   | 8.0+            | 业务数据+向量数据统一存储    |
+| 缓存中间件     | Redis                   | 6.0+            | 在线心跳TTL、Token黑名单、限流与幂等 |
 | 安全认证       | 双Token认证体系         |             | 用户登录、自动登录、权限鉴权 |
 | 设计模式       | 责任链模式              | -               | 积分消耗计算、业务逻辑解耦   |
 | 核心算法       | 滑动窗口、余弦相似度、欧氏距离 | -         | 上下文管理、RAG向量检索      |
@@ -92,7 +93,7 @@ SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊�
 1. **分层架构**：控制层 → 服务层 → 持久层 → AI引擎层，职责清晰
 2. **解耦设计**：AI会话核心与前端连接状态、消息发送层完全分离，高可用
 3. **可扩展架构**：支持快速接入新的大模型、新的计费规则、新的上下文策略
-4. **统一数据层**：MySQL承载所有数据，无第三方中间件依赖
+4. **存储分工**：MySQL 统一持久化业务与向量数据（无需额外向量库），Redis 负责在线状态 TTL、Token 黑名单与限流缓存
 
 ## 🚀 快速部署指南
 ### 一、环境要求（严格匹配）
@@ -104,7 +105,7 @@ SpringAI-Chat-Backend 是一款**完整自洽、开箱即用**的移动端AI聊�
 ### 二、项目配置（含敏感信息安全处理）
 1. 克隆项目到本地
 2. **配置文件初始化（必做）**
-   - 找到 `application.properties.example` 模板文件，复制并重命名为 `application.properties`
+   - 找到 `src/main/resources/application-example.properties` 模板文件，复制到同目录下并命名为 `application.properties`
    - 该模板已对API Key、数据库密码等敏感信息脱敏，**请勿直接提交重命名后的真实配置文件至GitHub**
 3. **填写核心配置**
    - MySQL数据库连接地址、账号、密码

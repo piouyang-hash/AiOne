@@ -79,7 +79,7 @@ SimulatorGameService ─ proactive 事件+brief ─▶ 后端（isActiveMessage=
 - 后端 JDK：`C:\Users\Administrator\.jdks\openjdk-26.0.1`（系统默认是 JDK17，必须显式指定 `JAVA_HOME`）
 - 编译：`.\mvnw.cmd -o -DskipTests clean compile`（在 AiOne 根目录）
 - 启动：`.\mvnw.cmd -o -DskipTests spring-boot:run > backend-run.log 2>&1`，约 25-30 秒出现 `Started AiOneApplication`
-- Docker 容器：`mysql-piouyang-new`（3306，root/<LOCAL_MYSQL_PASSWORD>，库 `ai_chat_application_db`）、`redis`（6379，密码 `123456`）
+- Docker 容器：`mysql-piouyang-new`（3306，root/<本地MySQL密码>，库 `ai_chat_application_db`）、`redis`（6379，密码 `<本地Redis密码>`）
 - 前端：`D:\MyCode\WebstormProjects\AIVueApp`，Vite 5175；`.env` 里 `VITE_BASE_IP=192.168.1.3`，HTTP `http://192.168.1.3:8080`，WS `ws://192.168.1.3:8094/ws`
 - mind（旧参考，不再启动）：`physio-town\mind\run.ps1` 或 `start-mind.bat`，HTTP `127.0.0.1:5789`
 

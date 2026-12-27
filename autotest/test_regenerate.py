@@ -6,9 +6,9 @@
 测试结束清理新建会话/消息，恢复原有会话状态和 mock-ai-reply.txt。
 """
 
-import os
 from __future__ import annotations
 
+import os
 import json
 import socket
 import subprocess

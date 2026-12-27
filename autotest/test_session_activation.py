@@ -9,9 +9,9 @@
 3. 恢复 llm.purposes.main 配置并重启后端。
 """
 
-import os
 from __future__ import annotations
 
+import os
 import json
 import socket
 import subprocess

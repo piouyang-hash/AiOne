@@ -6,9 +6,9 @@
 仅使用 Python 标准库；测试前记录账号 1001 的原始资料，测试后恢复数据库和本轮新增文件。
 """
 
-import os
 from __future__ import annotations
 
+import os
 import base64
 import json
 import subprocess

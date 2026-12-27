@@ -36,3 +36,9 @@ src/main/resources/application.properties
 run-test*.log
 run-test*.out
 run-test*.err
+
+# 本地运行日志与运行时状态文件
+backend-run*.log
+backend-run.pid
+/data/
+/config.json

@@ -8926,3 +8926,465 @@ UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_c
 -- [2026-12-25 22:05:37]
 UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
 
+-- [2026-12-27 18:28:53]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 18:28:53]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 18:28:53]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:28:53]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:28:53]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:28:55]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:28:55]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:28:55]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:28:55]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:28:55]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:28:56]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:28:56]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:28:57]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:28:57]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:28:57]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:28:58]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:28:58]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:28:58]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:28:58]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:28:58]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:01]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:01]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:03]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 18:29:03]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 18:29:03]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:03]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:03]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:04]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:04]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:05]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:05]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:05]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:06]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:06]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:06]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:06]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:06]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:08]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:08]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:08]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 18:29:08]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 18:29:08]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:08]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:08]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:11]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:11]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:34]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 18:29:34]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 18:29:34]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:34]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:34]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:36]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:36]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:36]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:36]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:36]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:38]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:38]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:38]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:38]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:38]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:40]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:40]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:40]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:40]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:40]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:43]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:43]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:44]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 18:29:44]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 18:29:44]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:44]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:44]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:45]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:45]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:45]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:45]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:45]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:47]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:47]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:47]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:47]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:47]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:49]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:49]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:49]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 18:29:49]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 18:29:49]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 18:29:49]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 18:29:49]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 18:29:52]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 18:29:52]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:06]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 19:20:06]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 19:20:06]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:06]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:06]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:08]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:08]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:09]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:09]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:09]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:10]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:10]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:10]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:10]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:10]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:12]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:12]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:12]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:12]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:12]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:15]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:15]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:16]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 19:20:16]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 19:20:16]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:16]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:16]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:18]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:18]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:18]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:18]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:18]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:19]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:19]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:19]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:19]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:19]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:21]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:21]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:21]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 19:20:21]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 19:20:21]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:20:21]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:20:21]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:20:24]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:20:24]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:39:30]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 19:39:30]
+UPDATE ai_chat_session SET status = 1 WHERE user_id = ? AND session_id = ?;
+
+-- [2026-12-27 19:39:55]
+UPDATE ai_chat_session SET status = 0 WHERE user_id = ?;
+
+-- [2026-12-27 19:39:55]
+INSERT IGNORE INTO ai_chat_session (session_id, session_uuid, user_id, chat_title, status, is_system_session, role_id, last_message_content) VALUES ( ?, ?, ?, ?, ?, IFNULL(?, 0), IFNULL(?, 1), ? );
+
+-- [2026-12-27 19:39:56]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:39:56]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:39:56]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:39:58]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:39:58]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:40:03]
+UPDATE ai_config SET split_ai_message = 1 - split_ai_message WHERE user_id = ?;
+
+-- [2026-12-27 19:40:05]
+UPDATE ai_config SET show_avatar = 1 - show_avatar WHERE user_id = ?;
+
+-- [2026-12-27 19:40:10]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? );
+
+-- [2026-12-27 19:40:10]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
+-- [2026-12-27 19:40:10]
+INSERT IGNORE INTO ai_chat_message (message_id, session_id, parent_msg_id, task_id, user_id, role, content, split_content, is_temp, sort_timestamp) VALUES ( ?, ?, ?, ?, ?, ?, '[AI_STREAM_PLACEHOLDER]', ?, 1, IFNULL(?, 0) );
+
+-- [2026-12-27 19:40:13]
+UPDATE ai_chat_message SET content = ?, sort_timestamp = ?, is_temp = 0, split_content = ? WHERE message_id = ? AND session_id = ? AND user_id = ?;
+
+-- [2026-12-27 19:40:13]
+UPDATE ai_chat_session SET last_message_content = ?, update_time = NOW() WHERE user_id = ? AND session_id = ?;;
+
