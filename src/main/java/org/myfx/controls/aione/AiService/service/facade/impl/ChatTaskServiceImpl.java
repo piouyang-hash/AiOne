@@ -43,12 +43,20 @@ public class ChatTaskServiceImpl implements ChatTaskService {
      */
     private static final ConcurrentHashMap<String, SessionQueueState> SESSION_STATES = new ConcurrentHashMap<>();
 
+    /**
+     * 排队期间已被后续普通用户消息顶掉的任务，启动后最多放行的内容句数。
+     * 复用取消收尾预算；如需调整“两句话/三句话”的规则，修改这个常量即可。
+     */
+    private static final int SUPERSEDED_TASK_MAX_SENTENCES = StreamFlowController.POST_CANCEL_CHUNKS;
+
     private static final class SessionQueueState {
         // 以下字段全部由 synchronized (this) 保护
         private final ArrayDeque<AiChatQueueTask> tasks = new ArrayDeque<>();
         private boolean draining = false;
         private String currentTaskKey;
         private Sinks.Empty<Void> currentCancelSink;
+        /** 本会话最新一条普通用户消息对应的 taskId，用于判断排队任务是否已被顶掉 */
+        private String latestUserTaskId;
     }
 
     @Resource
@@ -100,6 +108,10 @@ public class ChatTaskServiceImpl implements ChatTaskService {
 
         boolean startDrain;
         synchronized (state) {
+            // 普通用户消息更新“最新任务”标记；主动消息和重新生成不参与抢占判断
+            if (!isActiveMessage && !Boolean.TRUE.equals(task.getRegenerate())) {
+                state.latestUserTaskId = taskId;
+            }
             state.tasks.offer(task);
             log.info("【入队成功】任务已加入内存队列 taskId:{}，当前排队数:{}", taskId, state.tasks.size());
             startDrain = !state.draining;
@@ -232,6 +244,7 @@ public class ChatTaskServiceImpl implements ChatTaskService {
         String userSessionKey = String.format("%d:%s", userId, sessionUuid);
         AiChatQueueTask nextTask;
         String taskKey = null;
+        boolean supersededBeforeStart = false;
         Sinks.Empty<Void> cancelSink = Sinks.empty();
 
         synchronized (state) {
@@ -240,12 +253,23 @@ public class ChatTaskServiceImpl implements ChatTaskService {
                 taskKey = sessionUuid + ":" + nextTask.getTaskId();
                 state.currentTaskKey = taskKey;
                 state.currentCancelSink = cancelSink;
+                // 只有普通用户消息参与“最新消息抢占”；主动消息、重新生成任务不截断
+                boolean isNormalUserTask = !Boolean.TRUE.equals(nextTask.getIsActiveMessage())
+                        && !Boolean.TRUE.equals(nextTask.getRegenerate());
+                supersededBeforeStart = isNormalUserTask
+                        && state.latestUserTaskId != null
+                        && !Objects.equals(state.latestUserTaskId, nextTask.getTaskId());
             }
         }
 
         if (nextTask == null) {
             handleQueueEmpty(state, userId, sessionUuid, 0);
             return;
+        }
+
+        if (supersededBeforeStart) {
+            log.info("【队列调度】任务排队期间已被更新的用户消息顶掉，启动后最多放行 {} 个内容句即截断，taskId:{}，userId:{}，sessionUuid:{}",
+                    SUPERSEDED_TASK_MAX_SENTENCES, nextTask.getTaskId(), userId, sessionUuid);
         }
 
         log.info("【队列调度】拿到队列首任务，taskId:{}，userId:{}，sessionUuid:{}",
@@ -265,7 +289,8 @@ public class ChatTaskServiceImpl implements ChatTaskService {
         dto.setRegenerateParentMsgId(nextTask.getRegenerateParentMsgId());
 
         String currentKey = taskKey;
-        Mono.defer(() -> runStreamTask(dto, cancelSink))
+        boolean truncateAfterSuperseded = supersededBeforeStart;
+        Mono.defer(() -> runStreamTask(dto, cancelSink, truncateAfterSuperseded))
                 .onErrorResume(e -> {
                     log.error("【队列调度】任务执行失败，taskId:{}", nextTask.getTaskId(), e);
                     return Mono.empty();
@@ -374,15 +399,26 @@ public class ChatTaskServiceImpl implements ChatTaskService {
     public Mono<Void> startAiStreamChatTask(AiChatDTO aiChatDTO) {
         String uniqueKey = aiChatDTO.getSessionUuid() + ":" + aiChatDTO.getTaskId();
         Sinks.Empty<Void> cancelSink = Sinks.empty();
-        return runStreamTask(aiChatDTO, cancelSink);
+        return runStreamTask(aiChatDTO, cancelSink, false);
     }
 
     private Mono<Void> runStreamTask(AiChatDTO aiChatDTO, Sinks.Empty<Void> cancelSink) {
+        return runStreamTask(aiChatDTO, cancelSink, false);
+    }
+
+    private Mono<Void> runStreamTask(AiChatDTO aiChatDTO, Sinks.Empty<Void> cancelSink, boolean supersededBeforeStart) {
         String uniqueKey = aiChatDTO.getSessionUuid() + ":" + aiChatDTO.getTaskId();
 
         // 1. 取消收尾状态 + 实际交付账本（唯一状态源，外层流控与落库 Advisor 共用）
         StreamFlowController flowController = new StreamFlowController();
         aiChatDTO.setFlowController(flowController);
+
+        // 排队期间已被后续用户消息顶掉：启动时就预置截断预算，输出满 N 个内容句后立即停止
+        if (supersededBeforeStart) {
+            flowController.presetCancellationBudget(SUPERSEDED_TASK_MAX_SENTENCES);
+            log.info("【流式任务】[{}] 任务启动前已被更新的用户消息顶掉，预置最多 {} 个内容句的截断预算",
+                    uniqueKey, SUPERSEDED_TASK_MAX_SENTENCES);
+        }
 
         // 3. 取消信号监听（仅监听，不阻塞主流程）
         Mono<Void> cancelHandler = cancelSink.asMono()
